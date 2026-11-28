@@ -315,3 +315,17 @@ node scripts/admin.mjs set-plan <tenant_id> business operateur@exemple   # serve
 node scripts/admin.mjs override <tenant_id> seats 25 operateur@exemple "Contrat sur devis"
 node scripts/admin.mjs alerts
 ```
+
+## API REST v1 (clés d'API)
+
+Accès programmatique sécurisé pour les applications externes (ex. serveur MCP connecté à Claude).
+
+- **Base** : `/api/v1` · **Spécification** : `/api/v1/openapi.json` (OpenAPI 3.1) · **Documentation lisible** : `/api-docs.html`.
+- **Clés** : menu « Clés d'API » (propriétaire et administrateurs). Format `rk_live_…`, affichée **une seule fois** ; seule l'empreinte SHA-256 est stockée (`api_keys`, table réservée au serveur, inaccessible au rôle applicatif). Validité 30 / 90 / 365 jours ou illimitée, révocation immédiate, 20 clés actives max.
+- **Portées** : `read` (lecture) < `write` (création/modification, IA) < `admin` (équipe, automatisations, validation des modèles, export). Les droits effectifs sont l'intersection de la portée, de l'offre et du rôle **actuel** du créateur ; la clé devient inutilisable s'il quitte l'entreprise.
+- **Réutilisation** : chaque route v1 appelle le handler interne existant (mêmes contrôles `requirePermission`, RLS, quotas, idempotence). Exclus volontairement : inscription/connexion, paiement Stripe, gestion des clés elles-mêmes, administration RELANCEO.
+- **Limitation** : `API_RATE_LIMIT_PER_MINUTE` (défaut 120) par clé, partagée entre instances (table `auth_throttle`) ; en-têtes `X-RateLimit-*`, 429 + `Retry-After`.
+- **Journal** : chaque appel (y compris refusé) est enregistré dans `api_request_log` (méthode, chemin, statut, code d'erreur, IP, durée) — consultable par clé dans l'interface, purgé après 90 jours par la tâche planifiée.
+- **Tests** : `test/api-v1.test.mjs` (11 tests : chaque route v1, portées, isolation entre entreprises, révocation, expiration, départ du créateur, journal, limitation, OpenAPI, tables inaccessibles).
+
+Exemple : `curl -H "Authorization: Bearer rk_live_…" https://votre-domaine.fr/api/v1/requests?status=new`

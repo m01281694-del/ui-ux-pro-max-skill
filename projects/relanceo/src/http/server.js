@@ -17,6 +17,8 @@ import { AppError, loadEntitlements, mapDbError, requirePermission } from '../en
 import { verifySignature } from '../billing/signature.js';
 import { handleBillingEvent } from '../billing/webhooks.js';
 import { buildRoutes } from './routes.js';
+import { V1_ROUTES, openApiDocument } from './v1.js';
+import { authenticateKey, logApiCall, rateLimitKey, scopeAllows } from '../apikeys.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(here, '..', '..', 'public');
@@ -100,6 +102,13 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export function createApp({ db, catalog, services, env = process.env }) {
   const routes = buildRoutes().map((r) => ({ ...r, match: compile(r.path) }));
+  // API v1 : chaque route publique pointe vers une route interne existante (erreur au démarrage sinon).
+  const v1Routes = V1_ROUTES.map((r) => {
+    const inner = r.native ? null : routes.find((x) => x.method === r.method && x.path === r.target);
+    if (!r.native && !inner) throw new Error(`API v1 : route interne absente pour ${r.method} ${r.target}`);
+    return { ...r, inner, match: compile(`/api/v1${r.path}`) };
+  });
+  const apiRateLimit = Math.max(1, Number(env.API_RATE_LIMIT_PER_MINUTE) || 120);
   const rate = new Map();
 
   function rateLimited(key, limit = 300) {
@@ -194,6 +203,7 @@ export function createApp({ db, catalog, services, env = process.env }) {
       await tx.query(`delete from sessions where expires_at < app.now()`);
       await tx.query(`delete from auth_throttle where window_start < app.now() - interval '1 day'`);
       await tx.query(`delete from password_resets where expires_at < app.now() - interval '1 day'`);
+      await tx.query(`delete from api_request_log where created_at < app.now() - interval '90 days'`);
     }, 'cron');
     return send(res, 200, { ok: true, automations, cost_alerts: costAlerts.length });
   }
@@ -235,6 +245,97 @@ export function createApp({ db, catalog, services, env = process.env }) {
     }
   }
 
+  function clientIp(req) {
+    return env.TRUST_PROXY === 'true'
+      ? String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || req.socket.remoteAddress
+      : req.socket.remoteAddress;
+  }
+
+  async function readJsonBody(req, pathname) {
+    const raw = await readBody(req, /\/customers\/import$/.test(pathname) ? 1.5 * 1024 * 1024 : MAX_BODY);
+    if (!raw) return {};
+    if (!String(req.headers['content-type'] ?? '').includes('application/json')) {
+      throw new AppError(415, 'unsupported_media_type', 'JSON attendu.');
+    }
+    let body;
+    try { body = JSON.parse(raw); } catch { throw new AppError(400, 'invalid_json', 'JSON invalide.'); }
+    if (typeof body !== 'object' || body === null || Array.isArray(body)) throw new AppError(400, 'invalid_json', 'Objet JSON attendu.');
+    return body;
+  }
+
+  // ------------------------------------------------------------ API REST v1 (clés d'API)
+  // Chaîne : clé valide -> limite de requêtes -> portée de la clé -> le créateur est toujours membre actif
+  // -> droits de l'offre et du rôle (requirePermission) -> handler interne sous RLS -> journal d'activité.
+  // Les cookies sont ignorés ici : seule la clé authentifie (pas de risque CSRF).
+  async function handleV1(req, res, url) {
+    const started = Date.now();
+    const ip = clientIp(req);
+    let key = null;
+    let status = 500;
+    let errorCode = null;
+    let extraHeaders = {};
+    try {
+      const route = v1Routes.find((r) => r.method === req.method && r.match(url.pathname));
+      if (!route) {
+        const exists = v1Routes.some((r) => r.match(url.pathname));
+        throw exists ? new AppError(405, 'method_not_allowed', 'Méthode non autorisée pour cette route.') : new AppError(404, 'not_found', 'Route inconnue. Voir /api/v1/openapi.json.');
+      }
+      key = await authenticateKey(db, req.headers.authorization);
+      const rl = await rateLimitKey(db, key.id, apiRateLimit);
+      extraHeaders = { 'X-RateLimit-Limit': String(rl.limit), 'X-RateLimit-Remaining': String(rl.remaining), 'X-RateLimit-Reset': String(rl.resetIn) };
+      if (rl.exceeded) {
+        extraHeaders['Retry-After'] = String(rl.resetIn);
+        throw new AppError(429, 'rate_limited', `Limite de ${rl.limit} requêtes par minute atteinte pour cette clé.`, { retry_after: rl.resetIn });
+      }
+      if (!scopeAllows(key.scope, route.scope)) {
+        throw new AppError(403, 'insufficient_scope', `Cette route exige une clé de portée « ${route.scope} ».`, { required_scope: route.scope, key_scope: key.scope });
+      }
+      const params = route.match(url.pathname);
+      for (const [k, v] of Object.entries(params)) {
+        if (k.endsWith('id') && !UUID_RE.test(v)) throw new AppError(404, 'not_found', 'Ressource introuvable.');
+      }
+      const body = ['POST', 'PATCH', 'PUT'].includes(req.method) ? await readJsonBody(req, url.pathname) : {};
+      const member = await db.asUser(key.created_by, (tx) => tx.one(
+        `select role from memberships where tenant_id = $1 and user_id = app.current_user_id() and status = 'active'`, [key.tenant_id]));
+      if (!member) throw new AppError(401, 'invalid_api_key', 'Le créateur de cette clé n\'a plus accès à l\'entreprise : la clé est inutilisable.');
+      const ctx = {
+        db, catalog, services, env, params, body, ip, cookies: {},
+        query: Object.fromEntries(url.searchParams), headers: req.headers,
+        userId: key.created_by, tenantId: key.tenant_id, apiKey: { id: key.id, scope: key.scope },
+      };
+      ctx.ent = await db.asUser(ctx.userId, (tx) => loadEntitlements(tx, ctx.tenantId));
+      let out;
+      if (route.native === 'me') {
+        out = {
+          key: { id: key.id, name: key.name, prefix: key.prefix, scope: key.scope, expires_at: key.expires_at },
+          tenant_id: key.tenant_id, acting_role: ctx.ent.role, plan_id: ctx.ent.plan_id, subscription_status: ctx.ent.status,
+          permissions: ctx.ent.permissions, rate_limit_per_minute: apiRateLimit,
+        };
+      } else {
+        if (route.inner.permission) requirePermission(ctx, route.inner.permission);
+        out = await route.inner.handler(ctx);
+      }
+      status = out?.__http ? out.status : 200;
+      return out?.__http ? send(res, out.status, out.body, { ...extraHeaders, ...(out.headers ?? {}) }) : send(res, 200, out ?? {}, extraHeaders);
+    } catch (err) {
+      const e = err instanceof AppError ? err : mapDbError(err);
+      if (e) {
+        status = e.status;
+        errorCode = e.code;
+        if (e.status === 401) extraHeaders['WWW-Authenticate'] = 'Bearer realm="relanceo-api"';
+        return send(res, e.status, { error: { code: e.code, message: e.message, ...e.details } }, extraHeaders);
+      }
+      console.error('[relanceo] erreur interne API v1', err);
+      errorCode = 'internal_error';
+      return send(res, 500, { error: { code: 'internal_error', message: 'Erreur interne.' } }, extraHeaders);
+    } finally {
+      await logApiCall(db, {
+        keyId: key?.id, tenantId: key?.tenant_id, method: req.method, path: url.pathname, status, ip,
+        durationMs: Date.now() - started, errorCode,
+      });
+    }
+  }
+
   async function handle(req, res) {
     const url = new URL(req.url, 'http://localhost');
     const pathname = url.pathname;
@@ -248,6 +349,10 @@ export function createApp({ db, catalog, services, env = process.env }) {
       if (req.method === 'GET' && (pathname === '/robots.txt' || pathname === '/sitemap.xml')) return seoFile(req, res, pathname);
       const unsub = /^\/u\/([a-f0-9]{16,80})$/.exec(pathname);
       if (unsub && (req.method === 'GET' || req.method === 'POST')) return await handleUnsubscribe(req, res, unsub[1]);
+      if (req.method === 'GET' && pathname === '/api/v1/openapi.json') {
+        return send(res, 200, openApiDocument(env.APP_URL ?? services.appUrl), { 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': '*' });
+      }
+      if (pathname.startsWith('/api/v1/')) return await handleV1(req, res, url);
       if (!pathname.startsWith('/api/')) {
         if (req.method !== 'GET') throw new AppError(405, 'method_not_allowed', 'Méthode non autorisée.');
         return await serveStatic(res, pathname);
@@ -259,20 +364,8 @@ export function createApp({ db, catalog, services, env = process.env }) {
       for (const [k, v] of Object.entries(params)) {
         if (k.endsWith('id') && !UUID_RE.test(v)) throw new AppError(404, 'not_found', 'Ressource introuvable.');
       }
-      let body = {};
-      if (['POST', 'PATCH', 'PUT'].includes(req.method)) {
-        const raw = await readBody(req, pathname === '/api/customers/import' ? 1.5 * 1024 * 1024 : MAX_BODY);
-        if (raw) {
-          if (!String(req.headers['content-type'] ?? '').includes('application/json')) {
-            throw new AppError(415, 'unsupported_media_type', 'JSON attendu.');
-          }
-          try { body = JSON.parse(raw); } catch { throw new AppError(400, 'invalid_json', 'JSON invalide.'); }
-          if (typeof body !== 'object' || body === null || Array.isArray(body)) throw new AppError(400, 'invalid_json', 'Objet JSON attendu.');
-        }
-      }
-      const ip = env.TRUST_PROXY === 'true'
-        ? String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() || req.socket.remoteAddress
-        : req.socket.remoteAddress;
+      const body = ['POST', 'PATCH', 'PUT'].includes(req.method) ? await readJsonBody(req, pathname) : {};
+      const ip = clientIp(req);
       const ctx = { db, catalog, services, env, params, body, query: Object.fromEntries(url.searchParams), headers: req.headers, ip, cookies: parseCookies(req.headers.cookie) };
       if (route.auth !== false) {
         const a = await authenticate(req);

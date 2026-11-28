@@ -8,6 +8,7 @@ import { runAi } from '../ai/gateway.js';
 import { hashToken, sessionCookie } from './server.js';
 import * as auth from '../auth.js';
 import * as admin from '../admin.js';
+import * as apikeys from '../apikeys.js';
 import { sendTransactional } from '../email/templates.js';
 
 const withSession = (status, body, token, appUrl) => ({ __http: true, status, body, headers: { 'Set-Cookie': sessionCookie(token, appUrl) } });
@@ -150,6 +151,16 @@ export function buildRoutes() {
         return { ...ctx.ent, plan: plan && { id: plan.id, name: plan.name, price_cents: plan.price_cents }, locked };
       },
     },
+
+    // ------------------------------------------------------------ clés d'API (session uniquement)
+    // Jamais exposées dans /api/v1 : une clé d'API ne peut pas créer ni révoquer d'autres clés.
+    { method: 'GET', path: '/api/api-keys', handler: (ctx) => apikeys.listKeys(ctx) },
+    {
+      method: 'POST', path: '/api/api-keys',
+      handler: async (ctx) => ({ __http: true, status: 201, body: await apikeys.createKey(ctx, { name: ctx.body.name, scope: ctx.body.scope, expiresInDays: ctx.body.expires_in_days }) }),
+    },
+    { method: 'POST', path: '/api/api-keys/:id/revoke', handler: (ctx) => apikeys.revokeKey(ctx, ctx.params.id) },
+    { method: 'GET', path: '/api/api-keys/:id/activity', handler: (ctx) => apikeys.keyActivity(ctx, ctx.params.id) },
 
     // ------------------------------------------------------------ clients
     {

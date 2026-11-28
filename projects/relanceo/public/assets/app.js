@@ -62,6 +62,7 @@ const ICONS = {
   card: 'M2 6h20v12H2z M2 10h20 M6 15h4',
   user: 'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10 M3 22a9 9 0 0 1 18 0',
   lock: 'M6 11h12v10H6z M8 11V7a4 4 0 1 1 8 0v4',
+  key: 'M15 7a4 4 0 1 1-3.9 4.9L3 20v-3h3v-3h3l2.1-2.1 M17 7h.01',
   plus: 'M12 5v14 M5 12h14',
   sparkle: 'M12 3v4 M12 17v4 M3 12h4 M17 12h4 M6 6l2.5 2.5 M15.5 15.5 18 18 M6 18l2.5-2.5 M15.5 8.5 18 6',
 };
@@ -115,6 +116,7 @@ const NAV = [
   ['equipe', 'Équipe', 'team', 'team.view'],
   ['statistiques', 'Statistiques', 'chart', 'statistics.basic'],
   ['abonnement', 'Abonnement', 'card', 'billing.view'],
+  ['api', "Clés d'API", 'key', null],
   ['compte', 'Mon compte', 'user', null],
 ];
 
@@ -122,7 +124,7 @@ function renderSide(current) {
   const e = S.ent;
   const [label, color] = SUB_STATUS[e.status] ?? [e.status, ''];
   $('#side').innerHTML = `<a class="brand" href="#/">RELAN<span>CEO</span></a>
-    ${NAV.map(([path, text, ic, perm]) => {
+    ${NAV.filter(([path]) => path !== 'api' || ['owner', 'admin'].includes(e.role)).map(([path, text, ic, perm]) => {
       const lock = perm && lockedBy(perm) ? `<span class="lockdot">${esc(lockedBy(perm).required_plan_name)}</span>` : '';
       return `<a class="item" href="#/${path}" ${current === path ? 'aria-current="page"' : ''}>${icon(ic)}<span>${text}</span>${lock}</a>`;
     }).join('')}
@@ -657,6 +659,73 @@ async function viewAccount() {
   };
 }
 
+// ------------------------------------------------------------------ clés d'API (propriétaire et administrateurs)
+const SCOPE_LABEL = {
+  read: ['Lecture', 'Consulter clients, demandes, rappels, statistiques.'],
+  write: ['Écriture', 'Lecture + créer et modifier clients, demandes, rappels, modèles, IA.'],
+  admin: ['Administration', 'Écriture + équipe, automatisations, validation des modèles, export.'],
+};
+async function viewApiKeys() {
+  if (!['owner', 'admin'].includes(S.ent.role)) {
+    view.innerHTML = `${head("Clés d'API")}<div class="panel"><div class="empty"><strong>Accès réservé</strong>Seuls le propriétaire et les administrateurs gèrent les clés d'API.</div></div>`;
+    return;
+  }
+  const r = await api('GET', '/api/api-keys');
+  const rows = r.ok ? r.body : [];
+  const when = (d) => (d ? dateTimeFr(d) : '—');
+  view.innerHTML = `${head("Clés d'API", 'Connectez une application externe (votre serveur MCP pour Claude, un outil interne…) à RELANCEO.', '<button class="btn primary" type="button" id="new-key">Créer une clé</button>')}
+    <div class="banner"><div class="grow">Une clé agit au nom de la personne qui l'a créée, dans la limite de sa <strong>portée</strong>, de votre offre et du rôle de cette personne. Elle cesse de fonctionner si elle est révoquée, expirée ou si son créateur quitte l'équipe. <a href="/api-docs.html" target="_blank" rel="noopener">Documentation de l'API</a></div></div>
+    <section class="panel">${rows.length ? `<div class="scroll-x"><table class="data"><thead><tr><th>Nom</th><th>Clé</th><th>Portée</th><th>Créée</th><th>Dernière utilisation</th><th>État</th><th></th></tr></thead><tbody>
+      ${rows.map((k) => {
+        const expired = k.expires_at && new Date(k.expires_at) < new Date();
+        const state = k.revoked_at ? '<span class="chip red">Révoquée</span>' : expired ? '<span class="chip amber">Expirée</span>' : '<span class="chip green">Active</span>';
+        return `<tr><td><strong>${esc(k.name)}</strong><br><small class="muted">${esc(k.created_by_email)}</small></td><td><code>${esc(k.prefix)}_…</code></td>
+          <td>${esc(SCOPE_LABEL[k.scope]?.[0] ?? k.scope)}</td><td>${dateFr(k.created_at)}${k.expires_at ? `<br><small class="muted">expire le ${dateFr(k.expires_at)}</small>` : ''}</td>
+          <td>${when(k.last_used_at)}</td><td>${state}</td>
+          <td><div class="row"><button class="btn sm" type="button" data-activity="${esc(k.id)}">Activité</button>${k.revoked_at ? '' : `<button class="btn sm danger" type="button" data-revoke-key="${esc(k.id)}" data-name="${esc(k.name)}">Révoquer</button>`}</div></td></tr>`;
+      }).join('')}</tbody></table></div>` : `<div class="empty"><strong>Aucune clé</strong>${r.ok ? 'Créez une clé pour connecter votre serveur MCP ou une autre application.' : esc(errMsg(r))}</div>`}</section>`;
+
+  $('#new-key').onclick = () => {
+    openModal(`<h2>Créer une clé d'API</h2><form id="f-key">
+      <div class="field"><label for="k-n">Nom</label><input class="input" id="k-n" maxlength="80" placeholder="Serveur MCP Claude" required></div>
+      <div class="field"><label for="k-s">Portée</label><select class="input" id="k-s">${Object.entries(SCOPE_LABEL).map(([v, [l, d]]) => `<option value="${v}">${l} — ${d}</option>`).join('')}</select><span class="hint">Choisissez la portée la plus faible suffisante.</span></div>
+      <div class="field"><label for="k-e">Validité</label><select class="input" id="k-e"><option value="90">90 jours</option><option value="30">30 jours</option><option value="365">1 an</option><option value="">Sans expiration</option></select></div>
+      <div id="k-msg"></div><div class="actions"><button class="btn ghost" type="button" data-close>Annuler</button><button class="btn primary" type="submit">Créer</button></div></form>`, (root) => {
+      $('#f-key', root).onsubmit = async (ev) => {
+        ev.preventDefault();
+        const res = await api('POST', '/api/api-keys', { name: $('#k-n', root).value, scope: $('#k-s', root).value, expires_in_days: $('#k-e', root).value || null });
+        if (!res.ok) { $('#k-msg', root).innerHTML = `<p class="msg error">${esc(errMsg(res))}</p>`; return; }
+        root.innerHTML = `<h2>Clé créée : copiez-la maintenant</h2>
+          <div class="banner danger"><div class="grow"><strong>Cette clé ne sera plus jamais affichée.</strong> RELANCEO n'en conserve qu'une empreinte : en cas de perte, révoquez-la et créez-en une autre. Ne la partagez pas et ne la placez jamais dans du code public.</div></div>
+          <div class="field"><label for="k-v">Clé (${esc(SCOPE_LABEL[res.body.scope][0])})</label><input class="input" id="k-v" readonly value="${esc(res.body.key)}"></div>
+          <div class="row"><button class="btn sm primary" type="button" id="k-copy">Copier la clé</button></div>
+          <p class="small muted" style="margin-top:14px">Test rapide :</p><pre class="prewrap small">curl -H "Authorization: Bearer VOTRE_CLÉ" ${esc(location.origin)}/api/v1/me</pre>
+          <div class="actions"><button class="btn" type="button" data-close>J'ai copié la clé</button></div>`;
+        $$('[data-close]', root).forEach((b) => { b.onclick = () => modal.close(); });
+        $('#k-v', root).onfocus = (e2) => e2.target.select();
+        $('#k-copy', root).onclick = async () => {
+          try { await navigator.clipboard.writeText(res.body.key); toast('Clé copiée.'); } catch { $('#k-v', root).select(); toast('Sélectionnez la clé puis copiez-la.'); }
+        };
+      };
+    });
+    // À la fermeture, la clé affichée est effacée de la page et la liste est rechargée.
+    modal.addEventListener('close', () => { $('#modal-inner').innerHTML = ''; if (location.hash.startsWith('#/api')) route(); }, { once: true });
+  };
+
+  $$('[data-revoke-key]').forEach((b) => { b.onclick = async () => {
+    if (!confirm(`Révoquer la clé « ${b.dataset.name} » ? Les applications qui l'utilisent perdront l'accès immédiatement.`)) return;
+    const res = await api('POST', `/api/api-keys/${b.dataset.revokeKey}/revoke`);
+    if (res.ok) { toast('Clé révoquée.'); route(); } else toast(errMsg(res), 'error');
+  }; });
+  $$('[data-activity]').forEach((b) => { b.onclick = async () => {
+    const res = await api('GET', `/api/api-keys/${b.dataset.activity}/activity`);
+    const list = res.ok ? res.body : [];
+    openModal(`<h2>Activité de la clé</h2>${list.length ? `<div class="scroll-x"><table class="data"><thead><tr><th>Date</th><th>Requête</th><th>Résultat</th><th>IP</th></tr></thead><tbody>
+      ${list.map((l) => `<tr><td>${dateTimeFr(l.created_at)}</td><td><code>${esc(l.method)} ${esc(l.path)}</code></td><td>${esc(String(l.status))}${l.error_code ? ` <small class="muted">${esc(l.error_code)}</small>` : ''}</td><td><small>${esc(l.ip ?? '')}</small></td></tr>`).join('')}
+      </tbody></table></div><p class="small muted">100 dernières requêtes, conservées 90 jours.</p>` : '<p class="muted">Aucune requête pour le moment.</p>'}<div class="actions"><button class="btn" type="button" data-close>Fermer</button></div>`);
+  }; });
+}
+
 async function viewJoin(params) {
   const r = await api('POST', '/api/invitations/accept', { token: params.get('token') });
   if (r.ok) { toast('Vous avez rejoint l\'équipe.'); location.href = '/app.html'; return; }
@@ -680,7 +749,7 @@ async function route() {
     if (section === 'rejoindre') return await viewJoin(params);
     if (section === 'demandes' && id) return await viewRequest(id);
     if (section === 'clients' && id) return await viewCustomer(id);
-    const views = { '': viewDashboard, demandes: viewRequests, clients: viewCustomers, modeles: viewTemplates, automatisations: viewAutomations, equipe: viewTeam, statistiques: viewStats, abonnement: viewBilling, compte: viewAccount };
+    const views = { '': viewDashboard, demandes: viewRequests, clients: viewCustomers, modeles: viewTemplates, automatisations: viewAutomations, equipe: viewTeam, statistiques: viewStats, abonnement: viewBilling, compte: viewAccount, api: viewApiKeys };
     await (views[section] ?? viewDashboard)(params);
   } catch (err) {
     if (err.message !== 'unauthenticated') view.innerHTML = '<div class="banner danger">Impossible de charger cette page. Vérifiez votre connexion puis réessayez.</div>';
