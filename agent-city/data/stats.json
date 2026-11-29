@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-11-28T21:06:51.962Z",
+  "updatedAt": "2026-11-29T00:07:02.406Z",
   "source": "Metricool (brand 8094155) + Gmail (ventes Beacons)",
   "period": "30 derniers jours",
   "platforms": {
     "tiktok": {
       "handle": "@manu_digi0",
       "followers": 10,
-      "posts": 28,
-      "views": 17949,
+      "posts": 30,
+      "views": 18564,
       "likes": 592,
       "profileViews": 107,
       "comments": 11,
@@ -43,7 +43,7 @@
     },
     {
       "day": "2026-11-14",
-      "tiktokViews": 2346
+      "tiktokViews": 2347
     },
     {
       "day": "2026-11-16",
@@ -67,19 +67,27 @@
     },
     {
       "day": "2026-11-22",
-      "tiktokViews": 748
+      "tiktokViews": 755
     },
     {
       "day": "2026-11-24",
-      "tiktokViews": 1143
+      "tiktokViews": 1145
     },
     {
       "day": "2026-11-25",
-      "tiktokViews": 994
+      "tiktokViews": 995
     },
     {
       "day": "2026-11-26",
-      "tiktokViews": 801
+      "tiktokViews": 803
+    },
+    {
+      "day": "2026-11-27",
+      "tiktokViews": 364
+    },
+    {
+      "day": "2026-11-28",
+      "tiktokViews": 238
     }
   ],
   "posts": [
