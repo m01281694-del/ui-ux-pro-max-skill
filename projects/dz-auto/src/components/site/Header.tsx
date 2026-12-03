@@ -114,7 +114,7 @@ export function Header({ phone }: { phone: string }) {
                 <span className="sr-only">Appeler DZ AUTO au</span> {phone}
               </a>
             ) : null}
-            <Link className="btn btn--primary btn--sm" href="/contact" data-magnetic>
+            <Link className="btn btn--ghost btn--sm" href="/contact" data-magnetic data-umami-event="cta-entete-contact">
               Nous contacter
               <ArrowUpRight width={15} height={15} />
             </Link>

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { social } from "@/lib/seo";
 import Link from "next/link";
 import { ContactForm } from "@/components/forms/ContactForm";
+import { turnstileSiteKey } from "@/lib/integrations/turnstile";
 import { Clock, Mail, Phone, Pin, Whatsapp } from "@/components/icons";
 import { PageHero } from "@/components/site/PageHero";
 import { createFormToken } from "@/lib/contact";
@@ -9,10 +11,10 @@ import { telHref } from "@/lib/format";
 import { formatAddress, getSettings, hasAddress } from "@/lib/settings";
 
 export const metadata: Metadata = {
-  title: "Contact — DZ AUTO à Marseille",
+  title: "Contact — achat et revente automobile à Marseille",
   description: "Contactez DZ AUTO, achat et revente de véhicules automobiles à Marseille et dans ses environs. Formulaire de contact et coordonnées.",
   alternates: { canonical: "/contact" },
-  openGraph: { url: "/contact" },
+  ...social("/contact", "Contact — achat et revente automobile à Marseille | DZ AUTO", "Contactez DZ AUTO, achat et revente de véhicules automobiles à Marseille et dans ses environs. Formulaire de contact et coordonnées."),
 };
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -95,7 +97,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             <h2 className="title-md" style={{ marginBottom: 22 }}>
               Envoyer une demande
             </h2>
-            <ContactForm formToken={createFormToken()} allowSell={allowSell} defaultTopic={allowSell && sp.objet === "vente" ? "sell" : "general"} />
+            <ContactForm formToken={createFormToken()} turnstileSiteKey={turnstileSiteKey()} allowSell={allowSell} defaultTopic={allowSell && sp.objet === "vente" ? "sell" : "general"} />
           </div>
         </div>
       </section>

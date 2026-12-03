@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { social } from "@/lib/seo";
 import Link from "next/link";
 import { Close } from "@/components/icons";
 import { PageHero } from "@/components/site/PageHero";
@@ -23,7 +24,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
     description:
       "Catalogue DZ AUTO : véhicules automobiles disponibles à la revente à Marseille. Recherche par marque, modèle, prix, kilométrage, année et énergie.",
     alternates: { canonical: "/vehicules" },
-    openGraph: { url: "/vehicules" },
+    ...social("/vehicules", "Véhicules disponibles à Marseille | DZ AUTO", "Catalogue DZ AUTO : véhicules automobiles disponibles à la revente à Marseille. Recherche par marque, modèle, prix, kilométrage, année et énergie."),
     // Les combinaisons de filtres ne sont pas indexées (contenu dupliqué) ; la page principale l'est.
     robots: filtered ? { index: false, follow: true } : undefined,
   };

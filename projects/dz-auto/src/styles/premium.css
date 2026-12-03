@@ -1249,3 +1249,48 @@
   width: 28px;
   transform: rotate(-45deg);
 }
+
+/* Opposition à la mesure d'audience (page confidentialité) */
+.optout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-block: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--hair);
+}
+.prose .optout button {
+  margin: 0;
+}
+.turnstile:empty {
+  display: none;
+}
+.legal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.legal-table th,
+.legal-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--hair);
+  text-align: left;
+  vertical-align: top;
+}
+.legal-table th {
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.legal-scroll {
+  overflow-x: auto;
+}
+.legal-updated {
+  color: var(--text-3);
+  font-size: 0.88rem;
+}

@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/contact"), changeFrequency: "monthly", priority: 0.6 },
     { url: absoluteUrl("/mentions-legales"), changeFrequency: "yearly", priority: 0.2 },
     { url: absoluteUrl("/politique-de-confidentialite"), changeFrequency: "yearly", priority: 0.2 },
+    { url: absoluteUrl("/conditions-generales-utilisation"), changeFrequency: "yearly", priority: 0.2 },
   ];
   try {
     const vehicles = await listPublicSlugs(await getDb());

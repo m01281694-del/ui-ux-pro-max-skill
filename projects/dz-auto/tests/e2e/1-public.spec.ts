@@ -131,4 +131,26 @@ test.describe("Site public", () => {
     await form.getByRole("button", { name: /envoyer la demande/i }).click();
     await expect(page.getByText(/demande envoyée/i)).toHaveCount(0);
   });
+
+  test("pré-lancement : CGU, icônes, manifeste, partage social, cookies", async ({ page, request }) => {
+    for (const u of ["/favicon.ico", "/apple-icon.png", "/icon.svg", "/manifest.webmanifest", "/icons/icon-512.png"]) {
+      expect((await request.get(u)).status(), u).toBe(200);
+    }
+    await page.goto("/conditions-generales-utilisation");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/conditions/i);
+    await expect(page.locator("footer").getByRole("link", { name: /^cgu$/i })).toBeVisible();
+    for (const path of ["/", "/vehicules", "/a-propos", "/contact"]) {
+      await page.goto(path);
+      await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
+      await expect(page.locator('meta[name="twitter:image"]')).toHaveCount(1);
+      expect((await page.locator('meta[name="description"]').getAttribute("content"))!.length).toBeGreaterThan(70);
+    }
+    // Sans mesure d'audience configurée : aucun script tiers, aucun cookie sur le site public.
+    await page.goto("/");
+    await expect(page.locator("script[data-website-id]")).toHaveCount(0);
+    expect(await page.context().cookies()).toEqual([]);
+    await page.goto("/politique-de-confidentialite");
+    await expect(page.locator("#cookies")).toBeVisible();
+  });
 });
+

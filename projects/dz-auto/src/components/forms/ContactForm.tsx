@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { sendContact, type ContactState } from "@/app/actions/contact";
 import { AlertIcon, ArrowRight, Check } from "../icons";
+import { Turnstile } from "./Turnstile";
 
 interface Props {
   formToken: string;
@@ -12,6 +13,8 @@ interface Props {
   allowSell?: boolean;
   defaultTopic?: "general" | "sell";
   idPrefix?: string;
+  /** Clé publique Cloudflare Turnstile ; absente = vérification désactivée. */
+  turnstileSiteKey?: string | null;
 }
 
 const INITIAL: ContactState = { status: "idle", message: "", attempt: 0 };
@@ -33,7 +36,7 @@ function validate(fd: FormData): Record<string, string> {
   return e;
 }
 
-export function ContactForm({ formToken, vehicleId, vehicleLabel, allowSell = false, defaultTopic = "general", idPrefix = "contact" }: Props) {
+export function ContactForm({ formToken, vehicleId, vehicleLabel, allowSell = false, defaultTopic = "general", idPrefix = "contact", turnstileSiteKey }: Props) {
   const [state, action, pending] = useActionState(sendContact, INITIAL);
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
   const formRef = useRef<HTMLFormElement>(null);
@@ -49,6 +52,11 @@ export function ContactForm({ formToken, vehicleId, vehicleLabel, allowSell = fa
       </p>
     ) : null;
   const aria = (n: string) => ({ "aria-invalid": errors[n] ? true : undefined, "aria-describedby": errors[n] ? id(`${n}-error`) : undefined });
+
+  // Conversion mesurée (Umami, anonyme) uniquement après un enregistrement réellement réussi.
+  useEffect(() => {
+    if (state.status === "success") (window as Window & { umami?: { track: (e: string, d?: object) => void } }).umami?.track("demande-contact", { origine: idPrefix });
+  }, [state.status, state.attempt, idPrefix]);
 
   if (state.status === "success") {
     return (
@@ -167,6 +175,8 @@ export function ContactForm({ formToken, vehicleId, vehicleLabel, allowSell = fa
         </label>
         {err("privacy_consent")}
       </div>
+
+      {turnstileSiteKey ? <Turnstile siteKey={turnstileSiteKey} /> : null}
 
       <div ref={statusRef} aria-live="polite">
         {state.status === "error" ? (

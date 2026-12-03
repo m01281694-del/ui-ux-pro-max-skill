@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { social } from "@/lib/seo";
 import Link from "next/link";
 import { HeroCinema } from "@/components/home/HeroCinema";
 import { ArrowRight, Mail, Phone, Whatsapp } from "@/components/icons";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   description:
     "DZ AUTO achète et revend des véhicules automobiles à Marseille et dans ses environs. Consultez les véhicules disponibles et contactez-nous directement.",
   alternates: { canonical: "/" },
-  openGraph: { url: "/" },
+  ...social("/", "DZ AUTO — Achat et revente de véhicules à Marseille", "DZ AUTO achète et revend des véhicules automobiles à Marseille et dans ses environs. Consultez les véhicules disponibles et contactez-nous directement."),
 };
 
 // Tous les textes reprennent l'activité réelle : achat et revente, Marseille. Aucun service inventé.
@@ -295,16 +296,16 @@ export default async function HomePage() {
             Écrivez à DZ AUTO : votre demande est enregistrée et traitée directement.
           </p>
           <div className="finale__actions" data-reveal style={css({ "--d": 180 })}>
-            <Link href="/contact" className="btn btn--primary" data-magnetic>
+            <Link href="/contact" className="btn btn--primary" data-magnetic data-umami-event="cta-final-contact">
               <Mail width={18} height={18} /> Écrire à DZ AUTO
             </Link>
             {c.phone ? (
-              <a href={telHref(c.phone)} className="btn btn--ghost" data-magnetic>
+              <a href={telHref(c.phone)} className="btn btn--ghost" data-magnetic data-umami-event="appel-telephone">
                 <Phone width={18} height={18} /> {c.phone}
               </a>
             ) : null}
             {whatsapp ? (
-              <a href={`https://wa.me/${whatsapp}`} className="btn btn--ghost" target="_blank" rel="noopener noreferrer" data-magnetic>
+              <a href={`https://wa.me/${whatsapp}`} className="btn btn--ghost" target="_blank" rel="noopener noreferrer" data-magnetic data-umami-event="whatsapp">
                 <Whatsapp width={18} height={18} /> WhatsApp
               </a>
             ) : null}

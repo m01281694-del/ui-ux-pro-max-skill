@@ -39,7 +39,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                 <Link href="/a-propos">Présentation de DZ AUTO</Link>
               </li>
               <li>
-                <Link href="/#experience">Achat et revente</Link>
+                <Link href="/#demarche">Achat et revente</Link>
               </li>
               <li>
                 <Link href="/contact">Contact</Link>
@@ -107,6 +107,9 @@ export function Footer({ settings }: { settings: SiteSettings }) {
               <li>
                 <Link href="/politique-de-confidentialite">Confidentialité</Link>
               </li>
+              <li>
+                <Link href="/conditions-generales-utilisation">Conditions d&apos;utilisation</Link>
+              </li>
             </ul>
           </div>
         </div>
@@ -123,6 +126,12 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             </li>
             <li>
               <Link href="/politique-de-confidentialite">Politique de confidentialité</Link>
+            </li>
+            <li>
+              <Link href="/conditions-generales-utilisation">CGU</Link>
+            </li>
+            <li>
+              <Link href="/politique-de-confidentialite#cookies">Cookies</Link>
             </li>
           </ul>
         </div>

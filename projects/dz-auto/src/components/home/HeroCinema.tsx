@@ -105,7 +105,7 @@ export function HeroCinema() {
           échangez directement avec nous.
         </p>
         <div className="hero__ctas">
-          <Link href="/vehicules" className="btn btn--primary" data-magnetic>
+          <Link href="/vehicules" className="btn btn--primary" data-magnetic data-umami-event="cta-heros-vehicules">
             Découvrir les véhicules
             <span className="btn__icon">
               <ArrowRight width={18} height={18} />

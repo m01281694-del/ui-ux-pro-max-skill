@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { social } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ContactForm } from "@/components/forms/ContactForm";
+import { turnstileSiteKey } from "@/lib/integrations/turnstile";
 import { VehicleTabs } from "@/components/vehicles/VehicleTabs";
 import { ArrowLeft, ArrowRight, Phone, Whatsapp } from "@/components/icons";
 import { JsonLd } from "@/components/site/JsonLd";
@@ -50,13 +52,12 @@ export async function generateMetadata({ params, searchParams }: { params: Param
     title,
     description: metaDescription(v),
     alternates: { canonical: `/vehicules/${v.slug}` },
-    openGraph: {
-      type: "website",
-      url: `/vehicules/${v.slug}`,
-      title: `${title} | DZ AUTO`,
-      description: metaDescription(v),
-      images: img ? [{ url: abs(img.url_md), width: Math.min(1280, img.width), alt: img.alt || vehicleTitle(v) }] : undefined,
-    },
+    ...social(
+      `/vehicules/${v.slug}`,
+      `${title} | DZ AUTO`,
+      metaDescription(v),
+      img ? { url: abs(img.url_md), width: Math.min(1280, img.width), alt: img.alt || vehicleTitle(v) } : undefined,
+    ),
   };
 }
 
@@ -282,7 +283,7 @@ export default async function VehiclePage({ params, searchParams }: { params: Pa
                 <h2 className="title-md" style={{ marginBottom: 18, fontSize: "1.4rem" }}>
                   Demande d&apos;information
                 </h2>
-                <ContactForm formToken={createFormToken()} vehicleId={v.id} vehicleLabel={label} idPrefix="vehicle" />
+                <ContactForm formToken={createFormToken()} turnstileSiteKey={turnstileSiteKey()} vehicleId={v.id} vehicleLabel={label} idPrefix="vehicle" />
               </div>
             ) : null}
           </aside>

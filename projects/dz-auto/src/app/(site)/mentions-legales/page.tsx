@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { social } from "@/lib/seo";
 import Link from "next/link";
 import { PageHero } from "@/components/site/PageHero";
 import { Value } from "@/components/site/Todo";
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
   title: "Mentions légales",
   description: "Mentions légales du site DZ AUTO : éditeur, hébergeur, propriété intellectuelle.",
   alternates: { canonical: "/mentions-legales" },
+  ...social("/mentions-legales", "Mentions légales | DZ AUTO", "Mentions légales du site DZ AUTO : éditeur, hébergeur, propriété intellectuelle et crédits photo."),
 };
 
 export default async function LegalPage() {

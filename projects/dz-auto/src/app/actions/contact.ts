@@ -3,6 +3,7 @@
 import { getClientIp } from "@/lib/auth/session";
 import { submitContact } from "@/lib/contact";
 import { getDb } from "@/lib/db";
+import { verifyTurnstile } from "@/lib/integrations/turnstile";
 import { siteUrl } from "@/lib/site";
 
 export interface ContactState {
@@ -24,8 +25,22 @@ export async function sendContact(prev: ContactState, formData: FormData): Promi
   }
   const keep = { name: raw.name ?? "", email: raw.email ?? "", phone: raw.phone ?? "", message: raw.message ?? "", topic: raw.topic ?? "general" };
   try {
+    const ip = await getClientIp();
+    const captcha = formData.get("cf-turnstile-response");
+    const check = await verifyTurnstile(typeof captcha === "string" ? captcha : undefined, ip);
+    if (check !== "ok") {
+      return {
+        status: "error",
+        message:
+          check === "invalid"
+            ? "La vérification anti-robot n'a pas abouti. Merci de patienter quelques secondes puis de renvoyer votre demande."
+            : "La vérification anti-robot est momentanément indisponible. Merci de réessayer dans quelques instants.",
+        values: keep,
+        attempt: prev.attempt + 1,
+      };
+    }
     const db = await getDb();
-    const res = await submitContact(db, raw, { ip: await getClientIp(), siteUrl: siteUrl() });
+    const res = await submitContact(db, raw, { ip, siteUrl: siteUrl() });
     if (!res.ok) {
       return { status: "error", message: res.message, fieldErrors: res.fieldErrors, values: keep, attempt: prev.attempt + 1 };
     }

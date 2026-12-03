@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { umamiConfig } from "@/lib/integrations/analytics";
 
 const SESSION_COOKIES = ["__Host-dz_session", "dz_session"];
 
@@ -23,6 +24,9 @@ export function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const isDev = process.env.NODE_ENV === "development";
   const blobHost = "https://*.public.blob.vercel-storage.com";
+  // Services tiers activés par configuration uniquement (aucun n'est chargé s'il n'est pas configuré).
+  const umami = umamiConfig()?.origins.join(" ") ?? "";
+  const turnstile = process.env.TURNSTILE_SITE_KEY && process.env.TURNSTILE_SECRET_KEY ? "https://challenges.cloudflare.com" : "";
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
@@ -30,7 +34,8 @@ export function proxy(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${blobHost}`,
     "font-src 'self'",
-    `connect-src 'self'${isDev ? " ws:" : ""}`,
+    `connect-src 'self'${umami ? ` ${umami}` : ""}${turnstile ? ` ${turnstile}` : ""}${isDev ? " ws:" : ""}`,
+    `frame-src ${turnstile || "'none'"}`,
     "worker-src 'self' blob:",
     "media-src 'self'",
     "object-src 'none'",
@@ -51,7 +56,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: "/((?!_next/static|_next/image|media/|fonts/|visuals/|api/admin/upload|favicon.ico|icon.svg|robots.txt|sitemap.xml).*)",
+      source: "/((?!_next/static|_next/image|media/|fonts/|visuals/|api/admin/upload|favicon.ico|icon.svg|apple-icon.png|icons/|manifest.webmanifest|robots.txt|sitemap.xml).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

@@ -111,6 +111,8 @@ Voir `.env.example` (commenté). Résumé :
 | `DATABASE_URL` | **oui sur Vercel** | PostgreSQL ; vide = PGlite local |
 | `BLOB_READ_WRITE_TOKEN` | **oui sur Vercel** | Stockage des photos ; vide = disque local |
 | `RESEND_API_KEY`, `MAIL_FROM` | non | Notification e-mail des nouvelles demandes |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | recommandé | Anti-robot Cloudflare Turnstile sur les formulaires (vérifié côté serveur) |
+| `UMAMI_WEBSITE_ID` (`UMAMI_SCRIPT_URL`) | non | Mesure d'audience Umami sans cookie (site public uniquement) |
 | `NOTIFY_EMAIL` | non | Destinataire par défaut (l'adresse saisie dans l'admin est prioritaire) |
 | `PGLITE_DIR`, `STORAGE_DIR` | non | Emplacements locaux |
 | `DATABASE_POOL_MAX`, `DATABASE_SSL_REJECT_UNAUTHORIZED` | non | Réglages PostgreSQL |
@@ -153,9 +155,9 @@ tâche planifiée de l'hébergeur).
 ```bash
 npm run lint          # ESLint
 npm run typecheck     # TypeScript
-npm test              # Vitest — 34 tests (auth, validation, contact, véhicules, images, stockage)
+npm test              # Vitest — 38 tests (auth, validation, contact, véhicules, images, stockage)
 npm run build         # build de production
-npm run test:e2e      # Playwright — 32 tests sur le build de production
+npm run test:e2e      # Playwright — 33 tests sur le build de production
 ```
 
 Les tests e2e démarrent `next start` sur le port 3210 avec une base et un stockage
@@ -192,7 +194,21 @@ déconnexion, héros mobile (recadrage portrait léger), menu mobile, absence de
 
 ---
 
-## 8. Éléments nécessitant une intervention humaine
+## 8. Conformité et pré-lancement
+
+- **Pages légales** : mentions légales, politique de confidentialité (liste des prestataires déduite de la
+  configuration réelle : Vercel, Supabase, Resend, Cloudflare, Umami), CGU (`/conditions-generales-utilisation`).
+  L'identité de l'entreprise vient de `/admin/parametres` ; les champs manquants sont signalés « à compléter ».
+- **Cookies** : aucun cookie sur le site public (vérifié par un test e2e). Umami fonctionne sans cookie et respecte
+  « Do Not Track » ; l'opposition est proposée sur la page confidentialité. Aucun bandeau n'est donc requis.
+  Si un outil à cookies (GA4, pixel publicitaire…) était ajouté, un bandeau de consentement deviendrait obligatoire.
+- **Anti-spam** : champ piège + jeton signé avec délai minimal + limitation de débit + Turnstile (si configuré).
+- **SEO** : titre, description, canonique, Open Graph et Twitter Card sur chaque page ; favicon (.ico, SVG),
+  apple-touch-icon, manifeste ; sitemap et robots pilotés par l'interrupteur d'indexation de l'admin.
+- **Audit** (build de production) : axe-core WCAG 2.1 AA sans violation sur toutes les pages publiques (desktop et mobile),
+  aucun lien interne cassé, aucun secret dans le JavaScript client.
+
+## 9. Éléments nécessitant une intervention humaine
 
 - Informations légales réelles (raison sociale, forme, SIREN/SIRET, siège, directeur de publication,
   hébergeur, médiateur) et coordonnées (téléphone, e-mail, adresse, horaires, réseaux) — `/admin/parametres`.

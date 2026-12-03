@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { social } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight } from "@/components/icons";
 import { PageHero } from "@/components/site/PageHero";
 
 export const metadata: Metadata = {
-  title: "Présentation de DZ AUTO — achat et revente automobile à Marseille",
+  title: "À propos — achat et revente automobile à Marseille",
   description: "DZ AUTO : activité d'achat et de revente de véhicules automobiles à Marseille et dans ses environs. Notre démarche et notre façon de présenter les véhicules.",
   alternates: { canonical: "/a-propos" },
-  openGraph: { url: "/a-propos" },
+  ...social("/a-propos", "À propos — achat et revente automobile à Marseille | DZ AUTO", "DZ AUTO : activité d’achat et de revente de véhicules automobiles à Marseille et dans ses environs. Notre démarche et notre façon de présenter les véhicules."),
 };
 
 /*
