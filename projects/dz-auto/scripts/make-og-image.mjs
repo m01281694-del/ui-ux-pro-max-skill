@@ -1,9 +1,10 @@
-/** Compose l'image de partage (1200×630) à partir du rendu 3D du héros + typographie DZ AUTO. */
+/** Compose les images de partage (1200×630) à partir de la photo du héros + typographie DZ AUTO. */
+import fs from "node:fs";
 import sharp from "sharp";
 
 const W = 1200;
 const H = 630;
-const bg = await sharp("public/visuals/hero-desktop-2400.webp").resize(W, H, { fit: "cover", position: "right" }).toBuffer();
+const bg = await sharp("public/visuals/hero-2560.webp").resize(W, H, { fit: "cover", position: "right" }).toBuffer();
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#08090B" stop-opacity=".95"/><stop offset=".55" stop-color="#08090B" stop-opacity=".35"/><stop offset="1" stop-color="#08090B" stop-opacity="0"/></linearGradient></defs>
   <rect width="${W}" height="${H}" fill="url(#g)"/>
@@ -14,4 +15,5 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   <text x="64" y="560" font-family="Arial, sans-serif" font-size="20" letter-spacing="6" fill="#F5F5F3" fill-opacity=".55">DRIVE THE EXPERIENCE</text>
 </svg>`;
 await sharp(bg).composite([{ input: Buffer.from(svg) }]).png({ compressionLevel: 9 }).toFile("src/app/opengraph-image.png");
+fs.copyFileSync("src/app/opengraph-image.png", "src/app/twitter-image.png");
 console.log("✓ src/app/opengraph-image.png");

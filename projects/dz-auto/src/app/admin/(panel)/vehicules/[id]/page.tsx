@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { deletePhotoAction, deleteVehicleAction, movePhotoAction, photoAltAction, setPrimaryPhotoAction } from "../../../actions";
+import { clearSpinAction, deletePhotoAction, deleteVehicleAction, movePhotoAction, photoAltAction, setPrimaryPhotoAction } from "../../../actions";
 import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { PhotoUploader } from "@/components/admin/PhotoUploader";
 import { SubmitButton } from "@/components/admin/SubmitButton";
@@ -11,7 +11,7 @@ import { getDb } from "@/lib/db";
 import { formatDateTime, vehicleTitle } from "@/lib/format";
 import { getVehicleById } from "@/lib/repo/vehicles";
 import { getSettings } from "@/lib/settings";
-import { MAX_IMAGES_PER_VEHICLE } from "@/lib/vehicles/constants";
+import { MAX_IMAGES_PER_VEHICLE, SPIN_MAX_FRAMES, SPIN_MIN_FRAMES } from "@/lib/vehicles/constants";
 
 export const metadata: Metadata = { title: "Modifier un véhicule" };
 
@@ -130,6 +130,34 @@ export default async function EditVehicle({ params, searchParams }: { params: Pr
           </p>
         )}
         <PhotoUploader vehicleId={v.id} remaining={MAX_IMAGES_PER_VEHICLE - v.images.length} />
+      </section>
+
+      <section className="card" aria-labelledby="spin-title" id="vue-360" style={{ marginTop: 18 }}>
+        <h2 id="spin-title">
+          Vue 360° — facultatif ({v.spin.length}/{SPIN_MAX_FRAMES})
+        </h2>
+        <p className="alert alert--info" style={{ marginBottom: 16 }}>
+          <InfoIcon />
+          <span>
+            {v.spin.length >= SPIN_MIN_FRAMES
+              ? `Séquence active : la vue 360° s'affiche sur la fiche publique (${v.spin.length} images).`
+              : `La vue 360° n'apparaît sur la fiche qu'à partir de ${SPIN_MIN_FRAMES} photos réelles prises en tournant autour du véhicule (24 à 36 recommandées). Sans séquence, la fiche affiche la galerie photo.`}
+          </span>
+        </p>
+        {v.spin.length ? (
+          <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8, marginBottom: 12 }}>
+            {v.spin.map((f) => (
+              <img key={f.id} src={f.url_sm} alt={`Image 360° n°${f.position + 1}`} width={96} height={64} loading="lazy" style={{ objectFit: "cover", borderRadius: 6, flex: "none" }} />
+            ))}
+          </div>
+        ) : null}
+        <PhotoUploader vehicleId={v.id} remaining={SPIN_MAX_FRAMES - v.spin.length} kind="spin" />
+        {v.spin.length ? (
+          <form action={clearSpinAction} style={{ marginTop: 12 }}>
+            <input type="hidden" name="vehicleId" value={v.id} />
+            <SubmitButton className="btn btn--ghost btn--sm" pendingLabel="Suppression…" confirm="Supprimer toutes les images 360° de ce véhicule ?">Supprimer la séquence 360°</SubmitButton>
+          </form>
+        ) : null}
       </section>
 
       <div style={{ marginTop: 18 }}>

@@ -24,17 +24,20 @@ export default function AboutPage() {
       <section className="section--tight" style={{ paddingTop: 0 }}>
         <div className="container">
           <figure className="univers__visual" data-reveal="clip" style={{ margin: 0, aspectRatio: "21 / 9" }}>
-            <img
-              src="/visuals/front-1600.webp"
-              srcSet="/visuals/front-900.webp 900w, /visuals/front-1600.webp 1600w"
-              sizes="100vw"
-              alt="Rendu 3D du véhicule conceptuel DZ AUTO, vue avant en studio"
-              width={1600}
-              height={900}
-              decoding="async"
-              data-parallax
-            />
-            <figcaption className="univers__caption">Rendu 3D · véhicule conceptuel</figcaption>
+            <picture>
+              <source type="image/avif" srcSet="/visuals/marseille-800.avif 800w, /visuals/marseille-1400.avif 1400w" sizes="100vw" />
+              <img
+                src="/visuals/marseille-1400.webp"
+                srcSet="/visuals/marseille-800.webp 800w, /visuals/marseille-1400.webp 1400w"
+                sizes="100vw"
+                alt="Le Vieux-Port de Marseille — photo d'illustration"
+                width={1400}
+                height={788}
+                decoding="async"
+                data-parallax
+              />
+            </picture>
+            <figcaption className="univers__caption">Photo d&apos;illustration · Marseille</figcaption>
           </figure>
         </div>
       </section>

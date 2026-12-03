@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import type { Db } from "../db/client";
 import { slugify } from "../format";
 import type { CatalogueFilters, VehicleInput } from "../validation/schemas";
-import { PAGE_SIZE, type Vehicle, type VehicleImage, type VehicleListItem, type VehicleWithImages } from "../vehicles/constants";
+import { PAGE_SIZE, type SpinFrame, type Vehicle, type VehicleImage, type VehicleListItem, type VehicleWithImages } from "../vehicles/constants";
 
 const IMAGE_JSON = `json_build_object('id', i.id, 'vehicle_id', i.vehicle_id, 'storage_key', i.storage_key, 'image_url', i.image_url,
   'url_md', i.url_md, 'url_sm', i.url_sm, 'width', i.width, 'height', i.height, 'blur', i.blur, 'alt', i.alt,
@@ -10,7 +10,8 @@ const IMAGE_JSON = `json_build_object('id', i.id, 'vehicle_id', i.vehicle_id, 's
 
 const LIST_SELECT = `SELECT v.*,
   (SELECT ${IMAGE_JSON} FROM vehicle_images i WHERE i.vehicle_id = v.id ORDER BY i.is_primary DESC, i.position ASC LIMIT 1) AS primary_image,
-  (SELECT count(*)::int FROM vehicle_images i WHERE i.vehicle_id = v.id) AS image_count
+  (SELECT count(*)::int FROM vehicle_images i WHERE i.vehicle_id = v.id) AS image_count,
+  (SELECT count(*)::int FROM vehicle_spin_frames f WHERE f.vehicle_id = v.id) AS spin_count
   FROM vehicles v`;
 
 function normalize<T extends Vehicle>(row: T): T {
@@ -153,8 +154,8 @@ export async function getCatalogueFacets(db: Db, brand?: string): Promise<Catalo
 export async function getPublicVehicleBySlug(db: Db, slug: string, includeDrafts = false): Promise<VehicleWithImages | null> {
   const { rows } = await db.query<Vehicle>(`SELECT * FROM vehicles WHERE slug = $1${includeDrafts ? "" : " AND published = true"}`, [slug]);
   if (!rows[0]) return null;
-  const images = await listImages(db, rows[0].id);
-  return { ...normalize(rows[0]), images };
+  const [images, spin] = await Promise.all([listImages(db, rows[0].id), listSpinFrames(db, rows[0].id)]);
+  return { ...normalize(rows[0]), images, spin };
 }
 
 export async function getHomeVehicles(db: Db, limit = 6): Promise<VehicleListItem[]> {
@@ -208,7 +209,8 @@ export async function getVehicleById(db: Db, id: string): Promise<VehicleWithIma
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const { rows } = await db.query<Vehicle>("SELECT * FROM vehicles WHERE id = $1", [id]);
   if (!rows[0]) return null;
-  return { ...normalize(rows[0]), images: await listImages(db, id) };
+  const [images, spin] = await Promise.all([listImages(db, id), listSpinFrames(db, id)]);
+  return { ...normalize(rows[0]), images, spin };
 }
 
 const COLUMNS = ["brand", "model", "version", "year", "price", "mileage", "fuel", "transmission", "power_hp", "engine", "body_type", "color", "doors", "seats", "description", "status", "published", "featured"] as const;
@@ -252,7 +254,10 @@ export async function setVehiclePublished(db: Db, id: string, published: boolean
 /** Supprime le véhicule et renvoie les clés de stockage des photos à effacer. */
 export async function deleteVehicle(db: Db, id: string): Promise<{ deleted: boolean; storageKeys: string[] }> {
   return db.transaction(async (tx) => {
-    const { rows } = await tx.query<{ storage_key: string }>("SELECT storage_key FROM vehicle_images WHERE vehicle_id = $1", [id]);
+    const { rows } = await tx.query<{ storage_key: string }>(
+      "SELECT storage_key FROM vehicle_images WHERE vehicle_id = $1 UNION ALL SELECT storage_key FROM vehicle_spin_frames WHERE vehicle_id = $1",
+      [id],
+    );
     const res = await tx.query("DELETE FROM vehicles WHERE id = $1", [id]);
     return { deleted: res.rowCount > 0, storageKeys: rows.map((r) => r.storage_key) };
   });
@@ -362,6 +367,42 @@ export async function deleteImage(db: Db, vehicleId: string, imageId: string): P
 }
 
 export async function allStorageKeys(db: Db): Promise<Set<string>> {
-  const { rows } = await db.query<{ storage_key: string }>("SELECT storage_key FROM vehicle_images");
+  const { rows } = await db.query<{ storage_key: string }>("SELECT storage_key FROM vehicle_images UNION ALL SELECT storage_key FROM vehicle_spin_frames");
   return new Set(rows.map((r) => r.storage_key));
+}
+
+/* ------------------------------------------------------------- vue 360° */
+
+export async function listSpinFrames(db: Db, vehicleId: string): Promise<SpinFrame[]> {
+  const { rows } = await db.query<SpinFrame>(
+    "SELECT id, vehicle_id, storage_key, url_lg, url_md, url_sm, width, height, position FROM vehicle_spin_frames WHERE vehicle_id = $1 ORDER BY position ASC, created_at ASC",
+    [vehicleId],
+  );
+  return rows;
+}
+
+export async function countSpinFrames(db: Db, vehicleId: string) {
+  const { rows } = await db.query<{ n: number }>("SELECT count(*)::int AS n FROM vehicle_spin_frames WHERE vehicle_id = $1", [vehicleId]);
+  return rows[0].n;
+}
+
+/** Ajoute une image à la fin de la séquence (l'ordre d'envoi est l'ordre de rotation). */
+export async function addSpinFrame(db: Db, f: Omit<SpinFrame, "id" | "position">): Promise<SpinFrame> {
+  return db.transaction(async (tx) => {
+    const { rows: m } = await tx.query<{ maxpos: number | null }>("SELECT max(position) AS maxpos FROM vehicle_spin_frames WHERE vehicle_id = $1", [f.vehicle_id]);
+    const position = m[0].maxpos === null ? 0 : Number(m[0].maxpos) + 1;
+    const { rows } = await tx.query<SpinFrame>(
+      `INSERT INTO vehicle_spin_frames (vehicle_id, storage_key, url_lg, url_md, url_sm, width, height, position)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+       RETURNING id, vehicle_id, storage_key, url_lg, url_md, url_sm, width, height, position`,
+      [f.vehicle_id, f.storage_key, f.url_lg, f.url_md, f.url_sm, f.width, f.height, position],
+    );
+    return rows[0];
+  });
+}
+
+/** Supprime toute la séquence 360° d'un véhicule et renvoie les clés de stockage à effacer. */
+export async function clearSpinFrames(db: Db, vehicleId: string): Promise<string[]> {
+  const { rows } = await db.query<{ storage_key: string }>("DELETE FROM vehicle_spin_frames WHERE vehicle_id = $1 RETURNING storage_key", [vehicleId]);
+  return rows.map((r) => r.storage_key);
 }

@@ -111,15 +111,30 @@ export default async function LegalPage() {
             DZ AUTO fait foi.
           </p>
           <p>
-            Les visuels du véhicule conceptuel présentés sur la page d&apos;accueil sont des rendus 3D d&apos;illustration : ils ne
-            représentent aucun véhicule à vendre.
+            Les photographies d&apos;ambiance des pages d&apos;accueil et de présentation sont des photos d&apos;illustration : elles ne
+            représentent aucun véhicule à vendre. Seules les photos des fiches véhicules montrent les véhicules proposés.
           </p>
 
           <h2>Propriété intellectuelle</h2>
           <p>
-            Les contenus du site (textes, photographies des véhicules, rendus 3D, logo, mise en page) sont protégés. Toute
-            reproduction sans autorisation est interdite. Les polices Archivo et Inter sont utilisées sous licence SIL Open Font
-            License.
+            Les contenus du site (textes, photographies des véhicules, logo, mise en page) sont protégés. Toute reproduction sans
+            autorisation est interdite. Les polices Archivo et Inter sont utilisées sous licence SIL Open Font License.
+          </p>
+          <p>
+            Photos d&apos;illustration : banque d&apos;images Pexels, utilisées selon la{" "}
+            <a href="https://www.pexels.com/fr-fr/license/" target="_blank" rel="noopener noreferrer">
+              licence Pexels
+            </a>{" "}
+            — photos n°{" "}
+            {[14487132, 24201391, 5214421, 35241829, 28986832, 40266504, 6873190].map((id, i) => (
+              <span key={id}>
+                {i ? ", " : ""}
+                <a href={`https://www.pexels.com/photo/${id}/`} target="_blank" rel="noopener noreferrer">
+                  {id}
+                </a>
+              </span>
+            ))}
+            .
           </p>
 
           <h2>Données personnelles</h2>

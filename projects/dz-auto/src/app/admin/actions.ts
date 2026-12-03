@@ -9,6 +9,7 @@ import { getDb } from "@/lib/db";
 import { deleteRequest, setRequestStatus, REQUEST_STATUSES, type RequestStatus } from "@/lib/repo/requests";
 import { deleteSession, deleteUserSessions, findUserByEmail, setUserPassword } from "@/lib/repo/users";
 import {
+  clearSpinFrames,
   createVehicle,
   deleteImage,
   deleteVehicle,
@@ -207,6 +208,16 @@ export async function deletePhotoAction(fd: FormData) {
   const key = await deleteImage(ctx.db, ctx.vehicleId, ctx.imageId);
   if (key) await getStorage().remove(allVariantKeys(key)).catch(() => {});
   await afterPhotoChange(ctx.vehicleId);
+}
+
+/** Supprime toute la séquence 360° (base + fichiers). La vue 360° disparaît alors de la fiche publique. */
+export async function clearSpinAction(fd: FormData) {
+  await requireAdmin();
+  const vehicleId = fd.get("vehicleId");
+  if (!isId(vehicleId)) return;
+  const keys = await clearSpinFrames(await getDb(), vehicleId);
+  if (keys.length) await getStorage().remove(keys.flatMap(allVariantKeys)).catch(() => {});
+  await afterPhotoChange(vehicleId);
 }
 
 /* --------------------------------------------------------------- demandes */

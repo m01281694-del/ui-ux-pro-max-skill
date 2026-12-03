@@ -6,7 +6,7 @@ test.describe("Site public", () => {
     await page.goto("/");
     const skip = page.getByRole("button", { name: /passer l.introduction/i });
     if (await skip.isVisible().catch(() => false)) await skip.click();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/UNE AUTRE DIMENSION/i);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/VUE DE PRÈS/i);
     await expect(page.getByRole("link", { name: /découvrir les véhicules/i }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: /contacter dz auto/i }).first()).toBeVisible();
     // Le menu reste utilisable pendant / après l'intro.
@@ -15,36 +15,30 @@ test.describe("Site public", () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test("scène 3D réelle chargée sur ordinateur (canvas WebGL)", async ({ page }) => {
-    await page.goto("/");
-    await page.keyboard.press("Escape");
-    const hero = page.locator("section.hero");
-    await expect(hero).toHaveAttribute("data-mode", "auto");
-    await expect(hero.locator("canvas")).toHaveCount(1, { timeout: 30_000 });
-    await expect(hero).toHaveAttribute("data-live", "true", { timeout: 30_000 });
-  });
-
-  test("sans WebGL : affiche de repli, aucune erreur bloquante", async ({ browser }) => {
-    const ctx = await browser.newContext();
-    await ctx.addInitScript(() => {
-      const orig = HTMLCanvasElement.prototype.getContext;
-      // @ts-expect-error — simulation d'un navigateur sans WebGL
-      HTMLCanvasElement.prototype.getContext = function (type: string, ...rest: unknown[]) {
-        if (/webgl/i.test(type)) return null;
-        return (orig as (...a: unknown[]) => unknown).call(this, type, ...rest);
-      };
-    });
-    const page = await ctx.newPage();
+  test("héros : vraie photo HD (AVIF/WebP), aucune 3D, légende d'illustration", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/");
     await page.keyboard.press("Escape");
     const hero = page.locator("section.hero");
-    await expect(hero).toHaveAttribute("data-mode", "poster");
-    await expect(hero.locator("canvas")).toHaveCount(0);
-    await expect(hero.locator("img").first()).toBeVisible();
+    const img = hero.locator("img.hero__img");
+    await expect(img).toBeVisible();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(1000);
+    expect(await img.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/hero-\d+\.(avif|webp)/);
+    await expect(page.locator("canvas")).toHaveCount(0);
+    await expect(hero).toContainText(/photo d.illustration/i);
     expect(errors).toEqual([]);
-    await ctx.close();
+  });
+
+  test("récit au défilement : la photo suit le chapitre actif", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Escape");
+    const chapters = page.locator(".story__chapter");
+    await expect(chapters).toHaveCount(3);
+    await chapters.nth(2).scrollIntoViewIfNeeded();
+    await expect(page.locator(".story__frame").nth(2)).toHaveAttribute("data-on", "true");
+    await chapters.nth(0).scrollIntoViewIfNeeded();
+    await expect(page.locator(".story__frame").nth(0)).toHaveAttribute("data-on", "true");
   });
 
   test("mouvement réduit : pas de rideau d'intro", async ({ browser }) => {

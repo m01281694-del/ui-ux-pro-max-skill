@@ -6,6 +6,7 @@ import { ContactForm } from "@/components/forms/ContactForm";
 import { ArrowLeft, ArrowRight, Phone, Whatsapp } from "@/components/icons";
 import { JsonLd } from "@/components/site/JsonLd";
 import { Gallery } from "@/components/vehicles/Gallery";
+import { Spin360 } from "@/components/vehicles/Spin360";
 import { ShareButton } from "@/components/vehicles/ShareButton";
 import { StatusBadge } from "@/components/vehicles/StatusBadge";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
@@ -16,7 +17,7 @@ import { formatDate, formatInt, formatKm, formatPrice, fuelLabel, telHref, trans
 import { getPublicVehicleBySlug, getRelatedVehicles } from "@/lib/repo/vehicles";
 import { getSettings } from "@/lib/settings";
 import { absoluteUrl } from "@/lib/site";
-import type { VehicleWithImages } from "@/lib/vehicles/constants";
+import { SPIN_MIN_FRAMES, type VehicleWithImages } from "@/lib/vehicles/constants";
 
 type Params = Promise<{ slug: string }>;
 type SP = Promise<Record<string, string | string[] | undefined>>;
@@ -174,6 +175,14 @@ export default async function VehiclePage({ params, searchParams }: { params: Pa
         <div className="container vpage">
           <div className="stack" style={{ "--gap": "40px" } as React.CSSProperties}>
             <Gallery images={v.images} title={label} sold={sold} />
+
+            {/* Vue 360° : uniquement si une vraie séquence photo a été envoyée (jamais simulée). */}
+            {v.spin.length >= SPIN_MIN_FRAMES ? (
+              <div className="stack" data-reveal>
+                <h2 className="title-md">Vue 360°</h2>
+                <Spin360 frames={v.spin} title={label} />
+              </div>
+            ) : null}
 
             {facts.length ? (
               <dl className="keyfacts" aria-label="Caractéristiques principales">

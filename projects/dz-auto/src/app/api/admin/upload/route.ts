@@ -3,9 +3,9 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { ImageError, processVehicleImage } from "@/lib/images";
-import { addImage, countImages, getVehicleById } from "@/lib/repo/vehicles";
+import { addImage, addSpinFrame, countImages, countSpinFrames, getVehicleById } from "@/lib/repo/vehicles";
 import { allVariantKeys, getStorage, variantKey } from "@/lib/storage";
-import { MAX_IMAGES_PER_VEHICLE, MAX_UPLOAD_BYTES } from "@/lib/vehicles/constants";
+import { MAX_IMAGES_PER_VEHICLE, MAX_UPLOAD_BYTES, SPIN_MAX_FRAMES } from "@/lib/vehicles/constants";
 
 export const runtime = "nodejs";
 
@@ -28,11 +28,18 @@ export async function POST(req: Request) {
   const length = Number(req.headers.get("content-length") ?? 0);
   if (length > MAX_UPLOAD_BYTES + 512 * 1024) return fail(413, "Fichier trop lourd (15 Mo maximum).");
 
-  const vehicleId = new URL(req.url).searchParams.get("vehicle") ?? "";
+  const params = new URL(req.url).searchParams;
+  const vehicleId = params.get("vehicle") ?? "";
+  // kind=spin : image d'une séquence de vue 360° (photos réelles prises en tournant autour du véhicule).
+  const spin = params.get("kind") === "spin";
   const db = await getDb();
   const vehicle = await getVehicleById(db, vehicleId);
   if (!vehicle) return fail(404, "Véhicule introuvable.");
-  if ((await countImages(db, vehicle.id)) >= MAX_IMAGES_PER_VEHICLE) return fail(400, `Limite de ${MAX_IMAGES_PER_VEHICLE} photos atteinte.`);
+  if (spin) {
+    if ((await countSpinFrames(db, vehicle.id)) >= SPIN_MAX_FRAMES) return fail(400, `Limite de ${SPIN_MAX_FRAMES} images 360° atteinte.`);
+  } else if ((await countImages(db, vehicle.id)) >= MAX_IMAGES_PER_VEHICLE) {
+    return fail(400, `Limite de ${MAX_IMAGES_PER_VEHICLE} photos atteinte.`);
+  }
 
   let file: FormDataEntryValue | null;
   try {
@@ -51,13 +58,25 @@ export async function POST(req: Request) {
   }
 
   const storage = getStorage();
-  const base = `vehicles/${vehicle.id}/${crypto.randomUUID()}`;
+  const base = `vehicles/${vehicle.id}/${spin ? "spin/" : ""}${crypto.randomUUID()}`;
   try {
     const [lg, md, sm] = await Promise.all([
       storage.put(variantKey(base, "lg"), processed.variants.lg.data, "image/webp"),
       storage.put(variantKey(base, "md"), processed.variants.md.data, "image/webp"),
       storage.put(variantKey(base, "sm"), processed.variants.sm.data, "image/webp"),
     ]);
+    if (spin) {
+      const frame = await addSpinFrame(db, {
+        vehicle_id: vehicle.id,
+        storage_key: base,
+        url_lg: lg,
+        url_md: md,
+        url_sm: sm,
+        width: processed.variants.lg.width,
+        height: processed.variants.lg.height,
+      });
+      return NextResponse.json({ frame });
+    }
     const image = await addImage(db, {
       vehicle_id: vehicle.id,
       storage_key: base,

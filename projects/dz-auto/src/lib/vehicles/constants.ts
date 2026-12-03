@@ -39,6 +39,9 @@ export const SORT_KEYS = Object.keys(SORTS) as SortKey[];
 
 export const PAGE_SIZE = 12;
 export const MAX_IMAGES_PER_VEHICLE = 30;
+/** Vue 360° : nombre d'images d'une séquence (minimum pour l'afficher, maximum accepté). */
+export const SPIN_MIN_FRAMES = 12;
+export const SPIN_MAX_FRAMES = 72;
 export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 export const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"] as const;
 
@@ -60,6 +63,18 @@ export interface VehicleImage {
   alt: string | null;
   position: number;
   is_primary: boolean;
+}
+
+export interface SpinFrame {
+  id: string;
+  vehicle_id: string;
+  storage_key: string;
+  url_lg: string;
+  url_md: string;
+  url_sm: string;
+  width: number;
+  height: number;
+  position: number;
 }
 
 export interface Vehicle {
@@ -91,9 +106,11 @@ export interface Vehicle {
 
 export interface VehicleWithImages extends Vehicle {
   images: VehicleImage[];
+  spin: SpinFrame[];
 }
 
 export interface VehicleListItem extends Vehicle {
   primary_image: VehicleImage | null;
   image_count: number;
+  spin_count: number;
 }

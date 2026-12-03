@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SPIN_MIN_FRAMES } from "@/lib/vehicles/constants";
 import { ArrowRight, CarIcon } from "../icons";
 import { formatKm, formatPrice, fuelLabel, transmissionLabel, vehicleTitle } from "@/lib/format";
 import type { VehicleImage, VehicleListItem } from "@/lib/vehicles/constants";
@@ -41,6 +42,7 @@ export function VehicleCard({ v, priority = false, delay = 0 }: { v: VehicleList
         <div className="vcard__badges">
           <StatusBadge status={v.status} />
           {v.image_count > 1 ? <span className="badge badge--plain">{v.image_count} photos</span> : null}
+          {(v.spin_count ?? 0) >= SPIN_MIN_FRAMES ? <span className="badge badge--accent">Vue 360°</span> : null}
         </div>
       </div>
       <div className="vcard__body">

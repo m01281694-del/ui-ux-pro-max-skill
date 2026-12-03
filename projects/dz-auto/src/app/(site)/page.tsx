@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { HeroExperience } from "@/components/home/HeroExperience";
+import { HeroCinema } from "@/components/home/HeroCinema";
+import { Story, type Chapter } from "@/components/home/Story";
 import { ArrowRight, Mail, Phone, Whatsapp } from "@/components/icons";
 import { JsonLd } from "@/components/site/JsonLd";
 import { EmptyCatalogue } from "@/components/vehicles/EmptyCatalogue";
@@ -21,6 +22,27 @@ export const metadata: Metadata = {
 
 const MARQUEE = ["Achat", "Revente", "Marseille", "Drive the experience"];
 
+// Textes repris tels quels de l'existant : rien n'est inventé sur l'activité.
+const CHAPTERS: Chapter[] = [
+  { key: "achat", index: "A", title: "Achat", text: "DZ AUTO achète des véhicules automobiles en vue de leur revente.", img: "achat", alt: "Feu arrière d'une voiture, détail en gros plan — photo d'illustration" },
+  {
+    key: "revente",
+    index: "R",
+    title: "Revente",
+    text: "Les véhicules disponibles sont présentés en ligne, fiche par fiche, avec leurs photos et caractéristiques.",
+    img: "revente",
+    alt: "Voiture noire de nuit sous un halo de lumière — photo d'illustration",
+  },
+  { key: "marseille", index: "M", title: "Marseille", text: "Une activité ancrée à Marseille et dans ses environs, avec un interlocuteur direct.", img: "marseille", alt: "Le Vieux-Port de Marseille — photo d'illustration" },
+];
+
+const pic = (name: string, sizes: string, alt: string, w: number, h: number, extra?: React.ImgHTMLAttributes<HTMLImageElement>) => (
+  <picture>
+    <source type="image/avif" srcSet={`/visuals/${name}-800.avif 800w, /visuals/${name}-1400.avif 1400w`} sizes={sizes} />
+    <img src={`/visuals/${name}-1400.webp`} srcSet={`/visuals/${name}-800.webp 800w, /visuals/${name}-1400.webp 1400w`} sizes={sizes} alt={alt} width={w} height={h} loading="lazy" decoding="async" {...extra} />
+  </picture>
+);
+
 export default async function HomePage() {
   const db = await getDb();
   const [settings, vehicles, stats] = await Promise.all([getSettings(db), getHomeVehicles(db, 6), vehicleStats(db)]);
@@ -31,7 +53,7 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={organizationLd(settings)} />
-      <HeroExperience />
+      <HeroCinema />
 
       <div className="marquee" aria-hidden="true">
         <div className="marquee__track">
@@ -74,52 +96,30 @@ export default async function HomePage() {
             </Link>
           </div>
           <figure className="univers__visual univers__visual--a" data-reveal="clip" style={{ margin: 0 }}>
-            <img
-              src="/visuals/profile-1600.webp"
-              srcSet="/visuals/profile-900.webp 900w, /visuals/profile-1600.webp 1600w"
-              sizes="(max-width: 900px) 100vw, 66vw"
-              alt="Rendu 3D du véhicule conceptuel DZ AUTO, vue de profil en studio"
-              width={1600}
-              height={900}
-              loading="lazy"
-              decoding="async"
-              data-parallax
-              style={{ "--px": "28px" } as React.CSSProperties}
-            />
-            <figcaption className="univers__caption">Rendu 3D · véhicule conceptuel</figcaption>
+            {pic("optique", "(max-width: 900px) 100vw, 66vw", "Phares ronds d'une voiture, gros plan — photo d'illustration", 1400, 933, { "data-parallax": "", style: { "--px": "28px" } as React.CSSProperties } as React.ImgHTMLAttributes<HTMLImageElement>)}
+            <figcaption className="univers__caption">Photo d&apos;illustration · optiques</figcaption>
           </figure>
           <figure className="univers__visual univers__visual--b" data-reveal="clip" style={{ margin: 0, "--d": 150 } as React.CSSProperties}>
-            <img
-              src="/visuals/detail-600.webp"
-              srcSet="/visuals/detail-600.webp 600w, /visuals/detail-900.webp 900w"
-              sizes="(max-width: 900px) 100vw, 33vw"
-              alt="Rendu 3D, détail de la roue et de l'étrier orange du véhicule conceptuel"
-              width={600}
-              height={800}
-              loading="lazy"
-              decoding="async"
-              data-parallax
-              style={{ "--px": "40px" } as React.CSSProperties}
-            />
-            <figcaption className="univers__caption">Détail · jante et étrier</figcaption>
+            <picture>
+              <source type="image/avif" srcSet="/visuals/brume-700.avif 700w, /visuals/brume-1100.avif 1100w" sizes="(max-width: 900px) 100vw, 33vw" />
+              <img
+                src="/visuals/brume-1100.webp"
+                srcSet="/visuals/brume-700.webp 700w, /visuals/brume-1100.webp 1100w"
+                sizes="(max-width: 900px) 100vw, 33vw"
+                alt="Voiture ancienne dans le brouillard — photo d'illustration"
+                width={1100}
+                height={1656}
+                loading="lazy"
+                decoding="async"
+                data-parallax
+                style={{ "--px": "40px" } as React.CSSProperties}
+              />
+            </picture>
+            <figcaption className="univers__caption">Photo d&apos;illustration · atmosphère</figcaption>
           </figure>
-          <div className="univers__pillars">
-            <div className="pillar" data-reveal>
-              <span className="index">A</span>
-              <h3>Achat</h3>
-              <p>DZ AUTO achète des véhicules automobiles en vue de leur revente.</p>
-            </div>
-            <div className="pillar" data-reveal style={{ "--d": 100 } as React.CSSProperties}>
-              <span className="index">R</span>
-              <h3>Revente</h3>
-              <p>Les véhicules disponibles sont présentés en ligne, fiche par fiche, avec leurs photos et caractéristiques.</p>
-            </div>
-            <div className="pillar" data-reveal style={{ "--d": 200 } as React.CSSProperties}>
-              <span className="index">M</span>
-              <h3>Marseille</h3>
-              <p>Une activité ancrée à Marseille et dans ses environs, avec un interlocuteur direct.</p>
-            </div>
-          </div>
+        </div>
+        <div className="container">
+          <Story chapters={CHAPTERS} />
         </div>
       </section>
 
@@ -201,7 +201,7 @@ export default async function HomePage() {
                 <p>
                   {settings.features.acceptSellOffers
                     ? "Vous souhaitez vendre votre véhicule ? Décrivez-le via le formulaire de contact : DZ AUTO vous répond directement."
-                    : "DZ AUTO achète des véhicules automobiles en vue de leur revente. Pour toute question, écrivez-nous ou appelez-nous."}
+                    : `DZ AUTO achète des véhicules automobiles en vue de leur revente. Pour toute question, écrivez-nous${c.phone ? " ou appelez-nous" : ""}.`}
                 </p>
                 <Link href={settings.features.acceptSellOffers ? "/contact?objet=vente" : "/contact"} className="link link--accent">
                   {settings.features.acceptSellOffers ? "Proposer un véhicule" : "Nous contacter"} <ArrowRight width={18} height={18} />
@@ -230,7 +230,10 @@ export default async function HomePage() {
       <section className="section section--tight" aria-labelledby="contact-title">
         <div className="container">
           <div className="contact-band" data-reveal>
-            <img className="contact-band__visual" src="/visuals/front-900.webp" srcSet="/visuals/front-900.webp 900w, /visuals/front-1600.webp 1600w" sizes="60vw" alt="" width={900} height={506} loading="lazy" decoding="async" />
+            <picture className="contact-band__visual">
+              <source type="image/avif" srcSet="/visuals/signal-800.avif 800w, /visuals/signal-1400.avif 1400w" sizes="60vw" />
+              <img src="/visuals/signal-1400.webp" srcSet="/visuals/signal-800.webp 800w, /visuals/signal-1400.webp 1400w" sizes="60vw" alt="" width={1400} height={933} loading="lazy" decoding="async" />
+            </picture>
             <div className="stack" style={{ "--gap": "22px" } as React.CSSProperties}>
               <p className="eyebrow">Contact</p>
               <h2 id="contact-title" className="title-lg">

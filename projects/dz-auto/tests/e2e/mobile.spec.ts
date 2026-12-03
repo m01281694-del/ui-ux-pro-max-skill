@@ -2,15 +2,14 @@ import { expect, test } from "@playwright/test";
 import { expectNoHorizontalOverflow } from "./helpers";
 
 test.describe("Mobile", () => {
-  test("version allégée : 3D sur demande uniquement", async ({ page }) => {
+  test("héros mobile : recadrage portrait léger, aucune 3D", async ({ page }) => {
     await page.goto("/");
     await page.keyboard.press("Escape");
-    const hero = page.locator("section.hero");
-    await expect(hero).toHaveAttribute("data-mode", "on-demand");
-    await expect(hero.locator("canvas")).toHaveCount(0);
+    const img = page.locator("section.hero img.hero__img");
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(300); // largeur en px CSS (srcset)
+    expect(await img.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/hero-m-\d+\.(avif|webp)/);
+    await expect(page.locator("canvas")).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await page.getByRole("button", { name: /explorer en 3d/i }).click();
-    await expect(hero.locator("canvas")).toHaveCount(1, { timeout: 30_000 });
   });
 
   test("menu mobile : ouverture, navigation, fermeture", async ({ page }) => {

@@ -74,7 +74,7 @@ test.describe("Administration", () => {
     await page.goto("/admin/vehicules");
     await page.getByRole("link", { name: /testmarque/i }).first().click();
     const jpeg = await testJpeg();
-    await page.locator('input[type="file"]').setInputFiles([
+    await page.locator('#photos input[type="file"]').setInputFiles([
       { name: "photo-1.jpg", mimeType: "image/jpeg", buffer: jpeg },
       { name: "photo-2.jpg", mimeType: "image/jpeg", buffer: await testJpeg(1200, 800) },
     ]);
@@ -88,7 +88,7 @@ test.describe("Administration", () => {
     expect(img.headers()["content-type"]).toContain("image/webp");
 
     // Un fichier qui n'est pas une image est refusé.
-    await page.locator('input[type="file"]').setInputFiles([{ name: "faux.jpg", mimeType: "image/jpeg", buffer: Buffer.from("pas une image") }]);
+    await page.locator('#photos input[type="file"]').setInputFiles([{ name: "faux.jpg", mimeType: "image/jpeg", buffer: Buffer.from("pas une image") }]);
     await expect(page.locator('.upload-row[data-state="error"]')).toHaveCount(1, { timeout: 15_000 });
     await expect(page.locator(".photo img")).toHaveCount(2);
   });
@@ -106,11 +106,58 @@ test.describe("Administration", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/Testmarque/);
     await expect(page.locator("body")).toContainText(/12\s?500/);
     await expect(page.locator('script[type="application/ld+json"]').first()).toBeAttached();
+    // Sans séquence photo réelle, aucune vue 360° n'est simulée.
+    await expect(page.locator(".spin")).toHaveCount(0);
 
     await page.goto("/vehicules");
     await expect(page.locator(".vcard")).toHaveCount(1);
     await page.goto("/vehicules?q=inexistantxyz");
     await expect(page.locator(".vcard")).toHaveCount(0);
+  });
+
+  test("vue 360° : séquence envoyée, rotation souris/clavier, puis suppression", async ({ page }) => {
+    const uploads = path.join(os.tmpdir(), "dz-auto-e2e", "uploads", "vehicles");
+    const countFiles = (dir: string): number =>
+      fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? countFiles(path.join(dir, e.name)) : 1), 0) : 0;
+    await login(page);
+    await page.goto("/admin/vehicules");
+    await page.getByRole("link", { name: /testmarque/i }).first().click();
+    const section = page.locator("#vue-360");
+    const frames = await Promise.all(Array.from({ length: 12 }, (_, i) => testJpeg(1200 + i, 800)));
+    // Noms volontairement dans le désordre : l'ordre de rotation suit le tri naturel des noms.
+    await section.locator('input[type="file"]').setInputFiles(
+      frames.map((buffer, i) => ({ name: `spin-${String(12 - i).padStart(2, "0")}.jpg`, mimeType: "image/jpeg", buffer })).reverse(),
+    );
+    await expect(section.locator('.upload-row[data-state="done"]')).toHaveCount(12, { timeout: 60_000 });
+    await expect(section.getByRole("heading")).toContainText("12/72");
+    expect(countFiles(uploads)).toBe(6 + 36);
+
+    await page.goto(`/vehicules/${slug}`);
+    const spin = page.getByRole("slider", { name: /vue 360/i });
+    await spin.scrollIntoViewIfNeeded();
+    await expect(page.locator(".spin")).toHaveAttribute("data-status", "ready", { timeout: 30_000 });
+    await expect(spin).toHaveAttribute("aria-valuenow", "1");
+    await spin.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(spin).toHaveAttribute("aria-valuenow", "2");
+    const box = (await spin.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await expect(spin).not.toHaveAttribute("aria-valuenow", "2");
+
+    await page.goto("/vehicules");
+    await expect(page.locator(".vcard .badge--accent")).toHaveText(/360/);
+
+    await page.goto("/admin/vehicules");
+    await page.getByRole("link", { name: /testmarque/i }).first().click();
+    page.once("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: /supprimer la séquence 360/i }).click();
+    await expect(page.locator("#vue-360").getByRole("heading")).toContainText("0/72");
+    expect(countFiles(uploads)).toBe(6);
+    await page.goto(`/vehicules/${slug}`);
+    await expect(page.locator(".spin")).toHaveCount(0);
   });
 
   test("véhicule vendu : jamais présenté comme disponible", async ({ page }) => {

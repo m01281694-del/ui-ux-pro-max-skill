@@ -1,7 +1,8 @@
 # DZ AUTO — Drive the experience
 
 Site web de DZ AUTO (achat et revente de véhicules automobiles, Marseille et environs) :
-site public avec introduction 3D interactive, catalogue administrable, fiches véhicules,
+site public cinématique (vraies photographies, récit au défilement), catalogue administrable,
+fiches véhicules avec vue 360° (à partir de vraies séquences photo),
 formulaire de contact enregistré en base, et espace d'administration sécurisé.
 
 > **Aucune information commerciale n'a été inventée.** Téléphone, adresse, horaires,
@@ -9,9 +10,9 @@ formulaire de contact enregistré en base, et espace d'administration sécurisé
 > renseignent dans `/admin/parametres`. Tant qu'un champ est vide, il n'apparaît nulle
 > part (ni dans les pages, ni dans les données structurées).
 >
-> Le véhicule 3D de la page d'accueil est un **modèle conceptuel générique**, construit
-> en code (aucune marque) : il est présenté comme une illustration, jamais comme un
-> véhicule à vendre.
+> Les photos d'ambiance (accueil, présentation) sont des **photos d'illustration** issues de
+> Pexels (licence Pexels, crédits dans les mentions légales) : elles sont légendées comme telles
+> et ne représentent aucun véhicule à vendre.
 
 ---
 
@@ -20,7 +21,7 @@ formulaire de contact enregistré en base, et espace d'administration sécurisé
 | Élément | Choix |
 | --- | --- |
 | Framework | Next.js 16 (App Router, Server Components, Server Actions), React 19, TypeScript strict |
-| 3D | three.js + @react-three/fiber + drei — véhicule procédural, chargé à la demande |
+| Animation | CSS (scroll-driven animations, transitions) + ~2 Ko de JS — aucune bibliothèque 3D ou d'animation |
 | Base de données | PostgreSQL (`DATABASE_URL`) ou PGlite embarqué en local (aucune installation) |
 | Photos | Vercel Blob (`BLOB_READ_WRITE_TOKEN`) ou disque local (`storage/uploads`) |
 | Images | sharp : 3 tailles WebP (2000/1280/640 px), métadonnées EXIF/GPS supprimées |
@@ -38,14 +39,13 @@ src/
 │   ├── media/[...key]/         service des photos en stockage local
 │   ├── actions/contact.ts      action serveur du formulaire public
 │   ├── sitemap.ts, robots.ts   SEO (indexation pilotée depuis l'admin)
-│   └── render/[view]/          génération des visuels 3D (désactivé hors DZ_ENABLE_RENDER=1)
-├── components/                 site/, home/, three/, vehicles/, forms/, admin/
+├── components/                 site/, home/, vehicles/, forms/, admin/
 ├── lib/                        db, auth, repo (requêtes SQL), validation (zod), storage,
 │                               images, mail, settings, rate-limit, structured-data
 ├── proxy.ts                    CSP avec nonce + redirection optimiste de /admin
 └── styles/                     globals.css (design system), admin.css
 migrations/                     schéma SQL versionné
-scripts/                        migrate, create-admin, purge, render-visuals, make-og-image
+scripts/                        migrate, create-admin, purge, make-og-image
 tests/unit, tests/e2e           Vitest, Playwright
 ```
 
@@ -166,19 +166,20 @@ robots/sitemap/canonical, formulaire de contact (validation, enregistrement, ant
 protection de l'admin (redirections, faux cookie, upload non authentifié), connexion refusée,
 création d'un véhicule, brouillon invisible, envoi de photos (WebP générés, faux fichier refusé),
 publication, filtre, véhicule vendu jamais « disponible », suppression avec nettoyage des fichiers,
-déconnexion, version mobile allégée (3D sur demande), menu mobile, absence de débordement horizontal.
+vue 360° (envoi d'une séquence, rotation souris/clavier, suppression), récit au défilement,
+déconnexion, héros mobile (recadrage portrait léger), menu mobile, absence de débordement horizontal.
 
 ---
 
-## 7. Visuels 3D
+## 7. Photos et vue 360°
 
-Les affiches du héros et les illustrations (`public/visuals/*.webp`) sont des **rendus de la
-véritable scène 3D** du site (pas des images de stock). Pour les régénérer :
-
-```bash
-DZ_ENABLE_RENDER=1 npm run dev
-node scripts/render-visuals.mjs http://localhost:3000
-```
+- **Héros et ambiance** : `public/visuals/*` — photos Pexels optimisées (AVIF + WebP, 3 tailles,
+  recadrage portrait dédié au mobile pour le héros). Image du héros préchargée en priorité.
+- **Vue 360°** (fiche véhicule) : dans l'admin, section « Vue 360° », envoyer 12 à 72 **vraies photos**
+  prises en tournant autour du véhicule (même hauteur, même cadrage, 24 à 36 recommandées ; l'ordre
+  suit le nom des fichiers). La vue n'apparaît sur la fiche qu'à partir de 12 images ; sinon la
+  galerie photo est seule affichée. Chargement progressif (1 image sur 8 d'abord), différé jusqu'à
+  l'approche de la zone, à la demande en mode « économie de données ».
 
 ---
 
@@ -188,5 +189,6 @@ node scripts/render-visuals.mjs http://localhost:3000
   hébergeur, médiateur) et coordonnées (téléphone, e-mail, adresse, horaires, réseaux) — `/admin/parametres`.
 - Création des comptes : base PostgreSQL, Vercel Blob, Resend (domaine expéditeur vérifié), nom de domaine.
 - Activation de l'indexation une fois les informations vérifiées.
-- Ajout des véhicules réels et de leurs photos.
+- Ajout des véhicules réels et de leurs photos (et, si souhaité, de leurs séquences 360°).
+- Remplacement éventuel des photos d'illustration Pexels par des photos propres à DZ AUTO.
 - Relecture juridique des mentions légales et de la politique de confidentialité.
