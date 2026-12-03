@@ -30,15 +30,26 @@ test.describe("Site public", () => {
     expect(errors).toEqual([]);
   });
 
-  test("récit au défilement : la photo suit le chapitre actif", async ({ page }) => {
+  test("narration : texte mot à mot, démarche en défilement horizontal, parcours tracé", async ({ page }) => {
     await page.goto("/");
     await page.keyboard.press("Escape");
-    const chapters = page.locator(".story__chapter");
-    await expect(chapters).toHaveCount(3);
-    await chapters.nth(2).scrollIntoViewIfNeeded();
-    await expect(page.locator(".story__frame").nth(2)).toHaveAttribute("data-on", "true");
-    await chapters.nth(0).scrollIntoViewIfNeeded();
-    await expect(page.locator(".story__frame").nth(0)).toHaveAttribute("data-on", "true");
+    for (const id of ["presentation", "selection", "demarche", "accompagnement"]) await expect(page.locator(`#${id}`)).toHaveCount(1);
+    // Les onglets du héros pointent vers des sections qui existent.
+    await expect(page.locator(".hero__tab")).toHaveCount(4);
+
+    const words = page.locator(".statement__w");
+    expect(await words.count()).toBeGreaterThan(8);
+
+    const pan = page.locator("#demarche");
+    await expect(pan.locator(".pan__panel")).toHaveCount(3);
+    await pan.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + ((el as HTMLElement).offsetHeight - window.innerHeight) / 2));
+    await expect.poll(() => pan.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue("--p") || "0"))).toBeGreaterThan(0.3);
+    const tx = await pan.locator(".pan__track").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+    expect(tx).toBeLessThan(-200);
+
+    const route = page.locator(".route");
+    await route.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 120));
+    await expect.poll(() => route.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue("--p") || "0"))).toBeGreaterThan(0.5);
   });
 
   test("mouvement réduit : pas de rideau d'intro", async ({ browser }) => {

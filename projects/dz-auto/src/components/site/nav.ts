@@ -1,6 +1,6 @@
 export const NAV = [
-  { href: "/vehicules", label: "Véhicules" },
-  { href: "/a-propos", label: "DZ AUTO" },
-  { href: "/#experience", label: "Expérience" },
+  { href: "/", label: "Accueil" },
+  { href: "/vehicules", label: "Nos véhicules" },
+  { href: "/a-propos", label: "À propos" },
   { href: "/contact", label: "Contact" },
 ] as const;

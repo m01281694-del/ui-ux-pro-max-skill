@@ -6,6 +6,7 @@ import { getDb } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { BRAND, siteUrl } from "@/lib/site";
 import "@/styles/globals.css";
+import "@/styles/premium.css";
 
 const archivo = localFont({
   src: "./fonts/archivo-wdth.woff2",

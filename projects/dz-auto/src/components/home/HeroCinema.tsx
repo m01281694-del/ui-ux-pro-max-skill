@@ -1,12 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { ArrowRight } from "../icons";
 
 type Curtain = "on" | "leaving" | "gone";
 const CURTAIN_MS = 1900;
 const LEAVE_MS = 900;
+
+// Titre découpé mot par mot : chaque mot porte son rang (--i) pour une révélation en cascade.
+let n = 0;
+const TITLE: [string, number][][] = [["L'automobile,"], ["une", "autre"], ["dimension."]].map((line) => line.map((w) => [w, n++] as [string, number]));
+
+const TABS = [
+  { href: "#presentation", label: "Présentation" },
+  { href: "#selection", label: "Sélection" },
+  { href: "#demarche", label: "Démarche" },
+  { href: "#accompagnement", label: "Accompagnement" },
+];
 
 /**
  * Héros cinématique : une vraie photographie haute définition (AVIF/WebP, recadrage dédié mobile),
@@ -72,19 +83,22 @@ export function HeroCinema() {
           </svg>
           <span className="hero__tagline">Drive the experience</span>
         </div>
-        <p className="eyebrow hero__kicker">Achat · Revente · Marseille</p>
+        <p className="hero__kicker">
+          <span className="hero__kicker-line" aria-hidden="true" />
+          Achat · Revente · Marseille
+        </p>
         <h1 id="hero-title" className="hero__title">
-          <span className="line">
-            <span style={{ "--i": 0 } as React.CSSProperties}>L&apos;automobile,</span>
-          </span>{" "}
-          <span className="line">
-            <span style={{ "--i": 1 } as React.CSSProperties}>une autre</span>
-          </span>{" "}
-          <span className="line">
-            <span style={{ "--i": 2 } as React.CSSProperties} className="metal">
-              dimension.
+          {TITLE.map((line, l) => (
+            <span key={l} className={`line${l === TITLE.length - 1 ? " line--metal" : ""}`}>
+              {line.map(([word, i]) => (
+                <Fragment key={i}>
+                  <span className="w">
+                    <span style={{ "--i": i } as React.CSSProperties}>{word}</span>
+                  </span>{" "}
+                </Fragment>
+              ))}
             </span>
-          </span>
+          ))}
         </h1>
         <p className="hero__lead">
           DZ AUTO achète et revend des véhicules automobiles à Marseille et dans ses environs. Parcourez les véhicules disponibles et
@@ -103,12 +117,18 @@ export function HeroCinema() {
         </div>
       </div>
 
-      <div className="container hero__meta">
-        <a href="#univers" className="scroll-cue">
-          <span className="scroll-cue__track" aria-hidden="true" />
-          Défiler
-        </a>
-        <p className="hero__note">Photo d&apos;illustration · véhicule hors stock</p>
+      <div className="hero__meta">
+        <div className="container hero__bar">
+          <nav className="hero__tabs" aria-label="Sections de la page">
+            {TABS.map((t, i) => (
+              <a key={t.href} href={t.href} className="hero__tab" style={{ "--i": i } as React.CSSProperties}>
+                <span>0{i + 1}</span>
+                {t.label}
+              </a>
+            ))}
+          </nav>
+          <p className="hero__note">Photo d&apos;illustration · véhicule hors stock</p>
+        </div>
       </div>
 
       <div className="intro" data-state={curtain} aria-hidden="true">

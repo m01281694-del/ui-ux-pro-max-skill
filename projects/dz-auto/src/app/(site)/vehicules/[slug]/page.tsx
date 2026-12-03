@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ContactForm } from "@/components/forms/ContactForm";
+import { VehicleTabs } from "@/components/vehicles/VehicleTabs";
 import { ArrowLeft, ArrowRight, Phone, Whatsapp } from "@/components/icons";
 import { JsonLd } from "@/components/site/JsonLd";
 import { Gallery } from "@/components/vehicles/Gallery";
@@ -171,19 +172,32 @@ export default async function VehiclePage({ params, searchParams }: { params: Pa
         </div>
       </div>
 
+      <VehicleTabs
+        tabs={[
+          { id: "galerie", label: "Galerie" },
+          ...(v.spin.length >= SPIN_MIN_FRAMES ? [{ id: "vue-360", label: "Vue 360°" }] : []),
+          ...(facts.length || details.length ? [{ id: "caracteristiques", label: "Caractéristiques" }] : []),
+          ...(v.description ? [{ id: "description", label: "Description" }] : []),
+          { id: "prix", label: sold ? "Statut" : "Prix & contact" },
+        ]}
+      />
+
       <section className="section--tight" style={{ paddingTop: 0 }}>
         <div className="container vpage">
           <div className="stack" style={{ "--gap": "40px" } as React.CSSProperties}>
-            <Gallery images={v.images} title={label} sold={sold} />
+            <div id="galerie" className="vanchor">
+              <Gallery images={v.images} title={label} sold={sold} />
+            </div>
 
             {/* Vue 360° : uniquement si une vraie séquence photo a été envoyée (jamais simulée). */}
             {v.spin.length >= SPIN_MIN_FRAMES ? (
-              <div className="stack" data-reveal>
+              <div id="vue-360" className="stack vanchor" data-reveal>
                 <h2 className="title-md">Vue 360°</h2>
                 <Spin360 frames={v.spin} title={label} />
               </div>
             ) : null}
 
+            {facts.length || details.length ? <span id="caracteristiques" className="vanchor" aria-hidden="true" /> : null}
             {facts.length ? (
               <dl className="keyfacts" aria-label="Caractéristiques principales">
                 {facts.map(([k, val]) => (
@@ -196,7 +210,7 @@ export default async function VehiclePage({ params, searchParams }: { params: Pa
             ) : null}
 
             {v.description ? (
-              <div className="stack" data-reveal>
+              <div id="description" className="stack vanchor" data-reveal>
                 <h2 className="title-md">Description</h2>
                 <p className="description">{v.description}</p>
               </div>
@@ -220,7 +234,7 @@ export default async function VehiclePage({ params, searchParams }: { params: Pa
             ) : null}
           </div>
 
-          <aside className="vpage__aside" aria-label="Prix et demande d'information">
+          <aside id="prix" className="vpage__aside vanchor" aria-label="Prix et demande d'information">
             <div className="panel stack" style={{ "--gap": "18px" } as React.CSSProperties}>
               <p className="eyebrow eyebrow--plain">{sold ? "Statut" : "Prix"}</p>
               {sold ? (

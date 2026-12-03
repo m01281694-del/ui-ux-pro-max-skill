@@ -133,6 +133,11 @@ test.describe("Administration", () => {
     expect(countFiles(uploads)).toBe(6 + 36);
 
     await page.goto(`/vehicules/${slug}`);
+    // Onglets collants de la fiche : la vue 360° y figure et l'onglet suit la section visible.
+    const tabs = page.getByRole("navigation", { name: /sections de la fiche/i });
+    await expect(tabs.getByRole("link", { name: /vue 360/i })).toBeVisible();
+    await tabs.getByRole("link", { name: /vue 360/i }).click();
+    await expect(tabs.getByRole("link", { name: /vue 360/i })).toHaveAttribute("aria-current", "true");
     const spin = page.getByRole("slider", { name: /vue 360/i });
     await spin.scrollIntoViewIfNeeded();
     await expect(page.locator(".spin")).toHaveAttribute("data-status", "ready", { timeout: 30_000 });

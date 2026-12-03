@@ -74,32 +74,21 @@ export function Header({ phone }: { phone: string }) {
     };
   }, [open]);
 
-  const isCurrent = (href: string) => (href.startsWith("/#") ? false : pathname === href || pathname.startsWith(`${href}/`));
+  const isCurrent = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
   return (
     <>
-      <header className="site-header" data-scrolled={scrolled || open} data-hidden={hidden && !open}>
+      <header className="site-header" data-scrolled={scrolled || open} data-hidden={hidden && !open} data-open={open}>
         <div className="container site-header__inner">
-          <Logo />
           <nav className="nav" aria-label="Navigation principale">
             {NAV.map((item) => (
               <Link key={item.href} href={item.href} className="nav__link" aria-current={isCurrent(item.href) ? "page" : undefined}>
-                {item.label}
+                <span className="nav__label">
+                  <span>{item.label}</span>
+                </span>
               </Link>
             ))}
           </nav>
-          <div className="row header-cta" style={{ "--gap": "10px" } as React.CSSProperties}>
-            {phone ? (
-              <a className="btn btn--ghost btn--sm" href={telHref(phone)} data-magnetic>
-                <Phone width={16} height={16} />
-                <span className="sr-only">Appeler DZ AUTO au</span> {phone}
-              </a>
-            ) : null}
-            <Link className="btn btn--primary btn--sm" href="/contact" data-magnetic>
-              Nous contacter
-              <ArrowUpRight width={16} height={16} />
-            </Link>
-          </div>
           <button
             ref={burgerRef}
             type="button"
@@ -109,31 +98,49 @@ export function Header({ phone }: { phone: string }) {
             aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
             onClick={() => setOpen((v) => !v)}
           >
-            <span />
-            <span />
+            <span className="burger__lines" aria-hidden="true">
+              <span />
+              <span />
+            </span>
+            <span className="burger__text" aria-hidden="true">
+              {open ? "Fermer" : "Menu"}
+            </span>
           </button>
+          <Logo />
+          <div className="header-cta">
+            {phone ? (
+              <a className="header-phone" href={telHref(phone)}>
+                <Phone width={15} height={15} />
+                <span className="sr-only">Appeler DZ AUTO au</span> {phone}
+              </a>
+            ) : null}
+            <Link className="btn btn--primary btn--sm" href="/contact" data-magnetic>
+              Nous contacter
+              <ArrowUpRight width={15} height={15} />
+            </Link>
+          </div>
         </div>
       </header>
       <div id="menu-mobile" ref={menuRef} className="mobile-menu" data-open={open} aria-hidden={!open} inert={!open}>
         <nav aria-label="Navigation mobile">
           <ul className="mobile-menu__list">
-            {[{ href: "/", label: "Accueil" }, ...NAV].map((item, i) => (
-              <li key={item.href}>
+            {NAV.map((item, i) => (
+              <li key={item.href} style={{ "--i": i } as React.CSSProperties}>
                 <Link
                   href={item.href}
                   className="mobile-menu__link"
-                  style={{ "--i": i } as React.CSSProperties}
-                  aria-current={item.href === "/" ? (pathname === "/" ? "page" : undefined) : isCurrent(item.href) ? "page" : undefined}
+                  aria-current={isCurrent(item.href) ? "page" : undefined}
                   onClick={() => setOpen(false)}
                 >
                   <small>0{i + 1}</small>
-                  {item.label}
+                  <span>{item.label}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
         <div className="mobile-menu__foot">
+          <p className="mobile-menu__tag">Achat · Revente · Marseille</p>
           {phone ? (
             <a className="btn btn--ghost" href={telHref(phone)}>
               <Phone width={18} height={18} /> {phone}
@@ -141,6 +148,7 @@ export function Header({ phone }: { phone: string }) {
           ) : null}
           <Link className="btn btn--primary" href="/contact" onClick={() => setOpen(false)}>
             Contacter DZ AUTO
+            <ArrowUpRight width={16} height={16} />
           </Link>
         </div>
       </div>

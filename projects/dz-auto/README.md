@@ -1,7 +1,7 @@
 # DZ AUTO — Drive the experience
 
 Site web de DZ AUTO (achat et revente de véhicules automobiles, Marseille et environs) :
-site public cinématique (vraies photographies, récit au défilement), catalogue administrable,
+site public cinématique (vraies photographies, narration en 7 temps, défilement horizontal), catalogue administrable,
 fiches véhicules avec vue 360° (à partir de vraies séquences photo),
 formulaire de contact enregistré en base, et espace d'administration sécurisé.
 
@@ -21,7 +21,7 @@ formulaire de contact enregistré en base, et espace d'administration sécurisé
 | Élément | Choix |
 | --- | --- |
 | Framework | Next.js 16 (App Router, Server Components, Server Actions), React 19, TypeScript strict |
-| Animation | CSS (scroll-driven animations, transitions) + ~2 Ko de JS — aucune bibliothèque 3D ou d'animation |
+| Animation | CSS (scroll-driven animations, transitions) + ~3 Ko de JS (`ScrollFx` : variable `--p` par section) — aucune bibliothèque 3D ou d'animation |
 | Base de données | PostgreSQL (`DATABASE_URL`) ou PGlite embarqué en local (aucune installation) |
 | Photos | Vercel Blob (`BLOB_READ_WRITE_TOKEN`) ou disque local (`storage/uploads`) |
 | Images | sharp : 3 tailles WebP (2000/1280/640 px), métadonnées EXIF/GPS supprimées |
@@ -155,7 +155,7 @@ npm run lint          # ESLint
 npm run typecheck     # TypeScript
 npm test              # Vitest — 34 tests (auth, validation, contact, véhicules, images, stockage)
 npm run build         # build de production
-npm run test:e2e      # Playwright — 31 tests sur le build de production
+npm run test:e2e      # Playwright — 32 tests sur le build de production
 ```
 
 Les tests e2e démarrent `next start` sur le port 3210 avec une base et un stockage
@@ -166,12 +166,21 @@ robots/sitemap/canonical, formulaire de contact (validation, enregistrement, ant
 protection de l'admin (redirections, faux cookie, upload non authentifié), connexion refusée,
 création d'un véhicule, brouillon invisible, envoi de photos (WebP générés, faux fichier refusé),
 publication, filtre, véhicule vendu jamais « disponible », suppression avec nettoyage des fichiers,
-vue 360° (envoi d'une séquence, rotation souris/clavier, suppression), récit au défilement,
+vue 360° (envoi d'une séquence, rotation souris/clavier, suppression), onglets collants de la fiche, narration (mot à mot, défilement horizontal, parcours tracé),
 déconnexion, héros mobile (recadrage portrait léger), menu mobile, absence de débordement horizontal.
 
 ---
 
-## 7. Photos et vue 360°
+## 7. Direction artistique, mouvement, photos et vue 360°
+
+- **Direction artistique** (`src/styles/premium.css`, chargée après `globals.css`) : noir profond, anthracite,
+  gris métal, l'orange réservé aux filets et index ; angles vifs, boutons rectangulaires, typographie Archivo
+  large (maigre + gras), légendes en bas à gauche, aucune ombre portée.
+- **Accueil en 7 temps** : héros (logo dessiné, titre mot à mot, onglets de sections), présentation (phrase
+  qui s'allume au fil de la lecture), sélection (véhicules en ligne, ou salle d'exposition vide honnête),
+  démarche (panneaux horizontaux épinglés), accompagnement (parcours tracé au défilement), contact, pied de page.
+- **Mouvement** : `src/components/site/ScrollFx.tsx` fixe `--p` (0 → 1) sur chaque `[data-scrub]` ; tout le
+  rendu est en CSS. « Réduire les animations » : état final immédiat, démarche en colonne.
 
 - **Héros et ambiance** : `public/visuals/*` — photos Pexels optimisées (AVIF + WebP, 3 tailles,
   recadrage portrait dédié au mobile pour le héros). Image du héros préchargée en priorité.

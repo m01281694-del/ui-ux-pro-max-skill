@@ -9,7 +9,7 @@ export function imageSrcSet(img: VehicleImage) {
   return `${img.url_sm} 640w, ${img.url_md} 1280w, ${img.image_url} 2000w`;
 }
 
-export function VehicleCard({ v, priority = false, delay = 0 }: { v: VehicleListItem; priority?: boolean; delay?: number }) {
+export function VehicleCard({ v, priority = false, delay = 0, feature = false }: { v: VehicleListItem; priority?: boolean; delay?: number; feature?: boolean }) {
   const title = vehicleTitle(v);
   const specs = [v.year ? String(v.year) : null, v.mileage !== null ? formatKm(v.mileage) : null, fuelLabel(v.fuel), transmissionLabel(v.transmission)].filter(
     Boolean,
@@ -17,13 +17,13 @@ export function VehicleCard({ v, priority = false, delay = 0 }: { v: VehicleList
   const img = v.primary_image;
   const sold = v.status === "sold";
   return (
-    <article className={`vcard${sold ? " vcard--sold" : ""}`} data-reveal style={{ "--d": delay } as React.CSSProperties}>
+    <article className={`vcard${sold ? " vcard--sold" : ""}${feature ? " vcard--feature" : ""}`} data-reveal style={{ "--d": delay } as React.CSSProperties}>
       <div className="vcard__media" data-cursor="view" data-cursor-label="VOIR">
         {img ? (
           <img
             src={img.url_md}
             srcSet={imageSrcSet(img)}
-            sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
+            sizes={feature ? "(max-width: 900px) 100vw, 66vw" : "(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"}
             alt={img.alt || `${title}${v.year ? ` ${v.year}` : ""}`}
             width={img.width}
             height={img.height}
