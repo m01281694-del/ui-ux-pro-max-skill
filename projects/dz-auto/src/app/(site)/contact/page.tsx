@@ -1,0 +1,104 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ContactForm } from "@/components/forms/ContactForm";
+import { Clock, Mail, Phone, Pin, Whatsapp } from "@/components/icons";
+import { PageHero } from "@/components/site/PageHero";
+import { createFormToken } from "@/lib/contact";
+import { getDb } from "@/lib/db";
+import { telHref } from "@/lib/format";
+import { formatAddress, getSettings, hasAddress } from "@/lib/settings";
+
+export const metadata: Metadata = {
+  title: "Contact — DZ AUTO à Marseille",
+  description: "Contactez DZ AUTO, achat et revente de véhicules automobiles à Marseille et dans ses environs. Formulaire de contact et coordonnées.",
+  alternates: { canonical: "/contact" },
+  openGraph: { url: "/contact" },
+};
+
+export default async function ContactPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  const settings = await getSettings(await getDb());
+  const c = settings.contact;
+  const whatsapp = c.whatsapp.replace(/[^\d]/g, "");
+  const allowSell = settings.features.acceptSellOffers;
+  const hasDirect = Boolean(c.phone || c.email || whatsapp);
+
+  return (
+    <>
+      <PageHero crumbs={[{ label: "Contact" }]} eyebrow="Contact" title={<>Parlons<br />automobile.</>}>
+        <p className="lead">Une question sur un véhicule, une recherche particulière : écrivez à DZ AUTO.</p>
+      </PageHero>
+      <section className="section--tight" style={{ paddingTop: 0 }}>
+        <div className="container split">
+          <div className="stack" style={{ "--gap": "28px" } as React.CSSProperties} data-reveal>
+            {hasDirect ? (
+              <div className="panel stack" style={{ "--gap": "16px" } as React.CSSProperties}>
+                <h2 className="title-md">Coordonnées</h2>
+                <ul className="contact-list">
+                  {c.phone ? (
+                    <li>
+                      <a href={telHref(c.phone)} className="link">
+                        <Phone /> {c.phone}
+                      </a>
+                    </li>
+                  ) : null}
+                  {whatsapp ? (
+                    <li>
+                      <a href={`https://wa.me/${whatsapp}`} className="link" target="_blank" rel="noopener noreferrer">
+                        <Whatsapp /> WhatsApp
+                      </a>
+                    </li>
+                  ) : null}
+                  {c.email ? (
+                    <li>
+                      <a href={`mailto:${c.email}`} className="link">
+                        <Mail /> {c.email}
+                      </a>
+                    </li>
+                  ) : null}
+                </ul>
+              </div>
+            ) : null}
+            <div className="panel stack" style={{ "--gap": "16px" } as React.CSSProperties}>
+              <h2 className="title-md">Zone</h2>
+              <ul className="contact-list">
+                <li>
+                  <span>
+                    <Pin /> {hasAddress(settings) ? formatAddress(settings) : "Marseille et ses environs"}
+                  </span>
+                </li>
+                {c.mapsUrl ? (
+                  <li>
+                    <a href={c.mapsUrl} className="link link--accent" target="_blank" rel="noopener noreferrer">
+                      Voir sur la carte
+                    </a>
+                  </li>
+                ) : null}
+                {c.hours ? (
+                  <li>
+                    <span style={{ alignItems: "start" }}>
+                      <Clock /> <span style={{ whiteSpace: "pre-line" }}>{c.hours}</span>
+                    </span>
+                  </li>
+                ) : null}
+              </ul>
+            </div>
+            <p className="muted">
+              Vous cherchez un véhicule précis ? Consultez d&apos;abord le{" "}
+              <Link href="/vehicules" className="link link--accent">
+                catalogue en ligne
+              </Link>
+              .
+            </p>
+          </div>
+          <div className="panel" data-reveal style={{ "--d": 120 } as React.CSSProperties}>
+            <h2 className="title-md" style={{ marginBottom: 22 }}>
+              Envoyer une demande
+            </h2>
+            <ContactForm formToken={createFormToken()} allowSell={allowSell} defaultTopic={allowSell && sp.objet === "vente" ? "sell" : "general"} />
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
