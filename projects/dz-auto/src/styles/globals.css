@@ -3034,3 +3034,10 @@ p {
     max-width: none;
   }
 }
+
+/* Titre « Univers » : tient dans sa colonne (pas de chevauchement avec le texte voisin) */
+@media (min-width: 901px) {
+  .univers__intro .title-xl {
+    font-size: min(var(--step-4), 5.3vw);
+  }
+}

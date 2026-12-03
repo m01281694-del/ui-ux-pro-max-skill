@@ -6,7 +6,7 @@ test.describe("Site public", () => {
     await page.goto("/");
     const skip = page.getByRole("button", { name: /passer l.introduction/i });
     if (await skip.isVisible().catch(() => false)) await skip.click();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/VUE DE PRÈS/i);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/UNE AUTRE DIMENSION/i);
     await expect(page.getByRole("link", { name: /découvrir les véhicules/i }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: /contacter dz auto/i }).first()).toBeVisible();
     // Le menu reste utilisable pendant / après l'intro.

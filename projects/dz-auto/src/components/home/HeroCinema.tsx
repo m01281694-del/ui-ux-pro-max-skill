@@ -78,11 +78,11 @@ export function HeroCinema() {
             <span style={{ "--i": 0 } as React.CSSProperties}>L&apos;automobile,</span>
           </span>{" "}
           <span className="line">
-            <span style={{ "--i": 1 } as React.CSSProperties}>vue de</span>
+            <span style={{ "--i": 1 } as React.CSSProperties}>une autre</span>
           </span>{" "}
           <span className="line">
             <span style={{ "--i": 2 } as React.CSSProperties} className="metal">
-              près.
+              dimension.
             </span>
           </span>
         </h1>
