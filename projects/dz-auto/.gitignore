@@ -2,7 +2,7 @@ node_modules/
 .next/
 out/
 .data/
-storage/
+/storage/
 .env
 .env.local
 *.tsbuildinfo
