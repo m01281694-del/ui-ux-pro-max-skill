@@ -59,10 +59,9 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Script critique (avant le premier rendu) :
  * - ajoute la classe `js` (les apparitions au défilement ne masquent rien sans JavaScript) ;
- * - décide si l'introduction cinématique est jouée (une fois par session, jamais en mouvement réduit) ;
  * - filet de sécurité : si le JavaScript du site ne démarre pas, tout redevient visible.
  */
-const BOOT = `(function(){var d=document.documentElement;d.classList.add('js');try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r&&location.pathname==='/'&&!sessionStorage.getItem('dz-intro'))d.classList.add('intro-on')}catch(e){}setTimeout(function(){if(!d.classList.contains('ready')){d.classList.remove('js','intro-on')}},5000)})();`;
+const BOOT = `(function(){var d=document.documentElement;d.classList.add('js');setTimeout(function(){if(!d.classList.contains('ready')){d.classList.remove('js')}},5000)})();`;
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;

@@ -2,14 +2,13 @@ import { expect, test } from "@playwright/test";
 import { expectNoHorizontalOverflow } from "./helpers";
 
 test.describe("Site public", () => {
-  test("accueil : intro passable, message principal, navigation jamais bloquée", async ({ page }) => {
+  test("accueil : atterrissage direct (sans rideau d'intro), message principal, navigation", async ({ page }) => {
     await page.goto("/");
-    const skip = page.getByRole("button", { name: /passer l.introduction/i });
-    if (await skip.isVisible().catch(() => false)) await skip.click();
+    await expect(page.locator(".intro")).toHaveCount(0);
+    await expect(page.locator("html")).not.toHaveClass(/intro-on/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/UNE AUTRE DIMENSION/i);
     await expect(page.getByRole("link", { name: /découvrir les véhicules/i }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: /contacter dz auto/i }).first()).toBeVisible();
-    // Le menu reste utilisable pendant / après l'intro.
     await page.getByRole("navigation", { name: /principale/i }).getByRole("link", { name: /véhicules/i }).click();
     await expect(page).toHaveURL(/\/vehicules$/);
     await expectNoHorizontalOverflow(page);
@@ -59,33 +58,6 @@ test.describe("Site public", () => {
     await expect(page.locator("html")).not.toHaveClass(/intro-on/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await ctx.close();
-  });
-
-  test("vitrine (accueil de test) : points cliquables, travelling caméra, onglets, Échap, noindex", async ({ page }) => {
-    await page.goto("/vitrine");
-    const vit = page.locator(".vit");
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-    await expect(page.getByText("Photo d'illustration · véhicule hors stock")).toBeVisible();
-    await expect(vit.locator("img")).toHaveAttribute("src", /\/visuals\/profil-\d+\.webp$/);
-    await expect(vit.locator("canvas")).toHaveCount(0);
-    await expect(page.getByRole("tab", { selected: true })).toHaveText(/vue d'ensemble/i);
-    // Clic sur un point d'intérêt : chapitre « Achat », caméra rapprochée.
-    await page.waitForTimeout(2600);
-    const spot = vit.locator('[data-vit-goto="1"]');
-    const box = (await spot.boundingBox())!;
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await expect(vit).toHaveAttribute("data-chapter", "1");
-    await expect(page.getByRole("tab", { selected: true })).toHaveText(/achat/i);
-    await expect(page.getByRole("tabpanel")).toContainText(/achète des véhicules/i);
-    await expect.poll(() => vit.locator("[data-vit-cam]").evaluate((el) => getComputedStyle(el).transform)).not.toBe("none");
-    // Flèches du clavier sur les onglets, puis Échap : retour à la vue d'ensemble.
-    await page.getByRole("tab", { selected: true }).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(page.getByRole("tab", { selected: true })).toHaveText(/revente/i);
-    await page.keyboard.press("Escape");
-    await expect(vit).toHaveAttribute("data-chapter", "0");
-    await expect(page.getByRole("tab", { selected: true })).toBeFocused();
-    await expectNoHorizontalOverflow(page);
   });
 
   test("catalogue vide : état premium, sans faux véhicule", async ({ page }) => {

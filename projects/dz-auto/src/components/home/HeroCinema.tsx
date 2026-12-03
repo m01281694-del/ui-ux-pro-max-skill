@@ -1,12 +1,6 @@
-"use client";
-
 import Link from "next/link";
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment } from "react";
 import { ArrowRight } from "../icons";
-
-type Curtain = "on" | "leaving" | "gone";
-const CURTAIN_MS = 1900;
-const LEAVE_MS = 900;
 
 // Titre découpé mot par mot : chaque mot porte son rang (--i) pour une révélation en cascade.
 let n = 0;
@@ -22,38 +16,11 @@ const TABS = [
 /**
  * Héros cinématique : une vraie photographie haute définition (AVIF/WebP, recadrage dédié mobile),
  * lente poussée de caméra, balayage de lumière, logo qui se dessine et titre révélé ligne par ligne.
- * Aucune bibliothèque d'animation : CSS + ~1 Ko de JS pour l'introduction (une fois par session).
+ * Aucun rideau d'introduction : on atterrit directement sur l'accueil. Animations 100 % CSS, aucun JavaScript.
  */
 export function HeroCinema() {
-  const [curtain, setCurtain] = useState<Curtain>("gone");
-
-  const end = useCallback(() => {
-    setCurtain((c) => (c === "on" ? "leaving" : c));
-    try {
-      sessionStorage.setItem("dz-intro", "1");
-    } catch {}
-    window.setTimeout(() => {
-      document.documentElement.classList.remove("intro-on");
-      setCurtain("gone");
-    }, LEAVE_MS);
-  }, []);
-
-  useEffect(() => {
-    const d = document.documentElement;
-    if (!d.classList.contains("intro-on")) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- état lu une seule fois après hydratation
-    setCurtain("on");
-    const t = window.setTimeout(end, CURTAIN_MS);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && end();
-    document.addEventListener("keydown", onKey);
-    return () => {
-      window.clearTimeout(t);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [end]);
-
   return (
-    <section className="hero" aria-labelledby="hero-title" data-curtain={curtain}>
+    <section className="hero" aria-labelledby="hero-title">
       <div className="hero__media">
         <picture>
           <source media="(max-width: 760px)" type="image/avif" srcSet="/visuals/hero-m-720.avif 720w, /visuals/hero-m-1080.avif 1080w" sizes="100vw" />
@@ -131,25 +98,6 @@ export function HeroCinema() {
         </div>
       </div>
 
-      <div className="intro" data-state={curtain} aria-hidden="true">
-        <div className="intro__sweep" />
-        <div className="intro__brand">
-          <p className="intro__word">
-            {"DZ AUTO".split("").map((ch, i) => (
-              <span key={i} style={{ "--i": i } as React.CSSProperties}>
-                {ch === " " ? " " : ch}
-              </span>
-            ))}
-          </p>
-          <span className="intro__line" />
-          <p className="intro__tag">Drive the experience</p>
-        </div>
-        {curtain === "on" ? (
-          <button type="button" className="btn btn--ghost btn--sm intro__skip" onClick={end} aria-hidden="false">
-            Passer l&apos;introduction
-          </button>
-        ) : null}
-      </div>
     </section>
   );
 }

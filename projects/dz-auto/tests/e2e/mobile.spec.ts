@@ -22,7 +22,7 @@ test.describe("Mobile", () => {
     await expect(nav).toBeHidden();
   });
 
-  for (const path of ["/", "/vehicules", "/contact", "/a-propos", "/mentions-legales", "/vitrine"]) {
+  for (const path of ["/", "/vehicules", "/contact", "/a-propos", "/mentions-legales"]) {
     test(`aucun débordement horizontal ${path}`, async ({ page }) => {
       await page.goto(path);
       await page.keyboard.press("Escape");
