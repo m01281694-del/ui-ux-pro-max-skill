@@ -24,6 +24,7 @@ export function Cursor() {
     let raf = 0;
     let magnet: HTMLElement | null = null;
 
+    // La boucle ne tourne que pendant le mouvement : au repos, zéro calcul par image.
     const tick = () => {
       ringPos.x += (pos.x - ringPos.x) * 0.22;
       ringPos.y += (pos.y - ringPos.y) * 0.22;
@@ -31,9 +32,12 @@ export function Cursor() {
       glowPos.y += (pos.y - glowPos.y) * 0.08;
       if (ring.current) ring.current.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0)`;
       if (glow.current) glow.current.style.transform = `translate3d(${glowPos.x}px, ${glowPos.y}px, 0)`;
-      raf = requestAnimationFrame(tick);
+      const settled = Math.abs(pos.x - glowPos.x) < 0.3 && Math.abs(pos.y - glowPos.y) < 0.3 && Math.abs(pos.x - ringPos.x) < 0.3 && Math.abs(pos.y - ringPos.y) < 0.3;
+      raf = settled ? 0 : requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
 
     const releaseMagnet = () => {
       if (magnet) magnet.style.transform = "";
@@ -44,6 +48,7 @@ export function Cursor() {
       if (e.pointerType !== "mouse") return;
       pos.x = e.clientX;
       pos.y = e.clientY;
+      wake();
       const target = e.target as HTMLElement | null;
       const el = target?.closest<HTMLElement>("[data-cursor], a, button, [role='button'], label, summary");
       const mode = el?.dataset.cursor ?? (el ? "link" : "default");
@@ -72,6 +77,7 @@ export function Cursor() {
     const onLeave = () => {
       pos.x = -100;
       pos.y = -100;
+      wake();
       releaseMagnet();
     };
     window.addEventListener("pointermove", onMove, { passive: true });
