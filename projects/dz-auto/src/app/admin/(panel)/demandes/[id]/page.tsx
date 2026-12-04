@@ -16,7 +16,7 @@ export default async function RequestDetail({ params }: { params: Promise<{ id: 
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const r = await getRequest(await getDb(), id);
   if (!r) notFound();
-  const subject = encodeURIComponent(`DZ AUTO — ${r.vehicle_label ?? "votre demande"}`);
+  const subject = encodeURIComponent(`ZD AUTO — ${r.vehicle_label ?? "votre demande"}`);
   return (
     <>
       <div className="admin-top">

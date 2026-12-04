@@ -17,7 +17,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
         <Link href="/admin" className="logo">
           <LogoMark />
           <span className="logo__word">
-            <span>DZ</span>
+            <span>ZD</span>
             <span>ADMIN</span>
           </span>
         </Link>

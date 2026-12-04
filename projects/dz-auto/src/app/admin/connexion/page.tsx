@@ -18,7 +18,7 @@ export default async function LoginPage() {
         <div className="logo">
           <LogoMark />
           <span className="logo__word">
-            <span>DZ</span>
+            <span>ZD</span>
             <span>AUTO</span>
           </span>
         </div>

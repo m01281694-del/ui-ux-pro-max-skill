@@ -27,7 +27,7 @@ export function activeProcessors(st: SiteSettings): Processor[] {
     out.push({ name: "Supabase Inc.", role: "base de données", data: "demandes de contact enregistrées", outsideEu: true });
   }
   if (isMailConfigured(mailConfig(st.notifications.email))) {
-    out.push({ name: "Resend (Plus Five Five Inc.)", role: "envoi de l'e-mail de notification à DZ AUTO", data: "contenu de votre demande", outsideEu: true });
+    out.push({ name: "Resend (Plus Five Five Inc.)", role: "envoi de l'e-mail de notification à ZD AUTO", data: "contenu de votre demande", outsideEu: true });
   }
   if (turnstileSiteKey()) {
     out.push({ name: "Cloudflare Inc. (Turnstile)", role: "protection anti-robot du formulaire", data: "données techniques du navigateur, adresse IP", outsideEu: true });

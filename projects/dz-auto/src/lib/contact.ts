@@ -40,6 +40,8 @@ export async function submitContact(
   db: Db,
   raw: Record<string, string | undefined>,
   ctx: { ip: string; siteUrl: string; now?: number },
+  /** Demande d'estimation : toujours classée « rachat », avec le véhicule décrit comme libellé. */
+  opts: { estimation?: { label: string } } = {},
 ): Promise<ContactResult> {
   // 1. Champ piège invisible : un humain ne le remplit jamais.
   if (raw.website) return { ok: false, message: "Votre demande n'a pas pu être envoyée. Merci de réessayer." };
@@ -56,11 +58,15 @@ export async function submitContact(
   }
   const input = parsed.data;
   const settings = await getSettings(db);
-  if (input.topic === "sell" && !settings.features.acceptSellOffers) input.topic = "general";
+  if (input.topic === "sell" && !settings.features.acceptSellOffers && !opts.estimation) input.topic = "general";
 
   // 4. Véhicule associé : doit exister et être publié.
   let vehicleLabel: string | null = null;
-  if (input.vehicle_id) {
+  if (opts.estimation) {
+    input.topic = "sell";
+    input.vehicle_id = null;
+    vehicleLabel = opts.estimation.label.slice(0, 200);
+  } else if (input.vehicle_id) {
     const { rows } = await db.query<{ brand: string; model: string; version: string | null; year: number | null }>(
       "SELECT brand, model, version, year FROM vehicles WHERE id = $1 AND published = true",
       [input.vehicle_id],

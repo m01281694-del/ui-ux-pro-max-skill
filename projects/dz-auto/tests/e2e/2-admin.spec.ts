@@ -185,6 +185,7 @@ test.describe("Administration", () => {
     await login(page);
     await page.goto("/admin/demandes");
     await expect(page.locator("body")).toContainText(/Client Test E2E|aucune demande/i);
+    await expect(page.locator("body")).toContainText(/Estimation : Peugeot 206 \(2004\)|aucune demande/i);
   });
 
   test("suppression d'une photo puis du véhicule : fichiers nettoyés", async ({ page }) => {

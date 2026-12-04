@@ -13,9 +13,9 @@ import { formatAddress, hasAddress, getSettings } from "@/lib/settings";
 export const metadata: Metadata = {
   title: "Politique de confidentialité",
   description:
-    "Données personnelles et DZ AUTO : données collectées via le site, finalités, bases légales, durées de conservation, prestataires, cookies et vos droits RGPD.",
+    "Données personnelles et ZD AUTO : données collectées via le site, finalités, bases légales, durées de conservation, prestataires, cookies et vos droits RGPD.",
   alternates: { canonical: "/politique-de-confidentialite" },
-  ...social("/politique-de-confidentialite", "Politique de confidentialité | DZ AUTO", "Données personnelles et DZ AUTO : données collectées, finalités, durées de conservation, prestataires, cookies et vos droits RGPD."),
+  ...social("/politique-de-confidentialite", "Politique de confidentialité | ZD AUTO", "Données personnelles et ZD AUTO : données collectées, finalités, durées de conservation, prestataires, cookies et vos droits RGPD."),
 };
 
 const UPDATED = "3 décembre 2026";
@@ -43,7 +43,7 @@ export default async function PrivacyPage() {
           </div>
 
           <p>
-            DZ AUTO attache une grande importance à la protection de vos données personnelles. Cette politique explique quelles
+            ZD AUTO attache une grande importance à la protection de vos données personnelles. Cette politique explique quelles
             données sont traitées lorsque vous utilisez ce site, pourquoi, combien de temps et quels sont vos droits, conformément au
             Règlement général sur la protection des données (RGPD, règlement UE 2016/679) et à la loi « Informatique et Libertés »
             modifiée.
@@ -51,7 +51,7 @@ export default async function PrivacyPage() {
 
           <h2>1. Responsable du traitement</h2>
           <p>
-            <Value v={L.companyName} todo="Dénomination sociale à compléter" /> (nom commercial DZ AUTO)
+            <Value v={L.companyName} todo="Dénomination sociale à compléter" /> (nom commercial ZD AUTO)
             {L.legalForm ? `, ${L.legalForm}` : ""}, dont le siège est situé{" "}
             {L.headOffice ? L.headOffice : hasAddress(st) ? formatAddress(st) : <Value v="" todo="adresse du siège à compléter" />}.
           </p>
@@ -63,7 +63,7 @@ export default async function PrivacyPage() {
                 — en attendant, utilisez le <Link href="/contact">formulaire de contact</Link>.
               </>
             ) : null}
-            . DZ AUTO n&apos;a pas désigné de délégué à la protection des données (désignation non obligatoire pour son activité).
+            . ZD AUTO n&apos;a pas désigné de délégué à la protection des données (désignation non obligatoire pour son activité).
           </p>
 
           <h2>2. Données traitées</h2>
@@ -108,7 +108,7 @@ export default async function PrivacyPage() {
                 </tr>
                 <tr>
                   <td>Prévenir les envois abusifs et les robots</td>
-                  <td>Intérêt légitime de DZ AUTO à sécuriser son site</td>
+                  <td>Intérêt légitime de ZD AUTO à sécuriser son site</td>
                   <td>Le temps de la fenêtre de limitation, puis suppression lors de la purge périodique</td>
                 </tr>
                 <tr>
@@ -133,8 +133,8 @@ export default async function PrivacyPage() {
 
           <h2>4. Destinataires</h2>
           <p>
-            Vos demandes sont accessibles uniquement aux personnes habilitées de DZ AUTO, depuis un espace d&apos;administration
-            protégé. Elles ne sont ni vendues, ni louées, ni cédées. DZ AUTO fait appel aux prestataires techniques suivants, qui
+            Vos demandes sont accessibles uniquement aux personnes habilitées de ZD AUTO, depuis un espace d&apos;administration
+            protégé. Elles ne sont ni vendues, ni louées, ni cédées. ZD AUTO fait appel aux prestataires techniques suivants, qui
             agissent sur ses instructions (sous-traitants au sens du RGPD) :
           </p>
           {processors.length ? (
@@ -170,10 +170,10 @@ export default async function PrivacyPage() {
               Certains prestataires cités ci-dessus sont établis aux États-Unis ou peuvent y traiter des données. Ces transferts sont
               encadrés par les garanties prévues aux articles 44 et suivants du RGPD : décision d&apos;adéquation de la Commission
               européenne (cadre de protection des données UE–États-Unis) pour les entreprises certifiées, ou clauses contractuelles
-              types adoptées par la Commission. Vous pouvez obtenir des informations sur ces garanties en contactant DZ AUTO.
+              types adoptées par la Commission. Vous pouvez obtenir des informations sur ces garanties en contactant ZD AUTO.
             </p>
           ) : (
-            <p>En l&apos;état de la configuration du site, aucune donnée n&apos;est transférée hors de l&apos;Union européenne par DZ AUTO.</p>
+            <p>En l&apos;état de la configuration du site, aucune donnée n&apos;est transférée hors de l&apos;Union européenne par ZD AUTO.</p>
           )}
 
           <h2 id="cookies">6. Cookies et traceurs</h2>
@@ -212,12 +212,12 @@ export default async function PrivacyPage() {
             <li>droit de définir des directives relatives au sort de vos données après votre décès.</li>
           </ul>
           <p>
-            Pour les exercer, contactez DZ AUTO {contact ? `à l'adresse ${contact}` : "via le formulaire de contact"}. Une réponse vous
+            Pour les exercer, contactez ZD AUTO {contact ? `à l'adresse ${contact}` : "via le formulaire de contact"}. Une réponse vous
             sera apportée dans un délai d&apos;un mois (prolongeable de deux mois si la demande est complexe). En cas de doute
             raisonnable sur votre identité, un justificatif pourra vous être demandé.
           </p>
           <p>
-            Si vous estimez, après avoir contacté DZ AUTO, que vos droits ne sont pas respectés, vous pouvez introduire une
+            Si vous estimez, après avoir contacté ZD AUTO, que vos droits ne sont pas respectés, vous pouvez introduire une
             réclamation auprès de la CNIL : 3 place de Fontenoy, TSA 80715, 75334 Paris Cedex 07 —{" "}
             <a href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noopener noreferrer">
               cnil.fr/fr/plaintes

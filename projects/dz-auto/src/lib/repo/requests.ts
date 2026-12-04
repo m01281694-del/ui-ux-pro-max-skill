@@ -10,7 +10,7 @@ export const REQUEST_STATUSES: Record<RequestStatus, string> = {
 export const REQUEST_TOPICS: Record<string, string> = {
   general: "Demande générale",
   vehicle: "Véhicule",
-  sell: "Proposition de véhicule",
+  sell: "Estimation / rachat",
 };
 
 export interface ContactRequest {

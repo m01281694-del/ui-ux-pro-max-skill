@@ -20,7 +20,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             <div className="logo">
               <LogoMark />
               <span className="logo__word">
-                <span>DZ</span>
+                <span>ZD</span>
                 <span>AUTO</span>
               </span>
             </div>
@@ -33,13 +33,13 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             <h2 className="footer__title">Navigation</h2>
             <ul className="footer__links">
               <li>
-                <Link href="/vehicules">Véhicules disponibles</Link>
+                <Link href="/estimation">Estimation véhicule</Link>
               </li>
               <li>
-                <Link href="/a-propos">Présentation de DZ AUTO</Link>
+                <Link href="/a-propos">Présentation de ZD AUTO</Link>
               </li>
               <li>
-                <Link href="/#demarche">Achat et revente</Link>
+                <Link href="/#selection">On rachète tout</Link>
               </li>
               <li>
                 <Link href="/contact">Contact</Link>
@@ -89,7 +89,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             </ul>
           </div>
           <div>
-            <h2 className="footer__title">{socials.length ? "Suivre DZ AUTO" : "Informations"}</h2>
+            <h2 className="footer__title">{socials.length ? "Suivre ZD AUTO" : "Informations"}</h2>
             <ul className="footer__links contact-list">
               {socials.map((s) => {
                 const Icon = SOCIAL_ICONS[s.key as keyof typeof SOCIAL_ICONS] ?? Globe;
@@ -114,7 +114,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           </div>
         </div>
         <p className="footer__wordmark" aria-hidden="true">
-          <span>DZ AUTO</span>
+          <span>ZD AUTO</span>
         </p>
         <div className="footer__bottom">
           <p>

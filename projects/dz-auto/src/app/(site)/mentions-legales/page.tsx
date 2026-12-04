@@ -8,9 +8,9 @@ import { formatAddress, getSettings, hasAddress, missingLegalFields } from "@/li
 
 export const metadata: Metadata = {
   title: "Mentions légales",
-  description: "Mentions légales du site DZ AUTO : éditeur, hébergeur, propriété intellectuelle.",
+  description: "Mentions légales du site ZD AUTO : éditeur, hébergeur, propriété intellectuelle.",
   alternates: { canonical: "/mentions-legales" },
-  ...social("/mentions-legales", "Mentions légales | DZ AUTO", "Mentions légales du site DZ AUTO : éditeur, hébergeur, propriété intellectuelle et crédits photo."),
+  ...social("/mentions-legales", "Mentions légales | ZD AUTO", "Mentions légales du site ZD AUTO : éditeur, hébergeur, propriété intellectuelle et crédits photo."),
 };
 
 export default async function LegalPage() {
@@ -32,7 +32,7 @@ export default async function LegalPage() {
           <h2>Éditeur du site</h2>
           <dl>
             <dt>Nom commercial</dt>
-            <dd>DZ AUTO</dd>
+            <dd>ZD AUTO</dd>
             <dt>Dénomination sociale</dt>
             <dd>
               <Value v={L.companyName} />
@@ -98,7 +98,7 @@ export default async function LegalPage() {
           </dl>
 
           <h2>Activité</h2>
-          <p>Achat et revente de véhicules automobiles, à Marseille et dans ses environs.</p>
+          <p>Rachat de véhicules, quel que soit leur état, à Marseille et dans ses environs.</p>
           {L.mediator ? (
             <>
               <h2>Médiation de la consommation</h2>
@@ -110,11 +110,11 @@ export default async function LegalPage() {
           <p>
             Les informations publiées sur les fiches véhicules (caractéristiques, kilométrage, prix, disponibilité) sont fournies à
             titre indicatif et peuvent évoluer. Elles ne constituent pas une offre contractuelle : seule la confirmation écrite de
-            DZ AUTO fait foi.
+            ZD AUTO fait foi.
           </p>
           <p>
-            Les photographies d&apos;ambiance des pages d&apos;accueil et de présentation sont des photos d&apos;illustration : elles ne
-            représentent aucun véhicule à vendre. Seules les photos des fiches véhicules montrent les véhicules proposés.
+            Les photographies d&apos;ambiance du site sont des photos d&apos;illustration&nbsp;: elles ne représentent pas des
+            véhicules rachetés ou détenus par ZD AUTO.
           </p>
 
           <h2>Propriété intellectuelle</h2>
@@ -128,7 +128,7 @@ export default async function LegalPage() {
               licence Pexels
             </a>{" "}
             — photos n°{" "}
-            {[14487132, 24201391, 5214421, 35241829, 28986832, 40266504, 6873190, 261985, 32644774].map((id, i) => (
+            {[14487132, 35241829, 14679492, 19437250, 28123528, 13758363, 21831855, 19031798, 19031792].map((id, i) => (
               <span key={id}>
                 {i ? ", " : ""}
                 <a href={`https://www.pexels.com/photo/${id}/`} target="_blank" rel="noopener noreferrer">

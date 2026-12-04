@@ -11,10 +11,10 @@ import { telHref } from "@/lib/format";
 import { formatAddress, getSettings, hasAddress } from "@/lib/settings";
 
 export const metadata: Metadata = {
-  title: "Contact — achat et revente automobile à Marseille",
-  description: "Contactez DZ AUTO, achat et revente de véhicules automobiles à Marseille et dans ses environs. Formulaire de contact et coordonnées.",
+  title: "Contact — rachat de véhicules à Marseille",
+  description: "Contactez ZD AUTO, rachat de véhicules à Marseille et dans ses environs, quel que soit leur état. Téléphone, e-mail et formulaire de contact.",
   alternates: { canonical: "/contact" },
-  ...social("/contact", "Contact — achat et revente automobile à Marseille | DZ AUTO", "Contactez DZ AUTO, achat et revente de véhicules automobiles à Marseille et dans ses environs. Formulaire de contact et coordonnées."),
+  ...social("/contact", "Contact — rachat de véhicules à Marseille | ZD AUTO", "Contactez ZD AUTO, rachat de véhicules à Marseille et dans ses environs, quel que soit leur état. Téléphone, e-mail et formulaire de contact."),
 };
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -27,8 +27,8 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHero crumbs={[{ label: "Contact" }]} eyebrow="Contact" title={<>Parlons<br />automobile.</>}>
-        <p className="lead">Une question sur un véhicule, une recherche particulière : écrivez à DZ AUTO.</p>
+      <PageHero crumbs={[{ label: "Contact" }]} eyebrow="Contact" title={<>Parlons<br />de votre voiture.</>}>
+        <p className="lead">Une voiture à vendre, une question&nbsp;: appelez ou écrivez à ZD AUTO. Attention&nbsp;: ZD AUTO rachète tout&nbsp;!</p>
       </PageHero>
       <section className="section--tight" style={{ paddingTop: 0 }}>
         <div className="container split">
@@ -86,11 +86,11 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
               </ul>
             </div>
             <p className="muted">
-              Vous cherchez un véhicule précis ? Consultez d&apos;abord le{" "}
-              <Link href="/vehicules" className="link link--accent">
-                catalogue en ligne
-              </Link>
-              .
+              Vous voulez vendre votre voiture&nbsp;? Le{" "}
+              <Link href="/estimation" className="link link--accent">
+                formulaire d&apos;estimation
+              </Link>{" "}
+              permet de décrire le véhicule en détail.
             </p>
           </div>
           <div className="panel" data-reveal style={{ "--d": 120 } as React.CSSProperties}>

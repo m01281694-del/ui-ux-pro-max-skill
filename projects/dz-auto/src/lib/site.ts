@@ -1,10 +1,13 @@
 /** Informations de marque confirmées et URL publique du site. */
 export const BRAND = {
-  name: "DZ AUTO",
-  tagline: "Drive the experience",
-  activity: "Achat et revente de véhicules automobiles",
+  name: "ZD AUTO",
+  tagline: "On rachète tout",
+  activity: "Rachat de véhicules, quel que soit leur état",
   area: "Marseille et ses environs",
 } as const;
+
+/** États de véhicules rachetés (ZD AUTO : « il rachète tout »). */
+export const CONDITIONS = ["Accidentée", "En panne", "À réparer", "Ancienne", "Fort kilométrage", "En bon état"] as const;
 
 /** URL publique (sans / final). À définir via SITE_URL en production. */
 export function siteUrl(): string {

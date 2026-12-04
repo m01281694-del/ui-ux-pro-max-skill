@@ -46,7 +46,7 @@ export async function sendContact(prev: ContactState, formData: FormData): Promi
     }
     return {
       status: "success",
-      message: "Merci, votre demande a bien été enregistrée. DZ AUTO reviendra vers vous dans les meilleurs délais.",
+      message: "Merci, votre demande a bien été enregistrée. ZD AUTO reviendra vers vous dans les meilleurs délais.",
       attempt: prev.attempt + 1,
     };
   } catch {

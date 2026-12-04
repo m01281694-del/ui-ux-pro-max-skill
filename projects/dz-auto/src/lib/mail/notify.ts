@@ -29,7 +29,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "
  */
 export async function notifyNewRequest(req: ContactRequest, cfg: MailConfig, adminUrl: string): Promise<NotifyResult> {
   if (!isMailConfigured(cfg)) return "not_configured";
-  const subject = `Nouvelle demande DZ AUTO — ${REQUEST_TOPICS[req.topic] ?? "Contact"}${req.vehicle_label ? ` : ${req.vehicle_label}` : ""}`;
+  const subject = `Nouvelle demande ZD AUTO — ${REQUEST_TOPICS[req.topic] ?? "Contact"}${req.vehicle_label ? ` : ${req.vehicle_label}` : ""}`;
   const lines: [string, string | null][] = [
     ["Objet", REQUEST_TOPICS[req.topic] ?? req.topic],
     ["Véhicule", req.vehicle_label],
@@ -38,7 +38,7 @@ export async function notifyNewRequest(req: ContactRequest, cfg: MailConfig, adm
     ["Téléphone", req.phone],
   ];
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111">
-<h2 style="margin:0 0 16px">Nouvelle demande reçue sur le site DZ AUTO</h2>
+<h2 style="margin:0 0 16px">Nouvelle demande reçue sur le site ZD AUTO</h2>
 <table cellpadding="6" style="border-collapse:collapse">${lines
     .filter(([, v]) => v)
     .map(([k, v]) => `<tr><td style="color:#666">${esc(k)}</td><td><strong>${esc(v!)}</strong></td></tr>`)

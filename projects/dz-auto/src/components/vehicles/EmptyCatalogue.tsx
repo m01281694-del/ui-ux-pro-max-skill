@@ -10,12 +10,12 @@ export function EmptyCatalogue({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
         <p className="eyebrow">Catalogue</p>
         <H className="title-md">Les prochains véhicules arrivent.</H>
         <p className="muted" style={{ maxWidth: "46ch" }}>
-          Aucun véhicule n&apos;est publié pour le moment. Les véhicules disponibles apparaîtront ici dès leur mise en ligne. Une
-          question, une recherche précise ? Écrivez-nous.
+          Aucun véhicule n&apos;est publié pour le moment. Vous voulez vendre votre voiture&nbsp;? ZD AUTO rachète tout, quel que
+          soit son état.
         </p>
         <div className="empty__actions">
-          <Link href="/contact" className="btn btn--primary" data-magnetic>
-            Contacter DZ AUTO
+          <Link href="/estimation" className="btn btn--primary" data-magnetic>
+            Estimer mon véhicule
             <span className="btn__icon">
               <ArrowRight width={18} height={18} />
             </span>

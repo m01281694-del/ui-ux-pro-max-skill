@@ -2,36 +2,44 @@ import type { Metadata } from "next";
 import { social } from "@/lib/seo";
 import Link from "next/link";
 import { HeroCinema } from "@/components/home/HeroCinema";
-import { ArrowRight, Mail, Phone, Whatsapp } from "@/components/icons";
+import { AlertIcon, ArrowRight, Mail, Phone, Whatsapp } from "@/components/icons";
 import { JsonLd } from "@/components/site/JsonLd";
 import { Picture } from "@/components/site/Picture";
-import { VehicleCard } from "@/components/vehicles/VehicleCard";
 import { getDb } from "@/lib/db";
 import { telHref } from "@/lib/format";
-import { getHomeVehicles, vehicleStats } from "@/lib/repo/vehicles";
 import { getSettings } from "@/lib/settings";
+import { CONDITIONS } from "@/lib/site";
 import { organizationLd } from "@/lib/structured-data";
 
+const DESCRIPTION =
+  "ZD AUTO rachète tous les véhicules à Marseille et dans ses environs : accidentés, en panne, à réparer, anciens ou très kilométrés. Demandez une estimation de votre véhicule.";
+
 export const metadata: Metadata = {
-  title: { absolute: "DZ AUTO — Achat et revente de véhicules à Marseille" },
-  description:
-    "DZ AUTO achète et revend des véhicules automobiles à Marseille et dans ses environs. Consultez les véhicules disponibles et contactez-nous directement.",
+  title: { absolute: "ZD AUTO — Rachat de véhicules à Marseille, quel que soit l'état" },
+  description: DESCRIPTION,
   alternates: { canonical: "/" },
-  ...social("/", "DZ AUTO — Achat et revente de véhicules à Marseille", "DZ AUTO achète et revend des véhicules automobiles à Marseille et dans ses environs. Consultez les véhicules disponibles et contactez-nous directement."),
+  ...social("/", "ZD AUTO — Rachat de véhicules à Marseille, quel que soit l'état", DESCRIPTION),
 };
 
-// Tous les textes reprennent l'activité réelle : achat et revente, Marseille. Aucun service inventé.
-const STATEMENT = "DZ AUTO achète et revend des véhicules automobiles, à Marseille et dans ses environs.";
+// Activité réelle : ZD AUTO rachète des véhicules, quel que soit leur état. Ni revente, ni concession. Aucun service inventé.
+const STATEMENT = "ZD AUTO rachète tous les véhicules, quel que soit leur état, à Marseille et dans ses environs.";
 
 const PANELS = [
-  { key: "achat", n: "01", title: "Achat", text: "DZ AUTO achète des véhicules automobiles en vue de leur revente.", img: "achat", alt: "Feu arrière d'une voiture, détail en gros plan — photo d'illustration" },
   {
-    key: "revente",
+    key: "estimation",
+    n: "01",
+    title: "Estimation",
+    text: "Décrivez votre véhicule en ligne : marque, modèle, année, kilométrage et état. ZD AUTO étudie votre demande et vous recontacte.",
+    img: "achat",
+    alt: "Vieille berline bleue rouillée garée sous les arbres — photo d'illustration",
+  },
+  {
+    key: "etat",
     n: "02",
-    title: "Revente",
-    text: "Les véhicules disponibles sont présentés en ligne, fiche par fiche, avec leurs photos et caractéristiques.",
+    title: "Tous états",
+    text: "Accidenté, en panne, à réparer, ancien ou très kilométré : ZD AUTO rachète tout.",
     img: "revente",
-    alt: "Voiture noire de nuit sous un halo de lumière — photo d'illustration",
+    alt: "Berline grise accidentée, avant enfoncé — photo d'illustration",
   },
   { key: "marseille", n: "03", title: "Marseille", text: "Une activité ancrée à Marseille et dans ses environs, avec un interlocuteur direct.", img: "marseille", alt: "Le Vieux-Port de Marseille — photo d'illustration" },
 ];
@@ -40,17 +48,18 @@ const css = (v: Record<string, string | number>) => v as React.CSSProperties;
 
 export default async function HomePage() {
   const db = await getDb();
-  const [settings, vehicles, stats] = await Promise.all([getSettings(db), getHomeVehicles(db, 5), vehicleStats(db)]);
+  const settings = await getSettings(db);
   const c = settings.contact;
   const whatsapp = c.whatsapp.replace(/[^\d]/g, "");
-  const sell = settings.features.acceptSellOffers;
   const words = STATEMENT.split(" ");
-  const [feature, ...others] = vehicles;
 
   const STEPS = [
-    { title: "Repérer", text: "Parcourez le catalogue en ligne et ses fiches détaillées : photos, caractéristiques, disponibilité." },
-    { title: "Échanger", text: `Posez vos questions via le formulaire${c.phone ? " ou par téléphone" : ""} : votre demande arrive directement chez DZ AUTO.` },
-    { title: "Concrétiser", text: "Convenez avec DZ AUTO de la suite à donner, en toute transparence." },
+    { title: "Décrire", text: "Remplissez le formulaire d'estimation : marque, modèle, année, kilométrage et état réel du véhicule." },
+    {
+      title: "Échanger",
+      text: `ZD AUTO vous recontacte${c.phone ? " (ou appelez directement)" : ""} pour préciser l'état du véhicule. Des photos peuvent être envoyées à ce moment-là.`,
+    },
+    { title: "Conclure", text: "Convenez avec ZD AUTO du rachat de votre véhicule, en toute transparence." },
   ];
 
   return (
@@ -78,7 +87,7 @@ export default async function HomePage() {
                 name="calandre"
                 widths={[800, 1400]}
                 sizes="(max-width: 900px) 100vw, 38vw"
-                alt="Calandre d'une berline noire dans un studio sombre — photo d'illustration"
+                alt="Phare rond d'une voiture ancienne à la carrosserie usée — photo d'illustration"
                 width={1400}
                 height={1750}
                 data-parallax=""
@@ -88,12 +97,11 @@ export default async function HomePage() {
             </figure>
             <div className="presentation__text" data-reveal style={css({ "--d": 120 })}>
               <p className="lead">
-                Chaque véhicule mis en ligne est présenté avec les informations dont vous avez besoin : photos, caractéristiques,
-                disponibilité et prix lorsqu&apos;il est fixé.
+                Voiture accidentée, en panne, à réparer, ancienne, très kilométrée ou en bon état : ZD AUTO rachète tout.
               </p>
-              <p className="muted">Pour le reste, un échange direct avec DZ AUTO.</p>
-              <Link href="/a-propos" className="link link--accent">
-                Découvrir DZ AUTO <ArrowRight width={18} height={18} />
+              <p className="muted">Décrivez votre véhicule, ZD AUTO vous répond directement. Pas de concession, pas d&apos;intermédiaire.</p>
+              <Link href="/estimation" className="link link--accent">
+                Faire estimer mon véhicule <ArrowRight width={18} height={18} />
               </Link>
             </div>
             <figure className="frame frame--wide presentation__b" data-reveal="clip" style={css({ "--d": 160 })}>
@@ -101,89 +109,76 @@ export default async function HomePage() {
                 name="optique"
                 widths={[800, 1400]}
                 sizes="(max-width: 900px) 100vw, 54vw"
-                alt="Phares ronds d'une voiture, gros plan — photo d'illustration"
+                alt="Phare rouillé et calandre d'une vieille voiture — photo d'illustration"
                 width={1400}
                 height={933}
                 data-parallax=""
                 style={css({ "--px": "28px" })}
               />
-              <figcaption className="frame__caption">Photo d&apos;illustration · optiques</figcaption>
+              <figcaption className="frame__caption">Photo d&apos;illustration</figcaption>
             </figure>
           </div>
         </div>
       </section>
 
-      {/* ---------------------------------------------------- 02 · Sélection */}
+      {/* ---------------------------------------------------- 02 · On rachète tout */}
       <section id="selection" className="chapter selection" aria-labelledby="selection-title">
         <div className="container">
           <header className="chapter__row">
             <div>
               <div className="chapter__head" data-reveal>
                 <span className="chapter__n">02</span>
-                <span className="chapter__label">Sélection</span>
+                <span className="chapter__label">Rachat</span>
               </div>
               <h2 id="selection-title" className="title-xl chapter__title" data-reveal>
-                Les véhicules <em>disponibles</em>
+                On rachète <em>tout</em>
               </h2>
             </div>
-            {vehicles.length ? (
-              <div className="chapter__aside" data-reveal style={css({ "--d": 120 })}>
-                <p className="muted">
-                  {stats.online} véhicule{stats.online > 1 ? "s" : ""} en ligne actuellement.
-                </p>
-                <Link href="/vehicules" className="btn btn--ghost" data-magnetic>
-                  Tout le catalogue
-                  <span className="btn__icon">
-                    <ArrowRight width={18} height={18} />
-                  </span>
-                </Link>
-              </div>
-            ) : null}
+            <ul className="conditions" aria-label="États de véhicules rachetés" data-reveal style={css({ "--d": 120 })}>
+              {CONDITIONS.map((label) => (
+                <li key={label}>{label}</li>
+              ))}
+            </ul>
           </header>
         </div>
-        {feature ? (
-          <div className="container selection__grid">
-            <VehicleCard v={feature} feature priority />
-            {others.map((v, i) => (
-              <VehicleCard key={v.id} v={v} delay={(i % 2) * 110} />
-            ))}
-          </div>
-        ) : (
-          <div className="showroom" data-reveal="clip">
-            <Picture
-              name="studio"
-              widths={[1280, 1920, 2560]}
-              sizes="100vw"
-              alt="Coupé noir dans un studio sombre — photo d'illustration, aucun véhicule à vendre"
-              width={2560}
-              height={1440}
-              mobile={{ name: "studio-m", widths: [720, 1080] }}
-              className="showroom__media"
-              data-parallax=""
-              style={css({ "--px": "40px" })}
-            />
-            <div className="container showroom__caption">
-              <p className="showroom__kicker">Catalogue</p>
-              <h3 className="showroom__title">Les prochains véhicules arrivent.</h3>
-              <p className="showroom__text">
-                Aucun véhicule n&apos;est publié pour le moment. Les véhicules disponibles apparaîtront ici dès leur mise en ligne.
-                Une question, une recherche précise ? Écrivez-nous.
-              </p>
-              <div className="showroom__actions">
-                <Link href="/contact" className="btn btn--primary" data-magnetic>
-                  Contacter DZ AUTO
-                  <span className="btn__icon">
-                    <ArrowRight width={18} height={18} />
-                  </span>
-                </Link>
-                <Link href="/vehicules" className="btn btn--ghost" data-magnetic>
-                  Voir le catalogue
-                </Link>
-              </div>
+        <div className="showroom" data-reveal="clip">
+          <Picture
+            name="studio"
+            widths={[1280, 1920, 2560]}
+            sizes="100vw"
+            alt="Vieux break beige à la carrosserie rouillée, galerie sur le toit — photo d'illustration"
+            width={2560}
+            height={1440}
+            mobile={{ name: "studio-m", widths: [720, 1080] }}
+            className="showroom__media"
+            data-parallax=""
+            style={css({ "--px": "40px" })}
+          />
+          <div className="container showroom__caption">
+            <p className="showroom__kicker showroom__kicker--alert">
+              <AlertIcon width={16} height={16} /> Attention
+            </p>
+            <h3 className="showroom__title">ZD AUTO rachète tout&nbsp;!</h3>
+            <p className="showroom__text">
+              Accidentée, en panne, à réparer, ancienne ou très kilométrée : quel que soit l&apos;état de votre voiture, demandez une
+              estimation.
+            </p>
+            <div className="showroom__actions">
+              <Link href="/estimation" className="btn btn--primary" data-magnetic data-umami-event="cta-rachat-estimation">
+                Estimer mon véhicule
+                <span className="btn__icon">
+                  <ArrowRight width={18} height={18} />
+                </span>
+              </Link>
+              {c.phone ? (
+                <a href={telHref(c.phone)} className="btn btn--ghost" data-magnetic data-umami-event="appel-telephone">
+                  <Phone width={18} height={18} /> {c.phone}
+                </a>
+              ) : null}
             </div>
-            <p className="showroom__note">Photo d&apos;illustration · véhicule hors stock</p>
           </div>
-        )}
+          <p className="showroom__note">Photo d&apos;illustration</p>
+        </div>
       </section>
 
       {/* ----------------------------------------------------- 03 · Démarche */}
@@ -196,13 +191,13 @@ export default async function HomePage() {
                 <span className="chapter__label">Démarche</span>
               </div>
               <h2 id="demarche-title" className="title-xl">
-                Achat,
+                Estimation,
                 <br />
-                revente,
+                rachat,
                 <br />
                 <em>en direct.</em>
               </h2>
-              <p className="muted">DZ AUTO achète et revend des véhicules automobiles. Rien de plus, rien de moins.</p>
+              <p className="muted">ZD AUTO rachète votre véhicule, quel que soit son état. Rien de plus, rien de moins.</p>
               <span className="pan__hint" aria-hidden="true">
                 Défiler <ArrowRight width={16} height={16} />
               </span>
@@ -217,13 +212,9 @@ export default async function HomePage() {
                   <span className="pan__n">{p.n}</span>
                   <h3 className="pan__title">{p.title}</h3>
                   <p>{p.text}</p>
-                  {p.key === "achat" ? (
-                    <Link href={sell ? "/contact?objet=vente" : "/contact"} className="link link--accent">
-                      {sell ? "Proposer un véhicule" : "Nous contacter"} <ArrowRight width={18} height={18} />
-                    </Link>
-                  ) : p.key === "revente" ? (
-                    <Link href="/vehicules" className="link link--accent">
-                      Parcourir le catalogue <ArrowRight width={18} height={18} />
+                  {p.key !== "marseille" ? (
+                    <Link href="/estimation" className="link link--accent">
+                      {p.key === "estimation" ? "Demander une estimation" : "Estimer mon véhicule"} <ArrowRight width={18} height={18} />
                     </Link>
                   ) : null}
                 </div>
@@ -241,21 +232,21 @@ export default async function HomePage() {
         <div className="container support__grid">
           <div className="support__visual">
             <figure className="frame frame--sticky" data-reveal="clip">
-              <Picture name="signal" widths={[800, 1400]} sizes="(max-width: 900px) 100vw, 44vw" alt="Feux d'une voiture dans la nuit — photo d'illustration" width={1400} height={933} />
+              <Picture name="signal" widths={[800, 1400]} sizes="(max-width: 900px) 100vw, 44vw" alt="Mécanicien penché sous le capot de vieux utilitaires — photo d'illustration" width={1400} height={933} />
               <figcaption className="frame__caption">Photo d&apos;illustration</figcaption>
             </figure>
           </div>
           <div className="support__body">
             <div className="chapter__head" data-reveal>
               <span className="chapter__n">04</span>
-              <span className="chapter__label">Accompagnement</span>
+              <span className="chapter__label">Estimation</span>
             </div>
             <h2 id="support-title" className="title-xl chapter__title" data-reveal>
-              Trouver <em>votre</em> véhicule
+              Faire estimer <em>votre</em> véhicule
             </h2>
             <p className="lead" data-reveal style={css({ "--d": 100 })}>
-              Consultez les véhicules disponibles à la revente, filtrez par marque, budget, kilométrage ou énergie, puis contactez DZ
-              AUTO depuis la fiche du véhicule qui vous intéresse.
+              Remplissez le formulaire d&apos;estimation ou appelez directement ZD AUTO. Décrivez l&apos;état réel du véhicule, même
+              s&apos;il est accidenté ou ne roule plus&nbsp;: c&apos;est ce qui permet une réponse juste.
             </p>
             <ol className="route" aria-label="Comment ça se passe" data-scrub="read">
               {STEPS.map((s, i) => (
@@ -266,6 +257,12 @@ export default async function HomePage() {
                 </li>
               ))}
             </ol>
+            <Link href="/estimation" className="btn btn--primary support__cta" data-reveal data-magnetic data-umami-event="cta-etapes-estimation">
+              Demander une estimation
+              <span className="btn__icon">
+                <ArrowRight width={18} height={18} />
+              </span>
+            </Link>
           </div>
         </div>
       </section>
@@ -288,16 +285,19 @@ export default async function HomePage() {
             <span className="chapter__label">Contact</span>
           </p>
           <h2 id="contact-title" className="finale__title" data-reveal>
-            Un véhicule
+            Une voiture
             <br />
-            <em>vous intéresse&nbsp;?</em>
+            <em>à vendre&nbsp;?</em>
           </h2>
           <p className="lead" data-reveal style={css({ "--d": 100 })}>
-            Écrivez à DZ AUTO : votre demande est enregistrée et traitée directement.
+            Attention&nbsp;: ZD AUTO rachète tout&nbsp;! Demandez une estimation en ligne ou appelez directement.
           </p>
           <div className="finale__actions" data-reveal style={css({ "--d": 180 })}>
-            <Link href="/contact" className="btn btn--primary" data-magnetic data-umami-event="cta-final-contact">
-              <Mail width={18} height={18} /> Écrire à DZ AUTO
+            <Link href="/estimation" className="btn btn--primary" data-magnetic data-umami-event="cta-final-estimation">
+              Estimer mon véhicule
+              <span className="btn__icon">
+                <ArrowRight width={18} height={18} />
+              </span>
             </Link>
             {c.phone ? (
               <a href={telHref(c.phone)} className="btn btn--ghost" data-magnetic data-umami-event="appel-telephone">
@@ -307,6 +307,11 @@ export default async function HomePage() {
             {whatsapp ? (
               <a href={`https://wa.me/${whatsapp}`} className="btn btn--ghost" target="_blank" rel="noopener noreferrer" data-magnetic data-umami-event="whatsapp">
                 <Whatsapp width={18} height={18} /> WhatsApp
+              </a>
+            ) : null}
+            {c.email ? (
+              <a href={`mailto:${c.email}`} className="btn btn--ghost" data-magnetic data-umami-event="email">
+                <Mail width={18} height={18} /> {c.email}
               </a>
             ) : null}
           </div>

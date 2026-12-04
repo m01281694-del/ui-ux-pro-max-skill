@@ -37,7 +37,7 @@ const abs = (u: string) => (u.startsWith("http") ? u : absoluteUrl(u));
 function metaDescription(v: VehicleWithImages) {
   const facts = [v.year, v.mileage !== null ? formatKm(v.mileage) : null, fuelLabel(v.fuel), transmissionLabel(v.transmission)].filter(Boolean).join(", ");
   const status = v.status === "sold" ? "Vendu" : v.status === "reserved" ? "Réservé" : v.price !== null ? formatPrice(v.price) : "Prix sur demande";
-  const base = `${vehicleTitle(v)}${facts ? ` — ${facts}` : ""}. ${status}. DZ AUTO, Marseille.`;
+  const base = `${vehicleTitle(v)}${facts ? ` — ${facts}` : ""}. ${status}. ZD AUTO, Marseille.`;
   const desc = v.description ? ` ${v.description.replace(/\s+/g, " ").trim()}` : "";
   return (base + desc).slice(0, 158);
 }
@@ -54,7 +54,7 @@ export async function generateMetadata({ params, searchParams }: { params: Param
     alternates: { canonical: `/vehicules/${v.slug}` },
     ...social(
       `/vehicules/${v.slug}`,
-      `${title} | DZ AUTO`,
+      `${title} | ZD AUTO`,
       metaDescription(v),
       img ? { url: abs(img.url_md), width: Math.min(1280, img.width), alt: img.alt || vehicleTitle(v) } : undefined,
     ),
@@ -113,7 +113,7 @@ export default async function VehiclePage({ params, searchParams }: { params: Pa
       url,
       availability: v.status === "reserved" ? "https://schema.org/LimitedAvailability" : "https://schema.org/InStock",
       itemCondition: "https://schema.org/UsedCondition",
-      seller: { "@type": "AutoDealer", name: settings.legal.companyName || "DZ AUTO", "@id": absoluteUrl("/#entreprise") },
+      seller: { "@type": "AutoDealer", name: settings.legal.companyName || "ZD AUTO", "@id": absoluteUrl("/#entreprise") },
     };
   }
   const breadcrumbLd = {
@@ -275,7 +275,7 @@ export default async function VehiclePage({ params, searchParams }: { params: Pa
                   </a>
                 ) : null}
               </div>
-              <p className="hint">Informations indicatives, à confirmer auprès de DZ AUTO. Référence : {v.slug.slice(-6).toUpperCase()}</p>
+              <p className="hint">Informations indicatives, à confirmer auprès de ZD AUTO. Référence : {v.slug.slice(-6).toUpperCase()}</p>
             </div>
 
             {!sold ? (

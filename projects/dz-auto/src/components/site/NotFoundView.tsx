@@ -12,7 +12,7 @@ export function NotFoundView() {
           Hors piste.
         </h1>
         <p className="lead" style={{ textAlign: "center" }}>
-          Cette page n&apos;existe pas ou n&apos;est plus en ligne. Le véhicule recherché a peut-être été retiré du catalogue.
+          Cette page n&apos;existe pas ou n&apos;est plus en ligne.
         </p>
         <div className="row" style={{ justifyContent: "center" }}>
           <Link href="/vehicules" className="btn btn--primary" data-magnetic>

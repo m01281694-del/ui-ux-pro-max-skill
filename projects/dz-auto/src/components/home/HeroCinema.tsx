@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { Fragment } from "react";
-import { ArrowRight } from "../icons";
+import { AlertIcon, ArrowRight } from "../icons";
 
 // Titre découpé mot par mot : chaque mot porte son rang (--i) pour une révélation en cascade.
 let n = 0;
-const TITLE: [string, number][][] = [["L'automobile,"], ["une", "autre"], ["dimension."]].map((line) => line.map((w) => [w, n++] as [string, number]));
+const TITLE: [string, number][][] = [["Votre", "voiture,"], ["on", "la"], ["rachète."]].map((line) => line.map((w) => [w, n++] as [string, number]));
 
 const TABS = [
   { href: "#presentation", label: "Présentation" },
-  { href: "#selection", label: "Sélection" },
+  { href: "#selection", label: "On rachète tout" },
   { href: "#demarche", label: "Démarche" },
-  { href: "#accompagnement", label: "Accompagnement" },
+  { href: "#accompagnement", label: "Estimation" },
 ];
 
 /**
@@ -45,14 +45,14 @@ export function HeroCinema() {
       <div className="container hero__content">
         <div className="hero__brand" aria-hidden="true">
           <svg className="hero__mark" viewBox="0 0 120 48" width="120" height="48">
-            <path className="hero__mark-path" d="M4 6h18c12 0 20 7 20 18s-8 18-20 18H4z M52 6h34L54 42h34" pathLength={1} />
+            <path className="hero__mark-path" d="M4 6h34L6 42h34 M50 6h18c12 0 20 7 20 18s-8 18-20 18H50z" pathLength={1} />
             <path className="hero__mark-dash" d="M96 24h20" pathLength={1} />
           </svg>
-          <span className="hero__tagline">Drive the experience</span>
+          <span className="hero__tagline">On rachète tout</span>
         </div>
         <p className="hero__kicker">
           <span className="hero__kicker-line" aria-hidden="true" />
-          Achat · Revente · Marseille
+          Rachat · Tous états · Marseille
         </p>
         <h1 id="hero-title" className="hero__title">
           {TITLE.map((line, l) => (
@@ -67,19 +67,22 @@ export function HeroCinema() {
             </span>
           ))}
         </h1>
+        <p className="hero__alert">
+          <AlertIcon width={18} height={18} aria-hidden="true" /> Attention&nbsp;: ZD AUTO rachète tout&nbsp;!
+        </p>
         <p className="hero__lead">
-          DZ AUTO achète et revend des véhicules automobiles à Marseille et dans ses environs. Parcourez les véhicules disponibles et
-          échangez directement avec nous.
+          Accidentée, en panne, à réparer, ancienne ou très kilométrée&nbsp;: ZD AUTO rachète votre voiture, quel que soit son état, à
+          Marseille et dans ses environs.
         </p>
         <div className="hero__ctas">
-          <Link href="/vehicules" className="btn btn--primary" data-magnetic data-umami-event="cta-heros-vehicules">
-            Découvrir les véhicules
+          <Link href="/estimation" className="btn btn--primary" data-magnetic data-umami-event="cta-heros-estimation">
+            Estimer mon véhicule
             <span className="btn__icon">
               <ArrowRight width={18} height={18} />
             </span>
           </Link>
           <Link href="/contact" className="btn btn--ghost" data-magnetic>
-            Contacter DZ AUTO
+            Contacter ZD AUTO
           </Link>
         </div>
       </div>
@@ -94,7 +97,7 @@ export function HeroCinema() {
               </a>
             ))}
           </nav>
-          <p className="hero__note">Photo d&apos;illustration · véhicule hors stock</p>
+          <p className="hero__note">Photo d&apos;illustration</p>
         </div>
       </div>
 

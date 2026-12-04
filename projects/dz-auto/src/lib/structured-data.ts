@@ -8,7 +8,7 @@ import { BRAND, absoluteUrl } from "./site";
 export function organizationLd(st: SiteSettings): Record<string, unknown> {
   const ld: Record<string, unknown> = {
     "@context": "https://schema.org",
-    "@type": "AutoDealer",
+    "@type": "AutomotiveBusiness",
     "@id": absoluteUrl("/#entreprise"),
     name: st.legal.companyName || BRAND.name,
     alternateName: st.legal.companyName && st.legal.companyName !== BRAND.name ? BRAND.name : undefined,

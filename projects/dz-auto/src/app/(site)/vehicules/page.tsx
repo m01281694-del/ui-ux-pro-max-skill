@@ -22,11 +22,11 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   return {
     title: "Véhicules disponibles à Marseille",
     description:
-      "Catalogue DZ AUTO : véhicules automobiles disponibles à la revente à Marseille. Recherche par marque, modèle, prix, kilométrage, année et énergie.",
+      "Véhicules présentés par ZD AUTO à Marseille. Vous voulez vendre le vôtre ? ZD AUTO rachète tout : demandez une estimation.",
     alternates: { canonical: "/vehicules" },
-    ...social("/vehicules", "Véhicules disponibles à Marseille | DZ AUTO", "Catalogue DZ AUTO : véhicules automobiles disponibles à la revente à Marseille. Recherche par marque, modèle, prix, kilométrage, année et énergie."),
-    // Les combinaisons de filtres ne sont pas indexées (contenu dupliqué) ; la page principale l'est.
-    robots: filtered ? { index: false, follow: true } : undefined,
+    ...social("/vehicules", "Véhicules disponibles à Marseille | ZD AUTO", "Véhicules présentés par ZD AUTO à Marseille. Vous voulez vendre le vôtre ? ZD AUTO rachète tout : demandez une estimation."),
+    // ZD AUTO rachète des véhicules : ce catalogue n'est plus mis en avant ni indexé (filtres ou non).
+    robots: { index: false, follow: !filtered },
   };
 }
 
@@ -59,7 +59,7 @@ export default async function CataloguePage({ searchParams }: { searchParams: SP
     <>
       <PageHero crumbs={[{ label: "Véhicules" }]} eyebrow="Catalogue · Marseille" title={<>Véhi&shy;cules</>}>
         <p className="lead">
-          Les véhicules proposés à la revente par DZ AUTO. Filtrez, comparez, puis contactez-nous depuis la fiche qui vous intéresse.
+          Les véhicules présentés par ZD AUTO. Vous voulez vendre le vôtre&nbsp;? ZD AUTO rachète tout&nbsp;: demandez une estimation.
         </p>
       </PageHero>
 
@@ -118,7 +118,7 @@ export default async function CataloguePage({ searchParams }: { searchParams: SP
                   </nav>
                 ) : null}
                 <p className="hint" style={{ marginTop: 28 }}>
-                  Tri : {SORTS[filters.sort]}. Informations indicatives, à confirmer auprès de DZ AUTO.
+                  Tri : {SORTS[filters.sort]}. Informations indicatives, à confirmer auprès de ZD AUTO.
                 </p>
               </>
             </FiltersPanel>

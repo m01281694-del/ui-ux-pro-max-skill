@@ -17,12 +17,12 @@ test.describe("Mobile", () => {
     await page.getByRole("button", { name: /ouvrir le menu/i }).click();
     const nav = page.getByRole("navigation", { name: /navigation mobile/i });
     await expect(nav).toBeVisible();
-    await nav.getByRole("link", { name: /véhicules/i }).click();
-    await expect(page).toHaveURL(/\/vehicules$/);
+    await nav.getByRole("link", { name: /estimation/i }).click();
+    await expect(page).toHaveURL(/\/estimation$/);
     await expect(nav).toBeHidden();
   });
 
-  for (const path of ["/", "/vehicules", "/contact", "/a-propos", "/mentions-legales"]) {
+  for (const path of ["/", "/estimation", "/contact", "/a-propos", "/mentions-legales"]) {
     test(`aucun débordement horizontal ${path}`, async ({ page }) => {
       await page.goto(path);
       await page.keyboard.press("Escape");

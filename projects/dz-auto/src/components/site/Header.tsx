@@ -111,11 +111,11 @@ export function Header({ phone }: { phone: string }) {
             {phone ? (
               <a className="header-phone" href={telHref(phone)}>
                 <Phone width={15} height={15} />
-                <span className="sr-only">Appeler DZ AUTO au</span> {phone}
+                <span className="sr-only">Appeler ZD AUTO au</span> {phone}
               </a>
             ) : null}
-            <Link className="btn btn--ghost btn--sm" href="/contact" data-magnetic data-umami-event="cta-entete-contact">
-              Nous contacter
+            <Link className="btn btn--ghost btn--sm" href="/estimation" data-magnetic data-umami-event="cta-entete-estimation">
+              Estimer mon véhicule
               <ArrowUpRight width={15} height={15} />
             </Link>
           </div>
@@ -140,14 +140,14 @@ export function Header({ phone }: { phone: string }) {
           </ul>
         </nav>
         <div className="mobile-menu__foot">
-          <p className="mobile-menu__tag">Achat · Revente · Marseille</p>
+          <p className="mobile-menu__tag">Rachat · Tous états · Marseille</p>
           {phone ? (
             <a className="btn btn--ghost" href={telHref(phone)}>
               <Phone width={18} height={18} /> {phone}
             </a>
           ) : null}
-          <Link className="btn btn--primary" href="/contact" onClick={() => setOpen(false)}>
-            Contacter DZ AUTO
+          <Link className="btn btn--primary" href="/estimation" onClick={() => setOpen(false)}>
+            Estimer mon véhicule
             <ArrowUpRight width={16} height={16} />
           </Link>
         </div>

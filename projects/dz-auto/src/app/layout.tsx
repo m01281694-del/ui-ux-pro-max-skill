@@ -43,11 +43,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteUrl()),
     title: {
-      default: `${BRAND.name} — Achat et revente de véhicules à Marseille`,
+      default: `${BRAND.name} — Rachat de véhicules à Marseille, quel que soit l'état`,
       template: `%s | ${BRAND.name}`,
     },
     description:
-      "DZ AUTO, achat et revente de véhicules automobiles à Marseille et dans ses environs. Découvrez les véhicules disponibles et contactez-nous.",
+      "ZD AUTO rachète tous les véhicules à Marseille et dans ses environs : accidentés, en panne, à réparer, anciens ou très kilométrés. Demandez une estimation.",
     applicationName: BRAND.name,
     robots: indexing ? { index: true, follow: true } : { index: false, follow: false },
     openGraph: { type: "website", locale: "fr_FR", siteName: BRAND.name },

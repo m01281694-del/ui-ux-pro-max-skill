@@ -6,11 +6,15 @@ test.describe("Site public", () => {
     await page.goto("/");
     await expect(page.locator(".intro")).toHaveCount(0);
     await expect(page.locator("html")).not.toHaveClass(/intro-on/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/UNE AUTRE DIMENSION/i);
-    await expect(page.getByRole("link", { name: /découvrir les véhicules/i }).first()).toBeVisible();
-    await expect(page.getByRole("link", { name: /contacter dz auto/i }).first()).toBeVisible();
-    await page.getByRole("navigation", { name: /principale/i }).getByRole("link", { name: /véhicules/i }).click();
-    await expect(page).toHaveURL(/\/vehicules$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/on la rachète/i);
+    // Positionnement : ZD AUTO rachète tout, ce n'est pas un vendeur.
+    await expect(page.locator("section.hero")).toContainText(/ZD AUTO rachète tout/i);
+    await expect(page.locator("body")).not.toContainText(/DZ AUTO|véhicules automobiles|revend/i);
+    await expect(page.getByRole("link", { name: /estimer mon véhicule/i }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /contacter zd auto/i }).first()).toBeVisible();
+    await expect(page.getByRole("navigation", { name: /principale/i }).getByRole("link", { name: /véhicules/i })).toHaveCount(0);
+    await page.getByRole("navigation", { name: /principale/i }).getByRole("link", { name: /estimation/i }).click();
+    await expect(page).toHaveURL(/\/estimation$/);
     await expectNoHorizontalOverflow(page);
   });
 
@@ -67,7 +71,7 @@ test.describe("Site public", () => {
     await expect(page.locator(".vcard")).toHaveCount(0);
   });
 
-  for (const path of ["/a-propos", "/contact", "/mentions-legales", "/politique-de-confidentialite"]) {
+  for (const path of ["/estimation", "/a-propos", "/contact", "/mentions-legales", "/politique-de-confidentialite"]) {
     test(`page ${path} accessible`, async ({ page }) => {
       const res = await page.goto(path);
       expect(res?.status()).toBe(200);
@@ -115,6 +119,29 @@ test.describe("Site public", () => {
     await form.getByLabel(/message/i).fill("Message de test automatisé : je souhaite des informations sur vos véhicules.");
     await form.locator('input[name="privacy_consent"]').check();
     await form.getByRole("button", { name: /envoyer la demande/i }).click();
+    await expect(page.getByText(/demande envoyée/i)).toBeVisible();
+  });
+
+  test("estimation véhicule : validation puis enregistrement réel", async ({ page }) => {
+    await page.goto("/estimation");
+    await expect(page.locator("body")).toContainText(/ZD AUTO rachète tout/i);
+    const form = page.locator("form").filter({ has: page.getByRole("button", { name: /demander une estimation/i }) });
+    await page.waitForTimeout(2800); // délai anti-robot minimal
+    await form.evaluate((f: HTMLFormElement) => (f.noValidate = true));
+    await form.getByRole("button", { name: /demander une estimation/i }).click();
+    await expect(form.getByText(/indiquez la marque/i)).toBeVisible();
+    await expect(page.getByText(/demande envoyée/i)).toHaveCount(0);
+
+    await form.getByLabel(/^marque/i).fill("Peugeot");
+    await form.getByLabel(/^modèle/i).fill("206");
+    await form.getByLabel(/^année/i).fill("2004");
+    await form.getByLabel(/^kilométrage/i).fill("210000");
+    await form.getByLabel(/^carburant/i).selectOption("diesel");
+    await form.getByLabel(/^état/i).selectOption("accidente");
+    await form.getByLabel(/^nom/i).fill("Vendeur Test E2E");
+    await form.getByLabel(/e-mail/i).fill("vendeur.e2e@example.test");
+    await form.locator('input[name="privacy_consent"]').check();
+    await form.getByRole("button", { name: /demander une estimation/i }).click();
     await expect(page.getByText(/demande envoyée/i)).toBeVisible();
   });
 

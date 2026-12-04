@@ -5,6 +5,7 @@ import { hashPassword, passwordProblems, verifyPassword } from "@/lib/auth/passw
 import { attemptLogin, LOGIN_LIMITS } from "@/lib/auth/login";
 import { createUser, deleteSession, getSessionUser } from "@/lib/repo/users";
 import { checkFormToken, createFormToken, submitContact, CONTACT_LIMIT } from "@/lib/contact";
+import { estimationLabel, estimationMessage, estimationSchema } from "@/lib/estimation";
 import { listRequests, purgeOldRequests, requestStats } from "@/lib/repo/requests";
 import { createVehicle } from "@/lib/repo/vehicles";
 import { vehicleInputSchema } from "@/lib/validation/schemas";
@@ -153,6 +154,26 @@ describe("formulaire de contact", () => {
     await saveSettings(db, { ...st, features: { ...st.features, acceptSellOffers: true } });
     await submitContact(db, base({ topic: "sell" }), ctx("10.0.0.5"));
     expect((await listRequests(db))[0].topic).toBe("sell");
+  });
+
+  it("estimation : véhicule validé, rangée en « rachat » même si les propositions de vente sont désactivées", async () => {
+    const st = await getSettings(db);
+    await saveSettings(db, { ...st, features: { ...st.features, acceptSellOffers: false } });
+    const bad = estimationSchema.safeParse({ brand: "", model: "206", year: "1850", mileage: "beaucoup" });
+    expect(bad.success).toBe(false);
+    const e = estimationSchema.parse({ brand: " Peugeot ", model: "206", year: "2004", mileage: "210 000 km", fuel: "diesel", condition: "accidente", details: "Choc avant" });
+    expect(e).toMatchObject({ brand: "Peugeot", year: 2004, mileage: 210000, fuel: "diesel", condition: "accidente" });
+    const message = estimationMessage(e);
+    expect(message).toContain("Véhicule : Peugeot 206");
+    expect(message).toContain("Kilométrage : 210 000 km");
+    expect(message).toContain("État : Accidenté");
+    expect(message).toContain("Choc avant");
+    const r = await submitContact(db, base({ message, topic: "general" }), ctx("10.0.0.7"), { estimation: { label: estimationLabel(e) } });
+    expect(r.ok).toBe(true);
+    const saved = (await listRequests(db))[0];
+    expect(saved.topic).toBe("sell");
+    expect(saved.vehicle_label).toBe("Estimation : Peugeot 206 (2004)");
+    expect(saved.message).toContain("Demande d'estimation");
   });
 
   it("envoie la notification si Resend est configuré", async () => {

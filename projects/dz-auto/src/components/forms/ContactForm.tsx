@@ -66,8 +66,8 @@ export function ContactForm({ formToken, vehicleId, vehicleLabel, allowSell = fa
           <strong>Demande envoyée</strong>
           {state.message}
           <p style={{ marginTop: 10 }}>
-            <Link href="/vehicules" className="link link--accent">
-              Retour aux véhicules <ArrowRight width={16} height={16} />
+            <Link href="/" className="link link--accent">
+              Retour à l&apos;accueil <ArrowRight width={16} height={16} />
             </Link>
           </p>
         </div>
@@ -109,8 +109,8 @@ export function ContactForm({ formToken, vehicleId, vehicleLabel, allowSell = fa
             Objet de votre demande
           </label>
           <select className="select" id={id("topic")} name="topic" defaultValue={v.topic || defaultTopic}>
-            <option value="general">Question générale / achat d&apos;un véhicule</option>
-            <option value="sell">Proposer mon véhicule à DZ AUTO</option>
+            <option value="general">Question générale</option>
+            <option value="sell">Vendre mon véhicule à ZD AUTO</option>
           </select>
         </div>
       ) : (
@@ -169,7 +169,7 @@ export function ContactForm({ formToken, vehicleId, vehicleLabel, allowSell = fa
         <label className="check" htmlFor={id("consent")}>
           <input id={id("consent")} name="privacy_consent" type="checkbox" required {...aria("privacy_consent")} />
           <span>
-            J&apos;accepte que mes données soient utilisées par DZ AUTO uniquement pour répondre à ma demande. Elles ne sont ni
+            J&apos;accepte que mes données soient utilisées par ZD AUTO uniquement pour répondre à ma demande. Elles ne sont ni
             vendues ni utilisées à d&apos;autres fins. <Link href="/politique-de-confidentialite">Politique de confidentialité</Link>
           </span>
         </label>

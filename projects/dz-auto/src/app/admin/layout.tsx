@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "@/styles/admin.css";
 
 export const metadata: Metadata = {
-  title: { default: "Administration", template: "%s · Administration DZ AUTO" },
+  title: { default: "Administration", template: "%s · Administration ZD AUTO" },
   robots: { index: false, follow: false },
 };
 

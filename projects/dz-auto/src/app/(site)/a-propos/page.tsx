@@ -5,10 +5,10 @@ import { ArrowRight } from "@/components/icons";
 import { PageHero } from "@/components/site/PageHero";
 
 export const metadata: Metadata = {
-  title: "À propos — achat et revente automobile à Marseille",
-  description: "DZ AUTO : activité d'achat et de revente de véhicules automobiles à Marseille et dans ses environs. Notre démarche et notre façon de présenter les véhicules.",
+  title: "À propos — rachat de véhicules tous états à Marseille",
+  description: "ZD AUTO rachète les véhicules à Marseille et dans ses environs, quel que soit leur état : accidentés, en panne, à réparer, anciens. Notre démarche.",
   alternates: { canonical: "/a-propos" },
-  ...social("/a-propos", "À propos — achat et revente automobile à Marseille | DZ AUTO", "DZ AUTO : activité d’achat et de revente de véhicules automobiles à Marseille et dans ses environs. Notre démarche et notre façon de présenter les véhicules."),
+  ...social("/a-propos", "À propos — rachat de véhicules tous états à Marseille | ZD AUTO", "ZD AUTO rachète les véhicules à Marseille et dans ses environs, quel que soit leur état : accidentés, en panne, à réparer, anciens."),
 };
 
 /*
@@ -18,8 +18,8 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <PageHero crumbs={[{ label: "DZ AUTO" }]} eyebrow="Présentation" title={<>DZ<span className="accent">.</span>AUTO</>}>
-        <p className="lead">Achat et revente de véhicules automobiles, à Marseille et dans ses environs.</p>
+      <PageHero crumbs={[{ label: "ZD AUTO" }]} eyebrow="Présentation" title={<>ZD<span className="accent">.</span>AUTO</>}>
+        <p className="lead">Rachat de véhicules, quel que soit leur état, à Marseille et dans ses environs.</p>
       </PageHero>
 
       <section className="section--tight" style={{ paddingTop: 0 }}>
@@ -51,29 +51,29 @@ export default function AboutPage() {
               <span className="eyebrow">L&apos;activité</span>
             </div>
             <h2 className="title-lg" style={{ marginTop: 22 }}>
-              Acheter.
+              Racheter.
               <br />
-              Revendre.
+              Tout.
               <br />
               <span className="outline-text">Simplement.</span>
             </h2>
           </div>
           <div className="prose" data-reveal style={{ "--d": 120 } as React.CSSProperties}>
             <p>
-              <strong>DZ AUTO</strong> est une activité d&apos;achat et de revente de véhicules automobiles, basée à Marseille et
-              intervenant dans ses environs.
+              <strong>ZD AUTO</strong> rachète les véhicules, à Marseille et dans ses environs. Ce n&apos;est pas une concession&nbsp;:
+              ZD AUTO achète, il ne vend pas de voitures sur ce site.
             </p>
             <p>
-              Ce site présente les véhicules disponibles à la revente. Chaque fiche réunit les informations utiles : photos,
-              caractéristiques, état de disponibilité et prix lorsqu&apos;il est fixé. Un véhicule vendu n&apos;est jamais présenté
-              comme disponible.
+              Attention&nbsp;: ZD AUTO rachète tout. Voiture accidentée, en panne, à réparer, ancienne, très kilométrée ou en bon
+              état&nbsp;: chaque véhicule peut faire l&apos;objet d&apos;une demande d&apos;estimation.
             </p>
             <p>
-              Pour toute question, chaque fiche comporte un formulaire de demande : votre message est transmis directement à DZ AUTO.
+              Décrivez votre véhicule avec le formulaire d&apos;estimation&nbsp;: votre demande est transmise directement à ZD AUTO, qui
+              vous recontacte.
             </p>
             <div className="row" style={{ marginTop: 12 }}>
-              <Link href="/vehicules" className="btn btn--primary" data-magnetic>
-                Voir les véhicules
+              <Link href="/estimation" className="btn btn--primary" data-magnetic>
+                Estimer mon véhicule
                 <span className="btn__icon">
                   <ArrowRight width={18} height={18} />
                 </span>
@@ -90,16 +90,16 @@ export default function AboutPage() {
         <div className="container">
           <ol className="steps" aria-label="Notre démarche">
             <li className="step">
-              <h3>Transparence</h3>
-              <p>Seules les informations confirmées sont publiées sur chaque fiche véhicule.</p>
+              <h3>Tous états</h3>
+              <p>Accidenté, en panne, à réparer, ancien ou très kilométré&nbsp;: ZD AUTO rachète tout.</p>
             </li>
             <li className="step">
-              <h3>Clarté</h3>
-              <p>Disponible, réservé ou vendu : le statut de chaque véhicule est affiché clairement.</p>
+              <h3>Estimation</h3>
+              <p>Un formulaire simple&nbsp;: marque, modèle, année, kilométrage et état du véhicule.</p>
             </li>
             <li className="step">
               <h3>Échange direct</h3>
-              <p>Vos demandes arrivent directement chez DZ AUTO, sans intermédiaire.</p>
+              <p>Vos demandes arrivent directement chez ZD AUTO, sans intermédiaire.</p>
             </li>
           </ol>
         </div>

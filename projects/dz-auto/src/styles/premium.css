@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DZ AUTO — Direction artistique « premium » (couche chargée après globals.css)
+   ZD AUTO — Direction artistique « premium » (couche chargée après globals.css)
    Noir profond, anthracite, gris métal ; l'orange n'est qu'un filet, un index, un éclat.
    Angles vifs, filets d'un pixel, typographie éditoriale (Archivo large : maigre + gras),
    grandes compositions photographiques, asymétrie maîtrisée. Ni ombres portées, ni dégradés décoratifs.
@@ -345,8 +345,8 @@
   animation: none;
 }
 .js .hero:not([data-curtain="on"]) .hero__title .w > span {
-  animation: rise 1.15s var(--ease-out) both;
-  animation-delay: calc(0.15s + var(--i, 0) * 0.11s);
+  animation: rise 0.85s var(--ease-out) both;
+  animation-delay: calc(0.08s + var(--i, 0) * 0.07s);
 }
 .js .hero:not([data-curtain="on"]) .hero__kicker-line {
   animation: draw-x 1.2s var(--ease-io) both;
@@ -356,11 +356,14 @@
     transform: scaleX(0);
   }
 }
+.js .hero:not([data-curtain="on"]) .hero__alert {
+  animation-delay: 0.35s;
+}
 .js .hero:not([data-curtain="on"]) .hero__lead {
-  animation-delay: 0.6s;
+  animation-delay: 0.42s;
 }
 .js .hero:not([data-curtain="on"]) .hero__ctas {
-  animation-delay: 0.75s;
+  animation-delay: 0.5s;
 }
 
 /* Barre basse façon « onglets » : sections de la page, filet orange au survol. */
@@ -1295,3 +1298,78 @@
   font-size: 0.88rem;
 }
 
+
+/* ------------------------------------------------ ZD AUTO : « on rachète tout » */
+.hero__alert {
+  display: inline-flex;
+  justify-self: start;
+  align-self: start;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 9px 16px 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--orange) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--orange) 16%, rgba(8, 9, 11, 0.55));
+  color: var(--text);
+  font-weight: 650;
+  font-size: clamp(0.92rem, 0.85rem + 0.3vw, 1.08rem);
+  letter-spacing: 0.01em;
+  backdrop-filter: blur(6px);
+}
+.hero__alert svg {
+  color: var(--orange);
+  flex: none;
+}
+.conditions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 520px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.conditions li {
+  padding: 8px 14px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  border-radius: 999px;
+  font-size: 0.92rem;
+  color: var(--text-2);
+}
+/* Photo claire (vieux break en plein jour) : voile plus dense à gauche pour garder le texte lisible. */
+.selection .showroom::after {
+  background:
+    linear-gradient(90deg, rgb(5 5 6 / 0.88) 0%, rgb(5 5 6 / 0.6) 38%, rgb(5 5 6 / 0.12) 68%, transparent 82%),
+    linear-gradient(0deg, rgb(5 5 6 / 0.85) 0%, rgb(5 5 6 / 0.15) 45%, transparent 65%);
+}
+.showroom__kicker--alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.support__cta {
+  margin-top: 28px;
+}
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.fieldset legend {
+  margin-bottom: 14px;
+  padding: 0;
+  font-family: var(--font-display);
+  font-stretch: 118%;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--orange);
+}
+.estimation-aside .conditions {
+  max-width: none;
+}
