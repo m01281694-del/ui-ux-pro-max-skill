@@ -31,7 +31,7 @@ const PANELS = [
     title: "Estimation",
     text: "Décrivez votre véhicule en ligne : marque, modèle, année, kilométrage et état. ZD AUTO étudie votre demande et vous recontacte.",
     img: "achat",
-    alt: "Vieille berline bleue rouillée garée sous les arbres — photo d'illustration",
+    alt: "Renault Clio bleu-gris garée en extérieur — photo d'illustration",
   },
   {
     key: "etat",
@@ -39,7 +39,7 @@ const PANELS = [
     title: "Tous états",
     text: "Accidenté, en panne, à réparer, ancien ou très kilométré : ZD AUTO rachète tout.",
     img: "revente",
-    alt: "Berline grise accidentée, avant enfoncé — photo d'illustration",
+    alt: "Petite citadine grise sans pare-chocs avant — photo d'illustration",
   },
   { key: "marseille", n: "03", title: "Marseille", text: "Une activité ancrée à Marseille et dans ses environs, avec un interlocuteur direct.", img: "marseille", alt: "Le Vieux-Port de Marseille — photo d'illustration" },
 ];
@@ -87,7 +87,7 @@ export default async function HomePage() {
                 name="calandre"
                 widths={[800, 1400]}
                 sizes="(max-width: 900px) 100vw, 38vw"
-                alt="Phare rond d'une voiture ancienne à la carrosserie usée — photo d'illustration"
+                alt="Face avant d'une Renault Clio bleu-gris — photo d'illustration"
                 width={1400}
                 height={1750}
                 data-parallax=""
@@ -109,7 +109,7 @@ export default async function HomePage() {
                 name="optique"
                 widths={[800, 1400]}
                 sizes="(max-width: 900px) 100vw, 54vw"
-                alt="Phare rouillé et calandre d'une vieille voiture — photo d'illustration"
+                alt="Arrière d'une Peugeot 206 grise — photo d'illustration"
                 width={1400}
                 height={933}
                 data-parallax=""
@@ -146,7 +146,7 @@ export default async function HomePage() {
             name="studio"
             widths={[1280, 1920, 2560]}
             sizes="100vw"
-            alt="Vieux break beige à la carrosserie rouillée, galerie sur le toit — photo d'illustration"
+            alt="Peugeot 207 garée — photo d'illustration"
             width={2560}
             height={1440}
             mobile={{ name: "studio-m", widths: [720, 1080] }}

@@ -128,7 +128,7 @@ export default async function LegalPage() {
               licence Pexels
             </a>{" "}
             — photos n°{" "}
-            {[14487132, 35241829, 14679492, 19437250, 28123528, 13758363, 21831855, 19031798, 19031792].map((id, i) => (
+            {[14487132, 35241829, 8886306, 20418830, 8886297, 27454467, 21831855, 29517002, 14959681].map((id, i) => (
               <span key={id}>
                 {i ? ", " : ""}
                 <a href={`https://www.pexels.com/photo/${id}/`} target="_blank" rel="noopener noreferrer">
