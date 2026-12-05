@@ -30,7 +30,7 @@ const PANELS = [
     n: "01",
     title: "Estimation",
     text: "Décrivez votre véhicule en ligne : marque, modèle, année, kilométrage et état. ZD AUTO étudie votre demande et vous recontacte.",
-    img: "achat",
+    img: "clio-bleue",
     alt: "Renault Clio bleu-gris garée en extérieur — photo d'illustration",
   },
   {
@@ -38,7 +38,7 @@ const PANELS = [
     n: "02",
     title: "Tous états",
     text: "Accidenté, en panne, à réparer, ancien ou très kilométré : ZD AUTO rachète tout.",
-    img: "revente",
+    img: "citadine-grise",
     alt: "Petite citadine grise sans pare-chocs avant — photo d'illustration",
   },
   { key: "marseille", n: "03", title: "Marseille", text: "Une activité ancrée à Marseille et dans ses environs, avec un interlocuteur direct.", img: "marseille", alt: "Le Vieux-Port de Marseille — photo d'illustration" },
@@ -84,7 +84,7 @@ export default async function HomePage() {
           <div className="presentation__grid">
             <figure className="frame frame--tall presentation__a" data-reveal="clip">
               <Picture
-                name="calandre"
+                name="clio-face"
                 widths={[800, 1400]}
                 sizes="(max-width: 900px) 100vw, 38vw"
                 alt="Face avant d'une Renault Clio bleu-gris — photo d'illustration"
@@ -106,7 +106,7 @@ export default async function HomePage() {
             </div>
             <figure className="frame frame--wide presentation__b" data-reveal="clip" style={css({ "--d": 160 })}>
               <Picture
-                name="optique"
+                name="peugeot-106"
                 widths={[800, 1400]}
                 sizes="(max-width: 900px) 100vw, 54vw"
                 alt="Peugeot 106 blanche vue de face — photo d'illustration"
@@ -143,13 +143,13 @@ export default async function HomePage() {
         </div>
         <div className="showroom" data-reveal="clip">
           <Picture
-            name="studio"
+            name="peugeot-207"
             widths={[1280, 1920, 2560]}
             sizes="100vw"
             alt="Peugeot 207 garée — photo d'illustration"
             width={2560}
             height={1440}
-            mobile={{ name: "studio-m", widths: [720, 1080] }}
+            mobile={{ name: "peugeot-207-m", widths: [720, 1080] }}
             className="showroom__media"
             data-parallax=""
             style={css({ "--px": "40px" })}

@@ -24,8 +24,8 @@ export function EmptyCatalogue({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
       </div>
       <div className="empty__visual" aria-hidden="true">
         <picture>
-          <source type="image/avif" srcSet="/visuals/revente-800.avif 800w, /visuals/revente-1400.avif 1400w" sizes="(max-width: 820px) 100vw, 45vw" />
-          <img src="/visuals/revente-1400.webp" srcSet="/visuals/revente-800.webp 800w, /visuals/revente-1400.webp 1400w" sizes="(max-width: 820px) 100vw, 45vw" alt="" width={1400} height={933} loading="lazy" decoding="async" />
+          <source type="image/avif" srcSet="/visuals/citadine-grise-800.avif 800w, /visuals/citadine-grise-1400.avif 1400w" sizes="(max-width: 820px) 100vw, 45vw" />
+          <img src="/visuals/citadine-grise-1400.webp" srcSet="/visuals/citadine-grise-800.webp 800w, /visuals/citadine-grise-1400.webp 1400w" sizes="(max-width: 820px) 100vw, 45vw" alt="" width={1400} height={933} loading="lazy" decoding="async" />
         </picture>
       </div>
     </div>
