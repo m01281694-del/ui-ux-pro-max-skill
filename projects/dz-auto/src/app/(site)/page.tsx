@@ -109,7 +109,7 @@ export default async function HomePage() {
                 name="optique"
                 widths={[800, 1400]}
                 sizes="(max-width: 900px) 100vw, 54vw"
-                alt="Arrière d'une Peugeot 206 grise — photo d'illustration"
+                alt="Peugeot 106 blanche vue de face — photo d'illustration"
                 width={1400}
                 height={933}
                 data-parallax=""
