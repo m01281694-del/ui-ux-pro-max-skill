@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MT5 Analyst — simulation</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M3 17l5-6 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>MT5 Analyst</span>
+  </div>
+  <div class="paper-badge" title="Aucun ordre n'est jamais envoyé à MetaTrader 5">SIMULATION · aucun ordre réel</div>
+  <nav id="symbols" class="tabs" aria-label="Symboles"></nav>
+  <div class="conn" id="conn"><span class="dot"></span><span id="conn-text">Connexion…</span></div>
+</header>
+
+<main class="grid">
+  <section class="card chart-card">
+    <div class="card-head">
+      <h2 id="chart-title">Graphique</h2>
+      <div class="legend"><span class="lg ema">EMA50</span><span class="lg vwap">VWAP</span><span class="lg dz">Demande</span><span class="lg sz">Offre</span></div>
+    </div>
+    <div class="chart-wrap"><canvas id="chart" aria-label="Graphique des prix"></canvas><div id="tip" class="tip" hidden></div></div>
+  </section>
+
+  <section class="card decision-card" aria-live="polite">
+    <div class="card-head"><h2>Dernière décision</h2><span class="muted" id="dec-time"></span></div>
+    <div id="decision"></div>
+  </section>
+
+  <section class="card"><div class="card-head"><h2>Tendance & indicateurs</h2></div><div id="trend" class="kv"></div></section>
+  <section class="card"><div class="card-head"><h2>Confirmations</h2></div><ul id="checks" class="checks"></ul></section>
+  <section class="card wide"><div class="card-head"><h2>Scénarios</h2><span class="muted">conditions observables, pas de prédiction</span></div><div id="scenarios" class="scen"></div></section>
+  <section class="card"><div class="card-head"><h2>Opportunités & signaux</h2></div><ul id="signals" class="list"></ul></section>
+  <section class="card"><div class="card-head"><h2>Supports / résistances</h2></div><div id="levels"></div></section>
+  <section class="card"><div class="card-head"><h2>Compte simulé & risque</h2></div><div id="paper" class="kv"></div></section>
+  <section class="card wide"><div class="card-head"><h2>Positions simulées</h2></div><div id="positions"></div></section>
+  <section class="card wide"><div class="card-head"><h2>Performance (backtest)</h2><span class="muted" id="bt-info"></span></div><div id="backtest"></div></section>
+  <section class="card wide"><div class="card-head"><h2>Historique des trades simulés</h2></div><div id="trades"></div></section>
+  <section class="card wide"><div class="card-head"><h2>Journal des décisions</h2></div><div id="journal"></div></section>
+</main>
+<footer class="foot">Outil d'analyse en simulation. Les probabilités affichées sont des fréquences historiques mesurées sur l'échantillon de test, jamais des certitudes.</footer>
+<script src="app.js"></script>
+</body>
+</html>
