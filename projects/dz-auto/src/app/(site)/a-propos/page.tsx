@@ -5,10 +5,10 @@ import { ArrowRight } from "@/components/icons";
 import { PageHero } from "@/components/site/PageHero";
 
 export const metadata: Metadata = {
-  title: "À propos — rachat de véhicules tous états à Marseille",
-  description: "ZD AUTO rachète les véhicules à Marseille et dans ses environs, quel que soit leur état : accidentés, en panne, à réparer, anciens. Notre démarche.",
+  title: "À propos — rachat de voiture tous états dans les Bouches-du-Rhône",
+  description: "ZD AUTO rachète les véhicules à Marseille et dans les Bouches-du-Rhône, quel que soit leur état : accidentés, en panne, à réparer, anciens. Notre démarche.",
   alternates: { canonical: "/a-propos" },
-  ...social("/a-propos", "À propos — rachat de véhicules tous états à Marseille | ZD AUTO", "ZD AUTO rachète les véhicules à Marseille et dans ses environs, quel que soit leur état : accidentés, en panne, à réparer, anciens."),
+  ...social("/a-propos", "À propos — rachat de voiture tous états dans les Bouches-du-Rhône | ZD AUTO", "ZD AUTO rachète les véhicules à Marseille et dans les Bouches-du-Rhône, quel que soit leur état : accidentés, en panne, à réparer, anciens."),
 };
 
 /*
@@ -19,7 +19,7 @@ export default function AboutPage() {
   return (
     <>
       <PageHero crumbs={[{ label: "ZD AUTO" }]} eyebrow="Présentation" title={<>ZD<span className="accent">.</span>AUTO</>}>
-        <p className="lead">Rachat de véhicules, quel que soit leur état, à Marseille et dans ses environs.</p>
+        <p className="lead">Rachat de véhicules, quel que soit leur état, à Marseille et dans les Bouches-du-Rhône.</p>
       </PageHero>
 
       <section className="section--tight" style={{ paddingTop: 0 }}>
@@ -60,7 +60,7 @@ export default function AboutPage() {
           </div>
           <div className="prose" data-reveal style={{ "--d": 120 } as React.CSSProperties}>
             <p>
-              <strong>ZD AUTO</strong> rachète les véhicules, à Marseille et dans ses environs. Ce n&apos;est pas une concession&nbsp;:
+              <strong>ZD AUTO</strong> rachète les véhicules, à Marseille et dans les Bouches-du-Rhône. Ce n&apos;est pas une concession&nbsp;:
               ZD AUTO achète, il ne vend pas de voitures sur ce site.
             </p>
             <p>

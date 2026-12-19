@@ -15,7 +15,7 @@ export function organizationLd(st: SiteSettings): Record<string, unknown> {
     description: `${BRAND.activity}. ${BRAND.area}.`,
     url: absoluteUrl("/"),
     logo: absoluteUrl("/icon.svg"),
-    areaServed: { "@type": "City", name: "Marseille" },
+    areaServed: [{ "@type": "AdministrativeArea", name: "Bouches-du-Rhône" }, { "@type": "City", name: "Marseille" }],
   };
   if (st.contact.phone) ld.telephone = st.contact.phone;
   if (st.contact.email) ld.email = st.contact.email;

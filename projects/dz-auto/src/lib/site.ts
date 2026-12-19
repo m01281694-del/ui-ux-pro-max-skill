@@ -3,7 +3,7 @@ export const BRAND = {
   name: "ZD AUTO",
   tagline: "On rachète tout",
   activity: "Rachat de véhicules, quel que soit leur état",
-  area: "Marseille et ses environs",
+  area: "Marseille et les Bouches-du-Rhône",
 } as const;
 
 /** États de véhicules rachetés (ZD AUTO : « il rachète tout »). */

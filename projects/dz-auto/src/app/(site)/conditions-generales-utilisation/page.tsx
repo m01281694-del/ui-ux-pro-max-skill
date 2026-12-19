@@ -35,7 +35,7 @@ export default async function TermsPage() {
             Les présentes conditions générales d&apos;utilisation (CGU) encadrent l&apos;accès et l&apos;utilisation du site ZD AUTO,
             édité par <Value v={L.companyName} todo="dénomination sociale à compléter" /> (nom commercial ZD AUTO), dont les
             informations complètes figurent dans les <Link href="/mentions-legales">mentions légales</Link>. Le site présente
-            l&apos;activité de rachat de véhicules de ZD AUTO, à Marseille et dans ses environs, et permet
+            l&apos;activité de rachat de véhicules de ZD AUTO, à Marseille et dans les Bouches-du-Rhône, et permet
             de contacter ZD AUTO. Toute utilisation du site vaut acceptation des présentes CGU.
           </p>
 

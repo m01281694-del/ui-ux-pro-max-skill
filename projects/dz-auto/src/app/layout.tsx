@@ -43,11 +43,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteUrl()),
     title: {
-      default: `${BRAND.name} — Rachat de véhicules à Marseille, quel que soit l'état`,
+      default: `Rachat voiture Bouches-du-Rhône (13) et Marseille, tous états | ${BRAND.name}`,
       template: `%s | ${BRAND.name}`,
     },
     description:
-      "ZD AUTO rachète tous les véhicules à Marseille et dans ses environs : accidentés, en panne, à réparer, anciens ou très kilométrés. Demandez une estimation.",
+      "ZD AUTO rachète tous les véhicules à Marseille et dans les Bouches-du-Rhône : accidentés, en panne, à réparer, anciens ou très kilométrés. Demandez une estimation.",
     applicationName: BRAND.name,
     robots: indexing ? { index: true, follow: true } : { index: false, follow: false },
     openGraph: { type: "website", locale: "fr_FR", siteName: BRAND.name },

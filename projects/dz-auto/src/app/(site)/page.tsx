@@ -12,17 +12,17 @@ import { CONDITIONS } from "@/lib/site";
 import { organizationLd } from "@/lib/structured-data";
 
 const DESCRIPTION =
-  "ZD AUTO rachète tous les véhicules à Marseille et dans ses environs : accidentés, en panne, à réparer, anciens ou très kilométrés. Demandez une estimation de votre véhicule.";
+  "ZD AUTO rachète tous les véhicules à Marseille et dans les Bouches-du-Rhône : accidentés, en panne, à réparer, anciens ou très kilométrés. Demandez une estimation de votre véhicule.";
 
 export const metadata: Metadata = {
-  title: { absolute: "ZD AUTO — Rachat de véhicules à Marseille, quel que soit l'état" },
+  title: { absolute: "Rachat voiture Bouches-du-Rhône (13) et Marseille, tous états | ZD AUTO" },
   description: DESCRIPTION,
   alternates: { canonical: "/" },
-  ...social("/", "ZD AUTO — Rachat de véhicules à Marseille, quel que soit l'état", DESCRIPTION),
+  ...social("/", "Rachat voiture Bouches-du-Rhône (13) et Marseille, tous états | ZD AUTO", DESCRIPTION),
 };
 
 // Activité réelle : ZD AUTO rachète des véhicules, quel que soit leur état. Ni revente, ni concession. Aucun service inventé.
-const STATEMENT = "ZD AUTO rachète tous les véhicules, quel que soit leur état, à Marseille et dans ses environs.";
+const STATEMENT = "ZD AUTO rachète tous les véhicules, quel que soit leur état, à Marseille et dans les Bouches-du-Rhône.";
 
 const PANELS = [
   {
@@ -41,7 +41,7 @@ const PANELS = [
     img: "citadine-grise",
     alt: "Petite citadine grise sans pare-chocs avant — photo d'illustration",
   },
-  { key: "marseille", n: "03", title: "Marseille", text: "Une activité ancrée à Marseille et dans ses environs, avec un interlocuteur direct.", img: "marseille", alt: "Le Vieux-Port de Marseille — photo d'illustration" },
+  { key: "marseille", n: "03", title: "Marseille", text: "Une activité ancrée à Marseille et dans les Bouches-du-Rhône, avec un interlocuteur direct.", img: "marseille", alt: "Le Vieux-Port de Marseille — photo d'illustration" },
 ];
 
 const css = (v: Record<string, string | number>) => v as React.CSSProperties;

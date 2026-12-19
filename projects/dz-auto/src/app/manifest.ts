@@ -3,9 +3,9 @@ import { BRAND } from "@/lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${BRAND.name} — Rachat de véhicules à Marseille`,
+    name: `${BRAND.name} — Rachat de voiture dans les Bouches-du-Rhône`,
     short_name: BRAND.name,
-    description: "Rachat de véhicules, quel que soit leur état, à Marseille et dans ses environs.",
+    description: "Rachat de véhicules, quel que soit leur état, à Marseille et dans les Bouches-du-Rhône.",
     start_url: "/",
     display: "standalone",
     background_color: "#08090B",

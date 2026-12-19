@@ -98,7 +98,7 @@ export default async function LegalPage() {
           </dl>
 
           <h2>Activité</h2>
-          <p>Rachat de véhicules, quel que soit leur état, à Marseille et dans ses environs.</p>
+          <p>Rachat de véhicules, quel que soit leur état, à Marseille et dans les Bouches-du-Rhône.</p>
           {L.mediator ? (
             <>
               <h2>Médiation de la consommation</h2>

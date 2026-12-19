@@ -72,7 +72,7 @@ export function HeroCinema() {
         </p>
         <p className="hero__lead">
           Accidentée, en panne, à réparer, ancienne ou très kilométrée&nbsp;: ZD AUTO rachète votre voiture, quel que soit son état, à
-          Marseille et dans ses environs.
+          Marseille et dans les Bouches-du-Rhône.
         </p>
         <div className="hero__ctas">
           <Link href="/estimation" className="btn btn--primary" data-magnetic data-umami-event="cta-heros-estimation">

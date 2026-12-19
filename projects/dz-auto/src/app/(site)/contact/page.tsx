@@ -11,10 +11,10 @@ import { telHref } from "@/lib/format";
 import { formatAddress, getSettings, hasAddress } from "@/lib/settings";
 
 export const metadata: Metadata = {
-  title: "Contact — rachat de véhicules à Marseille",
-  description: "Contactez ZD AUTO, rachat de véhicules à Marseille et dans ses environs, quel que soit leur état. Téléphone, e-mail et formulaire de contact.",
+  title: "Contact — rachat de voiture à Marseille et dans les Bouches-du-Rhône",
+  description: "Contactez ZD AUTO, rachat de voiture à Marseille et dans les Bouches-du-Rhône, quel que soit leur état. Téléphone, e-mail et formulaire de contact.",
   alternates: { canonical: "/contact" },
-  ...social("/contact", "Contact — rachat de véhicules à Marseille | ZD AUTO", "Contactez ZD AUTO, rachat de véhicules à Marseille et dans ses environs, quel que soit leur état. Téléphone, e-mail et formulaire de contact."),
+  ...social("/contact", "Contact — rachat de voiture à Marseille et dans les Bouches-du-Rhône | ZD AUTO", "Contactez ZD AUTO, rachat de voiture à Marseille et dans les Bouches-du-Rhône, quel que soit leur état. Téléphone, e-mail et formulaire de contact."),
 };
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -66,7 +66,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
               <ul className="contact-list">
                 <li>
                   <span>
-                    <Pin /> {hasAddress(settings) ? formatAddress(settings) : "Marseille et ses environs"}
+                    <Pin /> {hasAddress(settings) ? formatAddress(settings) : "Marseille et les Bouches-du-Rhône"}
                   </span>
                 </li>
                 {c.mapsUrl ? (

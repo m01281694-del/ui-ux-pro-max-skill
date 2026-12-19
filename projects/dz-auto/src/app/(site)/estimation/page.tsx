@@ -11,7 +11,7 @@ import { getSettings } from "@/lib/settings";
 import { CONDITIONS } from "@/lib/site";
 
 const DESCRIPTION =
-  "Faites estimer votre véhicule par ZD AUTO, à Marseille et dans ses environs : voiture accidentée, en panne, à réparer, ancienne ou très kilométrée. ZD AUTO rachète tout.";
+  "Faites estimer votre véhicule par ZD AUTO, à Marseille et dans les Bouches-du-Rhône : voiture accidentée, en panne, à réparer, ancienne ou très kilométrée. ZD AUTO rachète tout.";
 
 export const metadata: Metadata = {
   title: "Estimation de votre véhicule — rachat tous états à Marseille",
