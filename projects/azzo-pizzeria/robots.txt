@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# À COMPLÉTER : Sitemap: https://www.VOTRE-DOMAINE.fr/sitemap.xml

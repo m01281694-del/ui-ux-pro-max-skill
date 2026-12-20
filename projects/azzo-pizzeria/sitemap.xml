@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- À COMPLÉTER : renseigner SITE_URL dans _build/build.py puis relancer le build. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.VOTRE-DOMAINE.fr/</loc><priority>1.0</priority></url>
+  <url><loc>https://www.VOTRE-DOMAINE.fr/mentions-legales.html</loc><priority>0.2</priority></url>
+  <url><loc>https://www.VOTRE-DOMAINE.fr/confidentialite.html</loc><priority>0.2</priority></url>
+</urlset>

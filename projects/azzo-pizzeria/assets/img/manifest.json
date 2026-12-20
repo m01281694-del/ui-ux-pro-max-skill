@@ -1,0 +1,152 @@
+{
+ "devanture": {
+  "w": 1080,
+  "h": 1613,
+  "webp": [
+   {
+    "w": 480,
+    "h": 717,
+    "src": "assets/img/devanture-480.webp"
+   },
+   {
+    "w": 960,
+    "h": 1434,
+    "src": "assets/img/devanture-960.webp"
+   }
+  ],
+  "jpg": "assets/img/devanture.jpg",
+  "jpg_w": 1080,
+  "jpg_h": 1613
+ },
+ "four-cuisson": {
+  "w": 355,
+  "h": 437,
+  "webp": [
+   {
+    "w": 355,
+    "h": 437,
+    "src": "assets/img/four-cuisson-355.webp"
+   }
+  ],
+  "jpg": "assets/img/four-cuisson.jpg",
+  "jpg_w": 355,
+  "jpg_h": 437
+ },
+ "four-sortie": {
+  "w": 354,
+  "h": 437,
+  "webp": [
+   {
+    "w": 354,
+    "h": 437,
+    "src": "assets/img/four-sortie-354.webp"
+   }
+  ],
+  "jpg": "assets/img/four-sortie.jpg",
+  "jpg_w": 354,
+  "jpg_h": 437
+ },
+ "ingredients": {
+  "w": 1080,
+  "h": 638,
+  "webp": [
+   {
+    "w": 480,
+    "h": 284,
+    "src": "assets/img/ingredients-480.webp"
+   },
+   {
+    "w": 960,
+    "h": 567,
+    "src": "assets/img/ingredients-960.webp"
+   }
+  ],
+  "jpg": "assets/img/ingredients.jpg",
+  "jpg_w": 1080,
+  "jpg_h": 638
+ },
+ "logo": {
+  "w": 234,
+  "h": 234,
+  "webp": [
+   {
+    "w": 234,
+    "h": 234,
+    "src": "assets/img/logo-234.webp"
+   }
+  ],
+  "jpg": "assets/img/logo.jpg",
+  "jpg_w": 234,
+  "jpg_h": 234
+ },
+ "pizza-blanche": {
+  "w": 354,
+  "h": 370,
+  "webp": [
+   {
+    "w": 354,
+    "h": 370,
+    "src": "assets/img/pizza-blanche-354.webp"
+   }
+  ],
+  "jpg": "assets/img/pizza-blanche.jpg",
+  "jpg_w": 354,
+  "jpg_h": 370
+ },
+ "pizza-boite": {
+  "w": 355,
+  "h": 437,
+  "webp": [
+   {
+    "w": 355,
+    "h": 437,
+    "src": "assets/img/pizza-boite-355.webp"
+   }
+  ],
+  "jpg": "assets/img/pizza-boite.jpg",
+  "jpg_w": 355,
+  "jpg_h": 437
+ },
+ "pizza-champignons": {
+  "w": 298,
+  "h": 320,
+  "webp": [
+   {
+    "w": 298,
+    "h": 320,
+    "src": "assets/img/pizza-champignons-298.webp"
+   }
+  ],
+  "jpg": "assets/img/pizza-champignons.jpg",
+  "jpg_w": 298,
+  "jpg_h": 320
+ },
+ "pizza-gratinee": {
+  "w": 355,
+  "h": 370,
+  "webp": [
+   {
+    "w": 355,
+    "h": 370,
+    "src": "assets/img/pizza-gratinee-355.webp"
+   }
+  ],
+  "jpg": "assets/img/pizza-gratinee.jpg",
+  "jpg_w": 355,
+  "jpg_h": 370
+ },
+ "pizza-hero": {
+  "w": 355,
+  "h": 370,
+  "webp": [
+   {
+    "w": 355,
+    "h": 370,
+    "src": "assets/img/pizza-hero-355.webp"
+   }
+  ],
+  "jpg": "assets/img/pizza-hero.jpg",
+  "jpg_w": 355,
+  "jpg_h": 370
+ }
+}
