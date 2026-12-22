@@ -138,3 +138,14 @@ Pour mettre à jour le site : modifier `_build/build.py` (ou déposer des photos
 - Performance mobile à 93 et non 100 : le plus grand élément affiché (le logo texte) attend le chargement de la police. Sur un vrai hébergement avec compression et cache (`.htaccess` fourni), le résultat sera meilleur que le test local.
 - La qualité visuelle des photos dépend des originaux (point 21).
 - Aucun système de commande, de paiement ni de réservation en ligne n'a été créé : les commandes se font par téléphone, comme aujourd'hui.
+
+---
+
+## Mise à jour — Accueil en 3D (pizza animée au défilement)
+
+- **Ce qui change :** l'accueil affiche une pizza en 3D temps réel (three.js r188, bundlée et auto-hébergée dans `assets/js/pizza3d.js`, aucune requête externe). En faisant défiler, la pizza tourne, se découpe en 8 parts, une part est tirée avec des fils de fromage, puis la pizza se reforme. Trois légendes accompagnent l'animation : « Olives dénoyautées & origan » (mention de la carte), « Une part… puis une autre. » et « 36 pizzas, tomate ou crème » (21 + 15).
+- **Ce n'est pas une photo :** la pizza est générée (pâte, sauce, fromage gratiné, olives, origan). Elle ne représente aucune recette précise de la carte. Pour une 3D « photo-réelle » d'une vraie pizza AZZO, il faudrait une capture 3D (photogrammétrie : 40 à 60 photos autour d'une pizza) ou une vidéo 360° tournée en boutique.
+- **Repli automatique :** sans WebGL, avec « réduire les animations » activé, sur un rendu logiciel sans carte graphique ou sur un appareil à très faible mémoire, l'accueil reste la version photo d'origine et le script 3D n'est pas téléchargé. `?3d=1` force la 3D pour les tests.
+- **Performance :** le script (≈ 150 Ko compressé) démarre seulement après le chargement de la page. Les shaders sont compilés en arrière-plan. Si l'appareil est lent, la résolution baisse et le rendu se fait uniquement pendant le défilement. Lighthouse mobile (sans GPU, donc version photo) : 93 / 100 / 100 / 100.
+- **Tests :** 5 formats d'écran, 3D forcée puis repli : 0 erreur JS, 0 violation axe, aucun débordement, carte 21/15 intacte.
+- **Source :** `_build/pizza3d/pizza3d.src.js` ; reconstruction avec `_build/pizza3d/bundle.sh` puis `python3 _build/build.py`.
