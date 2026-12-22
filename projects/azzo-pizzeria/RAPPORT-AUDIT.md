@@ -149,3 +149,19 @@ Pour mettre à jour le site : modifier `_build/build.py` (ou déposer des photos
 - **Performance :** le script (≈ 150 Ko compressé) démarre seulement après le chargement de la page. Les shaders sont compilés en arrière-plan. Si l'appareil est lent, la résolution baisse et le rendu se fait uniquement pendant le défilement. Lighthouse mobile (sans GPU, donc version photo) : 93 / 100 / 100 / 100.
 - **Tests :** 5 formats d'écran, 3D forcée puis repli : 0 erreur JS, 0 violation axe, aucun débordement, carte 21/15 intacte.
 - **Source :** `_build/pizza3d/pizza3d.src.js` ; reconstruction avec `_build/pizza3d/bundle.sh` puis `python3 _build/build.py`.
+
+### Révision 2 de la 3D (fluidité et rendu)
+
+- **Fluidité :**
+  - Le calcul de la texture se fait maintenant dans un thread séparé (Web Worker), donc plus de gel de la page au démarrage (de 1 à 3,7 s auparavant).
+  - Il n'y a plus d'ombres calculées en temps réel : des ombres de contact précalculées les remplacent.
+  - Environ 4 appels de dessin par part au lieu de 6 à 12.
+  - La résolution s'adapte à la vitesse de l'appareil, et le rendu passe à 30 images/s quand on ne défile pas.
+  - Le flou derrière la barre de menu et la barre d'appel est désactivé au-dessus de la 3D.
+- **Rendu :**
+  - Fromage fondu en nappes irrégulières, avec la sauce visible par endroits et de nombreuses petites cloques gratinées.
+  - Croûte plus dorée, avec quelques taches grillées.
+  - La pizza est posée sur une planche en ardoise sombre.
+  - Les parts restent serrées au lieu de s'écarter en roue.
+  - La rotation est plus lente et la part tirée a des fils de fromage.
+  - Une légère vapeur s'élève au début.

@@ -519,7 +519,7 @@
 }
 </script>
 <script>
-(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var f=/[?&]3d=1/.test(location.search),c=document.createElement('canvas'),g=c.getContext('webgl2')||c.getContext('webgl');if(!g)return;var x=g.getExtension('WEBGL_debug_renderer_info'),r=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'';if(!f&&(/swiftshader|llvmpipe|softpipe|software|basic render/i.test(r)||(navigator.deviceMemory&&navigator.deviceMemory<2)))return;document.documentElement.classList.add('has3d');var s=document.createElement('script');s.type='module';s.src='assets/js/pizza3d.js?v=e87b4e4f77';document.head.appendChild(s)}catch(e){}})();
+(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var f=/[?&]3d=1/.test(location.search),c=document.createElement('canvas'),g=c.getContext('webgl2')||c.getContext('webgl');if(!g)return;var x=g.getExtension('WEBGL_debug_renderer_info'),r=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'';if(!f&&(/swiftshader|llvmpipe|softpipe|software|basic render/i.test(r)||(navigator.deviceMemory&&navigator.deviceMemory<2)))return;document.documentElement.classList.add('has3d');var s=document.createElement('script');s.type='module';s.src='assets/js/pizza3d.js?v=6e0364f868';document.head.appendChild(s)}catch(e){}})();
 </script>
 <style>
 @font-face {
@@ -664,6 +664,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hero__canvas,.hero__caps{display:none}
 /* --- pizza 3D pilotée par le défilement --- */
 .has3d .hero{height:320vh}
+.has3d .nav.is-scrolled,.has3d .orderbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(9,9,9,.95)}
+.has3d .hero__bg{filter:none}
 .has3d .hero__stage{position:sticky;top:0;height:100svh;min-height:0}
 .has3d .hero__canvas{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:0;transition:opacity 1.2s var(--ease)}
 .has3d .hero__grid{position:relative;z-index:1}
