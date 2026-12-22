@@ -1,0 +1,5 @@
+out/
+work/*
+!work/outline.json
+!work/seams4.json
+!work/mask.png

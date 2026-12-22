@@ -143,8 +143,8 @@ Pour mettre à jour le site : modifier `_build/build.py` (ou déposer des photos
 
 ## Mise à jour — Accueil en 3D (pizza animée au défilement)
 
-- **Ce qui change :** l'accueil affiche une pizza en 3D temps réel (three.js r188, bundlée et auto-hébergée dans `assets/js/pizza3d.js`, aucune requête externe). En faisant défiler, la pizza tourne, se découpe en 8 parts, une part est tirée avec des fils de fromage, puis la pizza se reforme. Trois légendes accompagnent l'animation : « Olives dénoyautées & origan » (mention de la carte), « Une part… puis une autre. » et « 36 pizzas, tomate ou crème » (21 + 15).
-- **Ce n'est pas une photo :** la pizza est générée (pâte, sauce, fromage gratiné, olives, origan). Elle ne représente aucune recette précise de la carte. Pour une 3D « photo-réelle » d'une vraie pizza AZZO, il faudrait une capture 3D (photogrammétrie : 40 à 60 photos autour d'une pizza) ou une vidéo 360° tournée en boutique.
+- **Ce qui change :** l'accueil affiche une pizza en 3D temps réel (three.js r188, bundlée et auto-hébergée dans `assets/js/pizza3d.js`, aucune requête externe). En faisant défiler, la pizza tourne, une part est soulevée avec des fils de fromage, puis elle est reposée (depuis la révision 3, la pizza reste entière, voir plus bas). Trois légendes accompagnent l'animation : « Olives dénoyautées & origan » (mention de la carte), « Une part… puis une autre. » et « 36 pizzas, tomate ou crème » (21 + 15).
+- **Ce n'est pas une photo d'une pizza AZZO :** la pizza est une illustration (depuis la révision 3 : image photo-réaliste générée par IA, voir plus bas). Elle ne représente aucune recette précise de la carte. Pour une 3D tirée d'une vraie pizza AZZO, il faudrait une vraie photo vue de dessus (voir révision 3) ou, mieux, une capture 3D (photogrammétrie : 40 à 60 photos autour d'une pizza).
 - **Repli automatique :** sans WebGL, avec « réduire les animations » activé, sur un rendu logiciel sans carte graphique ou sur un appareil à très faible mémoire, l'accueil reste la version photo d'origine et le script 3D n'est pas téléchargé. `?3d=1` force la 3D pour les tests.
 - **Performance :** le script (≈ 150 Ko compressé) démarre seulement après le chargement de la page. Les shaders sont compilés en arrière-plan. Si l'appareil est lent, la résolution baisse et le rendu se fait uniquement pendant le défilement. Lighthouse mobile (sans GPU, donc version photo) : 93 / 100 / 100 / 100.
 - **Tests :** 5 formats d'écran, 3D forcée puis repli : 0 erreur JS, 0 violation axe, aucun débordement, carte 21/15 intacte.
@@ -165,3 +165,35 @@ Pour mettre à jour le site : modifier `_build/build.py` (ou déposer des photos
   - Les parts restent serrées au lieu de s'écarter en roue.
   - La rotation est plus lente et la part tirée a des fils de fromage.
   - Une légère vapeur s'élève au début.
+
+### Révision 3 de la 3D (pizza photo-réaliste)
+
+- **Rendu :**
+  - La pizza 3D utilise maintenant une image photo-réaliste vue de dessus : pâte, sauce tomate, fromage gratiné, olives noires et origan.
+  - L'image est posée sur un relief calculé à partir d'elle-même : corniche bombée et arrondie, olives en volume, fromage légèrement en relief.
+  - La brillance varie selon la matière : le fromage et l'huile brillent, la croûte et la farine restent mates.
+  - Les couleurs de l'image sont conservées (rendu « Neutral » de three.js).
+- **La part soulevée :**
+  - Elle suit exactement les traits de coupe visibles sur l'image (vérifiés au zoom, croûte comprise).
+  - Tenue par la croûte, elle monte, fléchit un peu et laisse voir sa tranche : mie, sauce et fromage.
+  - Des fils de fromage s'étirent, s'amincissent puis cassent.
+  - Sur la planche restent une légère trace grasse, de la farine et quelques miettes.
+  - La pizza reste entière, il n'y a plus d'éclatement en 8 parts.
+- **Origine de l'image — à lire :**
+  - **Cette image est générée par IA**, avec le connecteur Moda (modèle nano-banana-pro), en prenant la photo « pizza-hero » du site comme référence de style.
+  - C'est une illustration non contractuelle : elle ne représente **aucune recette précise de la carte** et n'est présentée comme aucun produit.
+  - Aucune photo fournie n'a été remplacée : les photos de la carte et de la galerie sont inchangées, et la photo d'origine reste l'accueil de repli.
+  - **Recommandé :** la remplacer par une vraie photo d'une pizza AZZO, prise exactement de dessus, entière et coupée en parts, sur fond uni sombre, d'au moins 3000 × 3000 px. La chaîne `_build/pizza3d/textures/` (voir son README) recalcule alors le relief, les coupes et les textures.
+- **Autres connecteurs essayés :**
+  - Meshy (modèle 3D) : la connexion n'a pas été validée dans le navigateur, donc rien n'a été généré ni facturé.
+  - Vercel AI Gateway : refusé, il faut une carte bancaire sur le compte.
+  - Canva : image générée, mais l'export en haute définition a été refusé.
+- **Performance :**
+  - Textures AVIF : 486 Ko sur ordinateur et 160 Ko sur mobile, avec un repli WebP. S'y ajoutent le relief (62 Ko) et la brillance (89 Ko).
+  - Ces fichiers ne sont téléchargés que si la 3D s'active, après le chargement complet de la page. Leurs noms contiennent une empreinte, donc le cache longue durée est sûr.
+  - Le démarrage est découpé en courtes étapes pour ne pas figer la page.
+  - Le script fait toujours environ 150 Ko compressé.
+  - Lighthouse mobile (version photo, sans GPU) : 93 / 100 / 100 / 100, inchangé.
+- **Tests :**
+  - 5 formats d'écran, 3D forcée : 0 erreur JS, 0 violation axe, aucun débordement, carte 21/15 intacte.
+  - Le repli fonctionne avec « réduire les animations » et sans WebGL : la 3D et ses textures ne sont alors pas téléchargées.
