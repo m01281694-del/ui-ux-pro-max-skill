@@ -5,8 +5,9 @@ Pour chaque photo : variantes WebP aux largeurs 480 / 960 / 1600 px (seulement
 celles qui ne dépassent PAS la largeur d'origine : aucune image n'est agrandie)
 + un JPEG de secours. Écrit assets/img/manifest.json, lu par build.py.
 
-La photo de l'accueil (HERO) a ses propres largeurs et une version AVIF en plus,
-plus légère : c'est la première image affichée. Elle n'est pas retouchée.
+Les images fixes du film de l'accueil (HERO : affiche et image sans animation,
+tirées de la vidéo par _build/film/make_film.py) ont leurs propres largeurs et une
+version AVIF en plus, plus légère : ce sont les premières images affichées.
 
 Pour intégrer une photo HD : déposer l'original dans _build/sources/ avec le
 même nom (ex. pizza-hero.jpg), puis lancer  python3 _build/build.py
@@ -20,7 +21,8 @@ SRC = ROOT / "_build" / "sources"
 OUT = ROOT / "assets" / "img"
 WIDTHS = (480, 960, 1600)
 MAX_JPEG = 1280
-HERO = {"pizza-vegetarienne": (540, 720, 960, 1080, 1440, 2160)}  # largeurs > originale ignorées
+WIDE, SQUARE = (672, 1008, 1344), (384, 576, 768)
+HERO = {"film-poster": WIDE, "film-still": WIDE, "film-poster-sq": SQUARE, "film-still-sq": SQUARE}  # largeurs > originale ignorées
 
 
 def run():

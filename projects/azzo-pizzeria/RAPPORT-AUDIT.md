@@ -11,9 +11,9 @@ Site lancé localement et testé avec Chromium (Playwright), axe-core 4 (accessi
 
 | Test | Résultat |
 |---|---|
-| Lighthouse mobile | Performance **91** · Accessibilité **100** · Bonnes pratiques **100** · SEO **100** |
+| Lighthouse mobile | Performance **96 à 97** · Accessibilité **100** · Bonnes pratiques **100** · SEO **100** |
 | Lighthouse ordinateur | Performance **100** · Accessibilité **100** · Bonnes pratiques **100** · SEO **100** |
-| Mobile : LCP / CLS / TBT | 3,5 s / 0 / 0 à 40 ms (connexion 4G simulée, serveur local sans compression) |
+| Mobile : LCP / CLS / TBT | 2,6 s / 0 / 0 à 100 ms (connexion 4G simulée, serveur local sans compression) |
 | Erreurs JavaScript (console) | **0**, sur les 5 formats d'écran et les 3 pages secondaires |
 | Liens ou fichiers cassés (HTTP ≥ 400) | **0** |
 | Défauts d'accessibilité axe (WCAG 2 A/AA) | **0**, sur toutes les pages et tous les formats |
@@ -24,7 +24,9 @@ Site lancé localement et testé avec Chromium (Playwright), axe-core 4 (accessi
 | Onglets de la carte (souris et clavier ← → Début Fin) | ✅ |
 | Menu mobile : ouverture, focus, fermeture par Échap et par lien | ✅ |
 | Liens d'appel `tel:+33458287342` et `tel:+33651422591` | ✅ présents dans l'en-tête mobile, le hero, la carte, le contact, la barre mobile et le pied de page |
-| Préférence « réduire les animations » | ✅ tout le contenu s'affiche immédiatement, sans animation |
+| Film de l'accueil : boucle, pilotage au défilement, pause, pause hors écran, rotation | ✅ (révision 6) |
+| Préférence « réduire les animations » | ✅ tout le contenu s'affiche immédiatement, sans animation ; le film est remplacé par une image fixe |
+| Mode « économie de données » | ✅ aucune vidéo téléchargée |
 
 Formats testés : Android 360 px, iPhone 390 px, tablette 768 px (portrait), tablette 1024 px (paysage), ordinateur 1440 px.
 
@@ -77,7 +79,7 @@ Formats testés : Android 360 px, iPhone 390 px, tablette 768 px (portrait), tab
 
 ### Animations
 - Toutes les animations sont conservées (ouverture du hero, apparitions au défilement, parallaxe, onglets, survols).
-- Elles n'utilisent que `transform` et `opacity`, sont désactivées avec « réduire les animations », et la carte n'est jamais masquée par une animation.
+- Elles n'animent que `transform`, `opacity` et, pour l'entrée du film, la luminosité (`filter`). Elles sont désactivées avec « réduire les animations », et la carte n'est jamais masquée par une animation.
 
 ---
 
@@ -89,16 +91,19 @@ mentions-legales.html     nouveau
 confidentialite.html      nouveau
 404.html                  nouveau
 sitemap.xml, robots.txt, site.webmanifest, .htaccess
-assets/img/               photos WebP + JPEG (générées)
+assets/img/               photos AVIF + WebP + JPEG (générées)
+assets/film/              film de l'accueil : MP4 large et carré (générés)
 assets/fonts/             polices WOFF2
 assets/og-image.jpg, apple-touch-icon.png, icon-512.png
 _build/build.py           SOURCE UNIQUE : carte, prix, infos légales, domaine
 _build/images.py          traitement des photos
 _build/sources/           photos d'origine (à remplacer par les HD)
 _build/template.html, page.html
+_build/film/              film : vidéo source (générée par IA), photo de référence, make_film.py
 ```
 
 Pour mettre à jour le site : modifier `_build/build.py` (ou déposer des photos dans `_build/sources/`), puis lancer `python3 _build/build.py`. Il faut Python 3 et Pillow.
+Pour refaire le film de l'accueil : `python3 _build/film/make_film.py` (il faut ffmpeg), puis `python3 _build/build.py`.
 
 ---
 
@@ -129,50 +134,96 @@ Pour mettre à jour le site : modifier `_build/build.py` (ou déposer des photos
 20. **Droit à l'image** : la photo de la devanture montre des clients de dos, à travers la vitrine. À valider.
 
 ### Photos
-21. **Les photos actuelles sont des recadrages de captures d'écran** (Instagram, Google Maps) : 300 à 355 px de large pour les pizzas. Elles ne sont plus agrandies, mais elles restent trop petites pour un affichage haut de gamme sur grand écran ou écran Retina. **Il faut les originaux HD.** Dès qu'ils sont déposés dans `_build/sources/` sous le même nom, `build.py` produit automatiquement toutes les tailles. La photo de l'accueil (« La Végétarienne », 1080 px) est plus grande, mais c'est aussi une copie compressée par Instagram : son original ferait la différence sur les écrans Retina.
+21. **Les photos actuelles sont des recadrages de captures d'écran** (Instagram, Google Maps) : 300 à 355 px de large pour les pizzas. Elles ne sont plus agrandies, mais elles restent trop petites pour un affichage haut de gamme sur grand écran ou écran Retina. **Il faut les originaux HD.** Dès qu'ils sont déposés dans `_build/sources/` sous le même nom, `build.py` produit automatiquement toutes les tailles. L'accueil n'utilise plus de photo : c'est le film (révision 6). La photo de « La Végétarienne » en est la référence.
 22. Pour associer une photo à une pizza de la carte, il faut savoir **quelle recette** montre chaque photo.
 
 ---
 
 ## 5. Limites connues (honnêtes)
-- Performance mobile à 91 et non 100 : le plus grand élément compté par Lighthouse est le logo texte (la photo et le titre apparaissent en fondu, ils ne sont donc pas comptés), et il attend le chargement de la police. Sur un vrai hébergement avec compression et cache (`.htaccess` fourni), le résultat sera meilleur que le test local.
+- Performance mobile à 96-97 et non 100 : le plus grand élément compté par Lighthouse est la première image du film, qui ne se charge qu'après la page (l'affiche, elle, s'affiche tout de suite). Sur un vrai hébergement avec compression et cache (`.htaccess` fourni), le résultat sera meilleur que le test local.
+- Le film de l'accueil est généré par IA et fait 768 px de haut (voir révision 6).
 - La qualité visuelle des photos dépend des originaux (point 21).
 - Aucun système de commande, de paiement ni de réservation en ligne n'a été créé : les commandes se font par téléphone, comme aujourd'hui.
 
 ---
 
-## Mise à jour — Accueil photographique (révision 5)
+## Mise à jour — Film de l'accueil (révision 6)
 
-- **Ce qui change :** la pizza 3D est retirée. L'accueil montre maintenant **la vraie photo** de « La Végétarienne », publiée par la pizzeria sur Instagram (@azzopizzeria, publication du 1er décembre). C'est une vraie pizza sortie du four : vapeur, fromage gratiné, fond sombre, et à l'arrière-plan, flous, des tomates cerises, du basilic, de l'huile d'olive et un champignon.
-- **La photo n'est pas retouchée :**
-  - Aucune image générée par IA, aucun agrandissement par IA, aucune retouche des pixels.
-  - Seul le cadrage change : la photo est fondue dans le fond noir du site par des dégradés (masques CSS), et la boîte en carton reste sous le cadre.
-  - La carte n'a pas changé : même prix (12 €), même composition. Les olives noires de la photo correspondent à la mention de la carte : « Toutes nos pizzas sont composées d'olives dénoyautées et d'origan. »
-- **Ce qui est conservé :** logo, couleurs, typographies, menu, textes, boutons, indicateur « Ouvert / Fermé », et la séquence au défilement avec ses trois légendes (« Olives dénoyautées & origan », « Une part… puis une autre. », « 36 pizzas, tomate ou crème »).
-- **Le mouvement :**
-  - À l'ouverture, la photo apparaît en fondu (2,4 s).
-  - Au défilement, elle bouge comme une caméra : un léger zoom, puis un travelling vers la gauche qui libère la place de la deuxième légende, puis le retour.
-  - Seuls `transform` et `opacity` sont animés.
-- **Selon l'écran :**
-  - **Ordinateur et tablette en paysage :** la pizza à droite, le texte à gauche ; la photo déborde du bord de l'écran.
-  - **Tablette en portrait et téléphones hauts** (au moins 760 px de hauteur visible) : la photo en haut, sur toute la largeur, le texte dessous, et la même séquence au défilement.
-  - **Téléphones moins hauts** (iPhone dans Safari, petits Android) : la séquence réduirait la pizza à une bande de 20 à 140 px. La page affiche donc la version fixe : grande photo en haut, puis le texte et les boutons, avec un défilement normal.
-  - Le passage d'un mode à l'autre se fait en direct (rotation de l'écran, fenêtre redimensionnée).
-  - Avec « réduire les animations » : la version fixe, sans aucune animation.
+### Pourquoi l'animation avait disparu
+- C'est moi qui l'avais retirée, à la révision 5 (commit `6629eb1`).
+- La demande précédente disait que la pizza 3D avait « l'air artificielle, comme une image de synthèse ». J'ai supprimé la 3D et je l'ai remplacée par la vraie photo, simplement déplacée en CSS.
+- J'avais compris « pas de 3D artificielle » comme « pas d'animation » : c'était une erreur.
+- La 3D en temps réel ne sait pas faire des fils de fromage crédibles : d'où le choix d'une vraie vidéo.
+
+### Ce qui change
+- L'accueil est maintenant un **film de 13,5 s en trois plans**, comme une publicité :
+  1. la pizza entière, fumante, tourne lentement sur un plateau d'ardoise, et la caméra s'approche ;
+  2. une main soulève une part : le fromage fondu s'étire en longs fils ;
+  3. gros plan sur la croûte dorée : bulles, parties grillées.
+- **C'est une vidéo générée par IA** (Canva), d'après la vraie photo de « La Végétarienne » publiée par la pizzeria sur Instagram. Les garnitures reprennent celles de la carte : poivrons, oignons, champignons, olives, fromage fondu.
+- **C'est écrit sur le site**, en permanence sous le film : « Vidéo générée par IA d'après notre Végétarienne · visuel non contractuel ». Le texte alternatif de l'image le dit aussi.
+- **Le fromage :**
+  - La demande parlait de cheddar, mais **aucune pizza de la carte AZZO ne contient de cheddar**. Fromages de la carte : emmental, mozzarella, chèvre, roquefort, brousse, reblochon ; La Végétarienne est à l'emmental.
+  - Le film montre donc un fromage fondu blanc et doré, cohérent avec la recette.
+  - Un cheddar orange est possible, à condition d'ajouter le cheddar à la carte.
+- **Ce qui est conservé :** logo, couleurs, typographies, menu, textes, boutons, indicateur « Ouvert / Fermé », les trois légendes, et tout le reste du site.
+
+### Le mouvement
+- À l'ouverture, la lumière s'allume sur la pizza (2,4 s) et le film démarre.
+- **En haut de page**, le film tourne en boucle, avec un bouton pause (obligatoire pour une vidéo qui démarre seule : critère WCAG 2.2.2).
+- **Dès qu'on fait défiler, c'est le défilement qui pilote le film**, image par image, dans les deux sens : la caméra approche, la part se soulève et le fromage file, puis le gros plan sur la croûte.
+  - En même temps, le cadre grandit : réduit à droite du texte en haut de page, il remplit l'écran.
+  - Les trois légendes défilent ; les coupes du film tombent entre deux légendes.
+  - Remonter en haut de page relance la boucle.
+- Sur ordinateur, un léger reflet chaud suit la souris.
+
+### Selon l'écran
+- **Ordinateur et tablette en paysage :** le film en format large ; la pizza à droite du texte, puis en plein écran.
+- **Tablette en portrait et téléphones hauts** (au moins 760 px visibles) : un cadrage carré, recentré sur la pizza à chaque plan, qui descend au centre de l'écran et grandit.
+- **Téléphones moins hauts** (iPhone dans Safari, petits Android) **et téléphones couchés :** le film tourne en boucle au-dessus du texte, sans séquence ; il est carré en portrait et large en paysage.
+- Quand on tourne l'écran, la version change en direct, sans recharger la page, et le film reprend là où il en était.
+
+### Sobriété et accessibilité
+- **« Réduire les animations » activé :** une image fixe (la part qui file). Le film ne démarre que si l'on appuie sur « Lire la vidéo ».
+- **Mode « économie de données » :** aucune vidéo téléchargée, seulement l'affiche.
+- Le film se met en pause dès qu'il sort de l'écran.
+- Il ne se charge qu'une fois la page affichée. L'affiche (première image du film, en AVIF, 13 à 55 Ko) s'affiche d'abord, en priorité haute.
 - **Poids :**
-  - La photo est servie en AVIF (540, 720, 960 et 1080 px : de 41 à 94 Ko), avec un repli WebP et JPEG. Elle est préchargée en priorité haute.
-  - La page pèse ~510 Ko au total, comme avant, et ne charge plus de script 3D (~150 Ko) ni de textures.
-- **Limite — à lire :**
-  - Le fichier Instagram fait 1080 × 1081 px.
-  - Sur un écran standard, la photo est affichée à sa définition ou en dessous.
-  - Sur un écran Retina (iPhone, MacBook…), le navigateur l'agrandit de 1,4 à 1,9 fois. Elle n'est jamais déformée, mais un peu moins piquée qu'un original.
-- **Pour un rendu parfait :**
-  - Envoyer le fichier original de cette photo (pleine résolution, sans la compression d'Instagram), ou d'autres photos dans le même style : pizza entière, fond sombre, vue à 45° ou de dessus.
-  - Il suffit de remplacer `_build/sources/pizza-vegetarienne.png` (même nom) puis de lancer `python3 _build/build.py` : toutes les tailles sont recalculées.
-- **Tests :**
-  - 5 formats d'écran : 0 erreur JS, 0 violation axe, aucun débordement horizontal, carte 21/15 intacte.
-  - Proportions de la photo vérifiées dans tous les modes : fixe, séquence, animations réduites, rotation.
-  - Lighthouse mobile : 91 / 100 / 100 / 100 (LCP 3,5 s, CLS 0, TBT 0 à 40 ms selon les passages). Ordinateur : 100 / 100 / 100 / 100 (LCP 0,6 s).
+  - 3,3 Mo pour la version large (ordinateur), 1,9 Mo pour la version carrée (mobile) ; H.264, sans son.
+  - Une image clé toutes les 6 à 8 images, pour que le film réponde tout de suite au défilement.
+  - Le nom des fichiers contient leur empreinte : ils sont mis en cache un an sans risque de version périmée.
+- **Fond de l'accueil :**
+  - Il est maintenant noir uni ; la photo d'ingrédients reste dans la section suivante.
+  - Le fondu des bords du film est peint par-dessus, sans masque CSS.
+  - Mesuré : le masque coûtait 50 % de temps de calcul en plus pour chaque image pendant le défilement.
+- `.htaccess` complété pour les hébergements Apache : types MIME et mise en cache des fichiers `.mp4` et `.avif`.
+
+### Limites — à lire
+- **La vidéo est générée par IA :** ce n'est pas une pizza AZZO filmée en cuisine.
+  - Comme toute image générée, elle peut différer de la vraie pizza sur des détails (taille des garnitures, cuisson). D'où la mention « visuel non contractuel ».
+  - Pour une publicité 100 % réelle : filmer une pizza au smartphone en 4K, environ 15 s (pizza entière, une part qu'on soulève, gros plan sur la croûte).
+  - Il suffit alors de remplacer `_build/film/source/` et d'ajuster les temps des coupes dans `make_film.py`.
+- **Définition :** la vidéo fait 1344 × 768 px (768p), la limite de l'outil utilisé avec l'offre Canva actuelle.
+  - Elle est nette sur téléphone.
+  - Sur un grand écran d'ordinateur, elle est agrandie 1,2 à 1,6 fois, donc un peu moins piquée.
+  - Une version 1080p demanderait les modèles vidéo avancés de Canva, non inclus dans l'offre actuelle.
+- La vidéo source (21 Mo) est conservée dans `_build/film/source/`. Elle n'est pas mise en ligne : `_build/` est exclu du déploiement.
+
+### Tests
+- **5 formats d'écran** (360, 390, 768, 1024, 1440 px) : 0 erreur JS, 0 violation axe, aucun débordement horizontal, carte 21/15/5 intacte ; onglets, menu mobile et plan fonctionnent.
+- **Film**, vérifié dans un vrai navigateur, sur ordinateur, tablette et téléphone :
+  - boucle, et pilotage au défilement à l'aller et au retour ;
+  - pause et lecture, et pause hors écran ;
+  - rotation portrait ↔ paysage ;
+  - « réduire les animations » et « économie de données ».
+- **Fluidité :** entre 30 et 60 images/s pendant le défilement, dans le navigateur de test, qui n'a pas de carte graphique. Un vrai téléphone ou ordinateur fait mieux.
+- **Lighthouse mobile :** 96 à 97 / 100 / 100 / 100 (LCP 2,6 s, CLS 0, TBT 0 à 100 ms). **Ordinateur :** 100 / 100 / 100 / 100 (LCP 0,5 s).
+
+### Historique : l'accueil photographique (révision 5, remplacé par le film)
+
+- L'accueil montrait la vraie photo de « La Végétarienne » (Instagram @azzopizzeria, 1080 × 1081 px), sans retouche, fondue dans le fond noir. Au défilement, elle bougeait comme une caméra, en CSS.
+- Elle est remplacée parce que la demande est une animation de publicité, avec du fromage qui file, que l'on ne peut pas obtenir en déplaçant une photo fixe.
+- La photo sert désormais de référence au film : `_build/film/reference/vegetarienne-instagram.png`.
 
 ### Historique : la pizza 3D (révisions 1 à 4, retirée)
 

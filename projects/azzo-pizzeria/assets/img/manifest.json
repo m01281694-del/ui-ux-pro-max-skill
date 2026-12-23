@@ -18,6 +18,170 @@
   "jpg_w": 1080,
   "jpg_h": 1613
  },
+ "film-poster-sq": {
+  "w": 768,
+  "h": 768,
+  "webp": [
+   {
+    "w": 384,
+    "h": 384,
+    "src": "assets/img/film-poster-sq-384.webp"
+   },
+   {
+    "w": 576,
+    "h": 576,
+    "src": "assets/img/film-poster-sq-576.webp"
+   },
+   {
+    "w": 768,
+    "h": 768,
+    "src": "assets/img/film-poster-sq-768.webp"
+   }
+  ],
+  "jpg": "assets/img/film-poster-sq.jpg",
+  "jpg_w": 768,
+  "jpg_h": 768,
+  "avif": [
+   {
+    "w": 384,
+    "h": 384,
+    "src": "assets/img/film-poster-sq-384.avif"
+   },
+   {
+    "w": 576,
+    "h": 576,
+    "src": "assets/img/film-poster-sq-576.avif"
+   },
+   {
+    "w": 768,
+    "h": 768,
+    "src": "assets/img/film-poster-sq-768.avif"
+   }
+  ]
+ },
+ "film-poster": {
+  "w": 1344,
+  "h": 768,
+  "webp": [
+   {
+    "w": 672,
+    "h": 384,
+    "src": "assets/img/film-poster-672.webp"
+   },
+   {
+    "w": 1008,
+    "h": 576,
+    "src": "assets/img/film-poster-1008.webp"
+   },
+   {
+    "w": 1344,
+    "h": 768,
+    "src": "assets/img/film-poster-1344.webp"
+   }
+  ],
+  "jpg": "assets/img/film-poster.jpg",
+  "jpg_w": 1280,
+  "jpg_h": 731,
+  "avif": [
+   {
+    "w": 672,
+    "h": 384,
+    "src": "assets/img/film-poster-672.avif"
+   },
+   {
+    "w": 1008,
+    "h": 576,
+    "src": "assets/img/film-poster-1008.avif"
+   },
+   {
+    "w": 1344,
+    "h": 768,
+    "src": "assets/img/film-poster-1344.avif"
+   }
+  ]
+ },
+ "film-still-sq": {
+  "w": 768,
+  "h": 768,
+  "webp": [
+   {
+    "w": 384,
+    "h": 384,
+    "src": "assets/img/film-still-sq-384.webp"
+   },
+   {
+    "w": 576,
+    "h": 576,
+    "src": "assets/img/film-still-sq-576.webp"
+   },
+   {
+    "w": 768,
+    "h": 768,
+    "src": "assets/img/film-still-sq-768.webp"
+   }
+  ],
+  "jpg": "assets/img/film-still-sq.jpg",
+  "jpg_w": 768,
+  "jpg_h": 768,
+  "avif": [
+   {
+    "w": 384,
+    "h": 384,
+    "src": "assets/img/film-still-sq-384.avif"
+   },
+   {
+    "w": 576,
+    "h": 576,
+    "src": "assets/img/film-still-sq-576.avif"
+   },
+   {
+    "w": 768,
+    "h": 768,
+    "src": "assets/img/film-still-sq-768.avif"
+   }
+  ]
+ },
+ "film-still": {
+  "w": 1344,
+  "h": 768,
+  "webp": [
+   {
+    "w": 672,
+    "h": 384,
+    "src": "assets/img/film-still-672.webp"
+   },
+   {
+    "w": 1008,
+    "h": 576,
+    "src": "assets/img/film-still-1008.webp"
+   },
+   {
+    "w": 1344,
+    "h": 768,
+    "src": "assets/img/film-still-1344.webp"
+   }
+  ],
+  "jpg": "assets/img/film-still.jpg",
+  "jpg_w": 1280,
+  "jpg_h": 731,
+  "avif": [
+   {
+    "w": 672,
+    "h": 384,
+    "src": "assets/img/film-still-672.avif"
+   },
+   {
+    "w": 1008,
+    "h": 576,
+    "src": "assets/img/film-still-1008.avif"
+   },
+   {
+    "w": 1344,
+    "h": 768,
+    "src": "assets/img/film-still-1344.avif"
+   }
+  ]
+ },
  "four-cuisson": {
   "w": 355,
   "h": 437,
@@ -148,56 +312,5 @@
   "jpg": "assets/img/pizza-hero.jpg",
   "jpg_w": 355,
   "jpg_h": 370
- },
- "pizza-vegetarienne": {
-  "w": 1080,
-  "h": 1081,
-  "webp": [
-   {
-    "w": 540,
-    "h": 540,
-    "src": "assets/img/pizza-vegetarienne-540.webp"
-   },
-   {
-    "w": 720,
-    "h": 721,
-    "src": "assets/img/pizza-vegetarienne-720.webp"
-   },
-   {
-    "w": 960,
-    "h": 961,
-    "src": "assets/img/pizza-vegetarienne-960.webp"
-   },
-   {
-    "w": 1080,
-    "h": 1081,
-    "src": "assets/img/pizza-vegetarienne-1080.webp"
-   }
-  ],
-  "jpg": "assets/img/pizza-vegetarienne.jpg",
-  "jpg_w": 1080,
-  "jpg_h": 1081,
-  "avif": [
-   {
-    "w": 540,
-    "h": 540,
-    "src": "assets/img/pizza-vegetarienne-540.avif"
-   },
-   {
-    "w": 720,
-    "h": 721,
-    "src": "assets/img/pizza-vegetarienne-720.avif"
-   },
-   {
-    "w": 960,
-    "h": 961,
-    "src": "assets/img/pizza-vegetarienne-960.avif"
-   },
-   {
-    "w": 1080,
-    "h": 1081,
-    "src": "assets/img/pizza-vegetarienne-1080.avif"
-   }
-  ]
  }
 }

@@ -1,0 +1,20 @@
+{
+ "wide": {
+  "src": "assets/film/film-wide-74d560c2.mp4",
+  "w": 1344,
+  "h": 768,
+  "bytes": 3258517
+ },
+ "square": {
+  "src": "assets/film/film-square-c47362ca.mp4",
+  "w": 768,
+  "h": 768,
+  "bytes": 1934378
+ },
+ "duration": 13.458,
+ "fps": 24,
+ "cuts": [
+  4.4167,
+  9.4583
+ ]
+}

@@ -127,11 +127,44 @@ def bg(name, maxw=None):
     return f'url({m["jpg"]});background-image:image-set(url({best}) type("image/webp"),url({m["jpg"]}) type("image/jpeg"))'
 
 
-def preload(name, sizes):
+def preload(name, sizes, media=None):
     m = MAN[name]
     kind = "avif" if m.get("avif") else "webp"
     srcset = ", ".join(f"{v['src']} {v['w']}w" for v in m[kind])
-    return f'<link rel="preload" as="image" type="image/{kind}" imagesrcset="{srcset}" imagesizes="{sizes}" fetchpriority="high">'
+    mq = f' media="{media}"' if media else ""
+    return f'<link rel="preload" as="image" type="image/{kind}" imagesrcset="{srcset}" imagesizes="{sizes}"{mq} fetchpriority="high">'
+
+
+# ---------- film de l'accueil (vidéo générée par IA, voir _build/film/make_film.py) ----------
+FILM = json.loads((ROOT / "assets" / "film" / "film.json").read_text(encoding="utf-8"))
+RM = "(prefers-reduced-motion: reduce)"
+# film large : écran large, ou écran couché (téléphone en paysage) ; le script de l'accueil suit les mêmes règles
+WIDE = ("(min-width:1021px)", "(min-aspect-ratio:5/4)")
+
+
+def film(key):
+    if key == "cuts":
+        return ",".join(str(c) for c in FILM["cuts"])
+    if key == "duration":
+        return str(FILM["duration"])
+    return FILM[key]["src"]
+
+
+def poster(alt):
+    """Affiche du film : sa 1re image, en format large sur ordinateur et carré sur mobile.
+    Pour qui a désactivé les animations, la part qui file à la place (le film ne démarre pas tout seul)."""
+    def srcset(name, kind):
+        return ", ".join(f"{v['src']} {v['w']}w" for v in MAN[name][kind])
+    rows = ((", ".join(f"{RM} and {w}" for w in WIDE), "film-still", "100vw"), (RM, "film-still-sq", "120vw"),
+            (", ".join(WIDE), "film-poster", "100vw"), (None, "film-poster-sq", "120vw"))
+    out = ['<picture class="hero__poster">']
+    for media, name, sizes in rows:
+        mq = f' media="{media}"' if media else ""
+        for kind in ("avif", "webp"):
+            out.append(f'<source{mq} type="image/{kind}" srcset="{srcset(name, kind)}" sizes="{sizes}">')
+    j = MAN["film-poster-sq"]
+    out.append(f'<img src="{j["jpg"]}" width="{j["jpg_w"]}" height="{j["jpg_h"]}" alt="{e(alt)}" fetchpriority="high"></picture>')
+    return "".join(out)
 
 
 def price_num(p):
@@ -177,7 +210,9 @@ def fill(tpl, page="/"):
     out = tpl
     out = re.sub(r"\{\{IMG:([\w-]+)\|([^|]*)\|([^|]*)\|([^}]*)\}\}", lambda m: picture(*m.groups()), out)
     out = re.sub(r"\{\{BG:([\w-]+)(?::(\d+))?\}\}", lambda m: bg(m.group(1), m.group(2)), out)
-    out = re.sub(r"\{\{PRELOAD:([\w-]+)\|([^}]*)\}\}", lambda m: preload(*m.groups()), out)
+    out = re.sub(r"\{\{PRELOAD:([\w-]+)\|([^|}]*)(?:\|([^}]*))?\}\}", lambda m: preload(*m.groups()), out)
+    out = re.sub(r"\{\{FILM:(\w+)\}\}", lambda m: film(m.group(1)), out)
+    out = re.sub(r"\{\{POSTER:([^}]*)\}\}", lambda m: poster(m.group(1)), out)
     canon = f'<link rel="canonical" href="{SITE_URL}{page}">\n<meta property="og:url" content="{SITE_URL}{page}">\n' if SITE_URL else ""
     out = out.replace("{{CANONICAL}}", canon).replace("{{ABS}}", SITE_URL + "/" if SITE_URL else "")
     return out
