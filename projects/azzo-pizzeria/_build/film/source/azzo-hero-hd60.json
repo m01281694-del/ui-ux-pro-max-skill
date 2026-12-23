@@ -1,0 +1,14 @@
+{
+ "frames": 802,
+ "fps": 60,
+ "width": 2016,
+ "height": 1152,
+ "cut_frames": [
+  263,
+  564
+ ],
+ "source": "azzo-hero-canva.mp4",
+ "trim_frame": 39,
+ "sr": "realesr-general-x4v3 (force 0.35)",
+ "interpolation": "RIFE 4.22"
+}

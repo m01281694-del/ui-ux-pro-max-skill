@@ -1,2 +1,4 @@
 __pycache__/
 node_modules
+_build/film/work/
+_build/film/ai/weights/

@@ -19,8 +19,8 @@
   "jpg_h": 1613
  },
  "film-poster-sq": {
-  "w": 768,
-  "h": 768,
+  "w": 1152,
+  "h": 1152,
   "webp": [
    {
     "w": 384,
@@ -36,11 +36,16 @@
     "w": 768,
     "h": 768,
     "src": "assets/img/film-poster-sq-768.webp"
+   },
+   {
+    "w": 1152,
+    "h": 1152,
+    "src": "assets/img/film-poster-sq-1152.webp"
    }
   ],
   "jpg": "assets/img/film-poster-sq.jpg",
-  "jpg_w": 768,
-  "jpg_h": 768,
+  "jpg_w": 1152,
+  "jpg_h": 1152,
   "avif": [
    {
     "w": 384,
@@ -56,12 +61,17 @@
     "w": 768,
     "h": 768,
     "src": "assets/img/film-poster-sq-768.avif"
+   },
+   {
+    "w": 1152,
+    "h": 1152,
+    "src": "assets/img/film-poster-sq-1152.avif"
    }
   ]
  },
  "film-poster": {
-  "w": 1344,
-  "h": 768,
+  "w": 2016,
+  "h": 1152,
   "webp": [
    {
     "w": 672,
@@ -77,6 +87,11 @@
     "w": 1344,
     "h": 768,
     "src": "assets/img/film-poster-1344.webp"
+   },
+   {
+    "w": 2016,
+    "h": 1152,
+    "src": "assets/img/film-poster-2016.webp"
    }
   ],
   "jpg": "assets/img/film-poster.jpg",
@@ -97,12 +112,17 @@
     "w": 1344,
     "h": 768,
     "src": "assets/img/film-poster-1344.avif"
+   },
+   {
+    "w": 2016,
+    "h": 1152,
+    "src": "assets/img/film-poster-2016.avif"
    }
   ]
  },
  "film-still-sq": {
-  "w": 768,
-  "h": 768,
+  "w": 1152,
+  "h": 1152,
   "webp": [
    {
     "w": 384,
@@ -118,11 +138,16 @@
     "w": 768,
     "h": 768,
     "src": "assets/img/film-still-sq-768.webp"
+   },
+   {
+    "w": 1152,
+    "h": 1152,
+    "src": "assets/img/film-still-sq-1152.webp"
    }
   ],
   "jpg": "assets/img/film-still-sq.jpg",
-  "jpg_w": 768,
-  "jpg_h": 768,
+  "jpg_w": 1152,
+  "jpg_h": 1152,
   "avif": [
    {
     "w": 384,
@@ -138,12 +163,17 @@
     "w": 768,
     "h": 768,
     "src": "assets/img/film-still-sq-768.avif"
+   },
+   {
+    "w": 1152,
+    "h": 1152,
+    "src": "assets/img/film-still-sq-1152.avif"
    }
   ]
  },
  "film-still": {
-  "w": 1344,
-  "h": 768,
+  "w": 2016,
+  "h": 1152,
   "webp": [
    {
     "w": 672,
@@ -159,6 +189,11 @@
     "w": 1344,
     "h": 768,
     "src": "assets/img/film-still-1344.webp"
+   },
+   {
+    "w": 2016,
+    "h": 1152,
+    "src": "assets/img/film-still-2016.webp"
    }
   ],
   "jpg": "assets/img/film-still.jpg",
@@ -179,6 +214,11 @@
     "w": 1344,
     "h": 768,
     "src": "assets/img/film-still-1344.avif"
+   },
+   {
+    "w": 2016,
+    "h": 1152,
+    "src": "assets/img/film-still-2016.avif"
    }
   ]
  },

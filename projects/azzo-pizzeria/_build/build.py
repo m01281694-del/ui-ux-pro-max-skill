@@ -143,11 +143,10 @@ WIDE = ("(min-width:1021px)", "(min-aspect-ratio:5/4)")
 
 
 def film(key):
-    if key == "cuts":
-        return ",".join(str(c) for c in FILM["cuts"])
-    if key == "duration":
-        return str(FILM["duration"])
-    return FILM[key]["src"]
+    """{{FILM:json}} : cadence, durée, coupes et fichiers du film (tailles x formats), lus par le script de l'accueil."""
+    if key != "json":
+        raise KeyError(key)
+    return e(json.dumps({k: FILM[k] for k in ("fps", "duration", "cuts", "wide", "square")}, separators=(",", ":")))
 
 
 def poster(alt):

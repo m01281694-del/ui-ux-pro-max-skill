@@ -21,7 +21,7 @@ SRC = ROOT / "_build" / "sources"
 OUT = ROOT / "assets" / "img"
 WIDTHS = (480, 960, 1600)
 MAX_JPEG = 1280
-WIDE, SQUARE = (672, 1008, 1344), (384, 576, 768)
+WIDE, SQUARE = (672, 1008, 1344, 2016), (384, 576, 768, 1152)
 HERO = {"film-poster": WIDE, "film-still": WIDE, "film-poster-sq": SQUARE, "film-still-sq": SQUARE}  # largeurs > originale ignorées
 
 
