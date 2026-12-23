@@ -11,9 +11,9 @@ Site lancé localement et testé avec Chromium (Playwright), axe-core 4 (accessi
 
 | Test | Résultat |
 |---|---|
-| Lighthouse mobile | Performance **93** · Accessibilité **100** · Bonnes pratiques **100** · SEO **100** |
+| Lighthouse mobile | Performance **91** · Accessibilité **100** · Bonnes pratiques **100** · SEO **100** |
 | Lighthouse ordinateur | Performance **100** · Accessibilité **100** · Bonnes pratiques **100** · SEO **100** |
-| Mobile : LCP / CLS / TBT | 3,2 s / 0 / 0 ms (connexion 4G simulée, serveur local sans compression) |
+| Mobile : LCP / CLS / TBT | 3,5 s / 0 / 0 à 40 ms (connexion 4G simulée, serveur local sans compression) |
 | Erreurs JavaScript (console) | **0**, sur les 5 formats d'écran et les 3 pages secondaires |
 | Liens ou fichiers cassés (HTTP ≥ 400) | **0** |
 | Défauts d'accessibilité axe (WCAG 2 A/AA) | **0**, sur toutes les pages et tous les formats |
@@ -42,7 +42,7 @@ Formats testés : Android 360 px, iPhone 390 px, tablette 768 px (portrait), tab
 - Aucune photo n'est associée à une pizza précise de la carte (voir §4).
 
 ### Mobile
-- Hero réorganisé : photo plus compacte, titre et boutons visibles plus tôt.
+- Hero : la photo de la pizza en haut, sur toute la largeur, puis le titre et les boutons juste en dessous (voir « Accueil photographique » plus bas).
 - Onglets de la carte : les 3 tiennent sur l'écran, sans défilement caché.
 - Barre d'appel fixe en bas de l'écran (après le hero) : contraste corrigé.
 - Bloc « Nous trouver » agrandi : la mention Google n'est plus coupée.
@@ -66,9 +66,9 @@ Formats testés : Android 360 px, iPhone 390 px, tablette 768 px (portrait), tab
 
 ### Performances
 - **Polices hébergées sur le site** (Bodoni Moda + Manrope, sous-ensemble latin, ~124 Ko) : plus aucun appel à Google Fonts (plus rapide et plus conforme au RGPD). Les deux polices principales sont préchargées.
-- Image du hero préchargée en WebP, en priorité haute ; les autres images sont chargées à l'approche (`loading="lazy"`).
+- Photo de l'accueil préchargée en AVIF (repli WebP et JPEG), en priorité haute ; les autres images sont chargées à l'approche (`loading="lazy"`).
 - Fonds d'écran en `image-set` WebP ; le fond de la carte de contact utilise la version 480 px.
-- Poids total de la page : **~505 Ko**.
+- Poids total de la page : **~510 Ko**.
 - Fichier **`.htaccess`** (hébergements Apache : OVH, o2switch, Hostinger, IONOS…) : compression, cache navigateur (6 mois pour les images, 1 an pour les polices), page 404, en-têtes de sécurité, redirection HTTPS prête à activer.
 
 ### Accessibilité
@@ -129,82 +129,55 @@ Pour mettre à jour le site : modifier `_build/build.py` (ou déposer des photos
 20. **Droit à l'image** : la photo de la devanture montre des clients de dos, à travers la vitrine. À valider.
 
 ### Photos
-21. **Les photos actuelles sont des recadrages de captures d'écran** (Instagram, Google Maps) : 300 à 355 px de large pour les pizzas. Elles ne sont plus agrandies, mais elles restent trop petites pour un affichage haut de gamme sur grand écran ou écran Retina. **Il faut les originaux HD.** Dès qu'ils sont déposés dans `_build/sources/` sous le même nom, `build.py` produit automatiquement toutes les tailles.
+21. **Les photos actuelles sont des recadrages de captures d'écran** (Instagram, Google Maps) : 300 à 355 px de large pour les pizzas. Elles ne sont plus agrandies, mais elles restent trop petites pour un affichage haut de gamme sur grand écran ou écran Retina. **Il faut les originaux HD.** Dès qu'ils sont déposés dans `_build/sources/` sous le même nom, `build.py` produit automatiquement toutes les tailles. La photo de l'accueil (« La Végétarienne », 1080 px) est plus grande, mais c'est aussi une copie compressée par Instagram : son original ferait la différence sur les écrans Retina.
 22. Pour associer une photo à une pizza de la carte, il faut savoir **quelle recette** montre chaque photo.
 
 ---
 
 ## 5. Limites connues (honnêtes)
-- Performance mobile à 93 et non 100 : le plus grand élément affiché (le logo texte) attend le chargement de la police. Sur un vrai hébergement avec compression et cache (`.htaccess` fourni), le résultat sera meilleur que le test local.
+- Performance mobile à 91 et non 100 : le plus grand élément compté par Lighthouse est le logo texte (la photo et le titre apparaissent en fondu, ils ne sont donc pas comptés), et il attend le chargement de la police. Sur un vrai hébergement avec compression et cache (`.htaccess` fourni), le résultat sera meilleur que le test local.
 - La qualité visuelle des photos dépend des originaux (point 21).
 - Aucun système de commande, de paiement ni de réservation en ligne n'a été créé : les commandes se font par téléphone, comme aujourd'hui.
 
 ---
 
-## Mise à jour — Accueil en 3D (pizza animée au défilement)
+## Mise à jour — Accueil photographique (révision 5)
 
-- **Ce qui change :** l'accueil affiche une pizza en 3D temps réel (three.js r188, bundlée et auto-hébergée dans `assets/js/pizza3d.js`, aucune requête externe). En faisant défiler, la pizza tourne, une part est soulevée avec des fils de fromage, puis elle est reposée (depuis la révision 3, la pizza reste entière, voir plus bas). Trois légendes accompagnent l'animation : « Olives dénoyautées & origan » (mention de la carte), « Une part… puis une autre. » et « 36 pizzas, tomate ou crème » (21 + 15).
-- **Quelle pizza :** depuis la révision 4, c'est une vraie pizza AZZO, « La Végétarienne », tirée de la photo publiée par la pizzeria (voir plus bas). Les révisions 1 à 3 utilisaient une illustration.
-- **Repli automatique :** sans WebGL, avec « réduire les animations » activé, sur un rendu logiciel sans carte graphique ou sur un appareil à très faible mémoire, l'accueil reste la version photo d'origine et le script 3D n'est pas téléchargé. `?3d=1` force la 3D pour les tests.
-- **Performance :** le script (≈ 150 Ko compressé) démarre seulement après le chargement de la page. Les shaders sont compilés en arrière-plan. Si l'appareil est lent, la résolution baisse et le rendu se fait uniquement pendant le défilement. Lighthouse mobile (sans GPU, donc version photo) : 93 / 100 / 100 / 100.
-- **Tests :** 5 formats d'écran, 3D forcée puis repli : 0 erreur JS, 0 violation axe, aucun débordement, carte 21/15 intacte.
-- **Source :** `_build/pizza3d/pizza3d.src.js` ; reconstruction avec `_build/pizza3d/bundle.sh` puis `python3 _build/build.py`.
-
-### Révision 2 de la 3D (fluidité et rendu)
-
-- **Fluidité :**
-  - Le calcul de la texture se fait maintenant dans un thread séparé (Web Worker), donc plus de gel de la page au démarrage (de 1 à 3,7 s auparavant).
-  - Il n'y a plus d'ombres calculées en temps réel : des ombres de contact précalculées les remplacent.
-  - Environ 4 appels de dessin par part au lieu de 6 à 12.
-  - La résolution s'adapte à la vitesse de l'appareil, et le rendu passe à 30 images/s quand on ne défile pas.
-  - Le flou derrière la barre de menu et la barre d'appel est désactivé au-dessus de la 3D.
-- **Rendu :**
-  - Fromage fondu en nappes irrégulières, avec la sauce visible par endroits et de nombreuses petites cloques gratinées.
-  - Croûte plus dorée, avec quelques taches grillées.
-  - La pizza est posée sur une planche en ardoise sombre.
-  - Les parts restent serrées au lieu de s'écarter en roue.
-  - La rotation est plus lente et la part tirée a des fils de fromage.
-  - Une légère vapeur s'élève au début.
-
-### Révision 3 de la 3D (remplacée par la révision 4)
-
-- La révision 3 utilisait une image photo-réaliste **générée par IA** (connecteur Moda), faute de vraie photo vue de dessus. Elle est remplacée par la vraie photo d'une pizza AZZO (révision 4) et supprimée du projet.
-- Ce qui reste de la révision 3 : le relief et la brillance calculés à partir de l'image, la part qui monte en fléchissant et montre sa tranche (mie, sauce, fromage), les fils de fromage qui s'étirent puis cassent, la trace sur la planche (léger gras, farine, miettes) et la pizza qui reste entière.
-- Connecteurs essayés à ce moment-là : Meshy (connexion non validée dans le navigateur, rien n'a été généré ni facturé), Vercel AI Gateway (refusé, il faut une carte bancaire sur le compte) et Canva (image générée, mais export haute définition refusé).
-
-### Révision 4 de la 3D (vraie photo d'une pizza AZZO)
-
-- **La photo :**
-  - La pizza 3D est maintenant la vraie photo de « La Végétarienne », publiée par la pizzeria sur Instagram (@azzopizzeria, publication du 1er décembre) et envoyée avec la demande.
+- **Ce qui change :** la pizza 3D est retirée. L'accueil montre maintenant **la vraie photo** de « La Végétarienne », publiée par la pizzeria sur Instagram (@azzopizzeria, publication du 1er décembre). C'est une vraie pizza sortie du four : vapeur, fromage gratiné, fond sombre, et à l'arrière-plan, flous, des tomates cerises, du basilic, de l'huile d'olive et un champignon.
+- **La photo n'est pas retouchée :**
+  - Aucune image générée par IA, aucun agrandissement par IA, aucune retouche des pixels.
+  - Seul le cadrage change : la photo est fondue dans le fond noir du site par des dégradés (masques CSS), et la boîte en carton reste sous le cadre.
   - La carte n'a pas changé : même prix (12 €), même composition. Les olives noires de la photo correspondent à la mention de la carte : « Toutes nos pizzas sont composées d'olives dénoyautées et d'origan. »
-- **Redressement :**
-  - Sur la photo, la pizza est dans sa boîte, vue de biais, environ 22° au-dessus de l'horizontale.
-  - Elle a été redressée en vue de dessus par calcul. Le contour de la pizza, une ellipse dans l'image, donne la position de l'appareil photo. Chaque point est ensuite replacé en tenant compte de la hauteur de la croûte.
-- **Ce qui vient de la photo, ce qui a été complété — à lire :**
-
-  | Part de la pizza | Origine |
-  |---|---|
-  | 67,6 % | La photo elle-même, redressée. |
-  | 19,5 % | La partie gauche, hors du cadre de la photo : la moitié droite de la même pizza, tournée de 180°. |
-  | 6,2 % | La croûte avant, cachée par le bord de la boîte : la croûte droite de la photo, tournée de 96°. |
-  | 6,8 % | La face extérieure de la croûte, que l'appareil ne voit pas : la croûte juste à côté, resserrée et légèrement assombrie. |
-
-  - Aucune image générée, aucune autre recette : seulement des morceaux de cette même photo, déplacés.
-  - La part soulevée est à l'avant droit. Sa garniture vient telle quelle de la photo ; sa croûte est la croûte droite tournée.
-- **Rendu :**
-  - Couleurs ajustées sur la photo : l'éclairage a été baissé d'environ 28 %. Au rendu, la luminosité médiane de la pizza est à 7 % de celle de la photo, et sa saturation est quasi identique.
-  - Olives en volume, lisses et brillantes. Le relief fin passe par une carte de relief dédiée, ce qui évite les facettes.
-  - La croûte est légèrement irrégulière, sauf au niveau des coupes de la part.
-  - La pizza oscille doucement au lieu de faire des tours complets : l'arrière de la photo, plus flou, reste à l'arrière.
-- **Limites :**
-  - L'image Instagram est petite : la pizza n'y fait qu'environ 700 px de large, et l'arrière est flou. Sur un grand écran Retina, la garniture paraît un peu douce.
-  - Les olives sont un peu allongées dans la texture, à cause de la prise de vue de biais. L'inclinaison de la 3D compense l'essentiel.
-  - **Pour une 3D plus nette :** le fichier original de la photo en pleine résolution ou, mieux, une photo prise exactement du dessus, pizza entière, sur fond uni. Pour un volume parfait, une capture 3D (photogrammétrie : 40 à 60 photos autour d'une pizza). La chaîne `_build/pizza3d/textures/` recalcule tout avec `sh run.sh` (voir son README).
-- **Performance :**
-  - Textures AVIF : 217 Ko sur ordinateur et 101 Ko sur mobile, avec un repli WebP.
-  - S'y ajoutent le relief (31 Ko), le relief fin (244 Ko sur ordinateur, 89 Ko sur mobile) et la brillance (54 Ko).
-  - Ces fichiers ne sont téléchargés que si la 3D s'active, après le chargement complet de la page. Leurs noms contiennent une empreinte, donc le cache longue durée est sûr.
-  - Lighthouse mobile (version photo, sans GPU) : 93 / 100 / 100 / 100 (LCP 3,2 s, CLS 0, TBT 10 ms). Ordinateur : 100 / 100 / 100 / 100.
+- **Ce qui est conservé :** logo, couleurs, typographies, menu, textes, boutons, indicateur « Ouvert / Fermé », et la séquence au défilement avec ses trois légendes (« Olives dénoyautées & origan », « Une part… puis une autre. », « 36 pizzas, tomate ou crème »).
+- **Le mouvement :**
+  - À l'ouverture, la photo apparaît en fondu (2,4 s).
+  - Au défilement, elle bouge comme une caméra : un léger zoom, puis un travelling vers la gauche qui libère la place de la deuxième légende, puis le retour.
+  - Seuls `transform` et `opacity` sont animés.
+- **Selon l'écran :**
+  - **Ordinateur et tablette en paysage :** la pizza à droite, le texte à gauche ; la photo déborde du bord de l'écran.
+  - **Tablette en portrait et téléphones hauts** (au moins 760 px de hauteur visible) : la photo en haut, sur toute la largeur, le texte dessous, et la même séquence au défilement.
+  - **Téléphones moins hauts** (iPhone dans Safari, petits Android) : la séquence réduirait la pizza à une bande de 20 à 140 px. La page affiche donc la version fixe : grande photo en haut, puis le texte et les boutons, avec un défilement normal.
+  - Le passage d'un mode à l'autre se fait en direct (rotation de l'écran, fenêtre redimensionnée).
+  - Avec « réduire les animations » : la version fixe, sans aucune animation.
+- **Poids :**
+  - La photo est servie en AVIF (540, 720, 960 et 1080 px : de 41 à 94 Ko), avec un repli WebP et JPEG. Elle est préchargée en priorité haute.
+  - La page pèse ~510 Ko au total, comme avant, et ne charge plus de script 3D (~150 Ko) ni de textures.
+- **Limite — à lire :**
+  - Le fichier Instagram fait 1080 × 1081 px.
+  - Sur un écran standard, la photo est affichée à sa définition ou en dessous.
+  - Sur un écran Retina (iPhone, MacBook…), le navigateur l'agrandit de 1,4 à 1,9 fois. Elle n'est jamais déformée, mais un peu moins piquée qu'un original.
+- **Pour un rendu parfait :**
+  - Envoyer le fichier original de cette photo (pleine résolution, sans la compression d'Instagram), ou d'autres photos dans le même style : pizza entière, fond sombre, vue à 45° ou de dessus.
+  - Il suffit de remplacer `_build/sources/pizza-vegetarienne.png` (même nom) puis de lancer `python3 _build/build.py` : toutes les tailles sont recalculées.
 - **Tests :**
-  - 5 formats d'écran, 3D forcée : 0 erreur JS, 0 violation axe, aucun débordement, carte 21/15 intacte.
-  - Le repli fonctionne avec « réduire les animations » et sans WebGL : la 3D et ses textures ne sont alors pas téléchargées.
+  - 5 formats d'écran : 0 erreur JS, 0 violation axe, aucun débordement horizontal, carte 21/15 intacte.
+  - Proportions de la photo vérifiées dans tous les modes : fixe, séquence, animations réduites, rotation.
+  - Lighthouse mobile : 91 / 100 / 100 / 100 (LCP 3,5 s, CLS 0, TBT 0 à 40 ms selon les passages). Ordinateur : 100 / 100 / 100 / 100 (LCP 0,6 s).
+
+### Historique : la pizza 3D (révisions 1 à 4, retirée)
+
+- **Révisions 1 à 3 :** pizza 3D en temps réel (three.js). La révision 3 utilisait une image générée par IA, remplacée ensuite par la vraie photo.
+- **Révision 4 :** la 3D utilisait cette même photo de « La Végétarienne », redressée en vue de dessus. Les zones que la photo ne montre pas (la partie gauche, hors cadre, et la croûte avant) étaient complétées avec des morceaux de la même photo.
+- **Pourquoi elle est retirée :** la demande est une pizza qui ait l'air d'une vraie photo, pas d'un rendu 3D. Même construite à partir d'une vraie photo, une pizza 3D garde un aspect « image de synthèse ».
+- Le script, les textures et la chaîne de calcul (`_build/pizza3d/`) sont supprimés du projet. Ils restent dans l'historique Git (commit `7993078`).
+- **Correction :** la révision 4 indiquait que la pizza ne faisait « qu'environ 700 px de large » dans l'image Instagram. C'était son rayon. En réalité, elle occupe presque toute la largeur de l'image (environ 1 040 px visibles, elle sort du cadre à gauche) et environ 525 px de haut, puisqu'elle est vue de biais.

@@ -114,7 +114,9 @@ MAN = images.run()
 def picture(name, alt, sizes, attrs):
     m = MAN[name]
     srcset = ", ".join(f"{v['src']} {v['w']}w" for v in m["webp"])
-    return (f'<picture><source type="image/webp" srcset="{srcset}" sizes="{sizes}">'
+    avif = ", ".join(f"{v['src']} {v['w']}w" for v in m.get("avif", []))
+    return ((f'<picture><source type="image/avif" srcset="{avif}" sizes="{sizes}">' if avif else '<picture>') +
+            f'<source type="image/webp" srcset="{srcset}" sizes="{sizes}">'
             f'<img src="{m["jpg"]}" width="{m["jpg_w"]}" height="{m["jpg_h"]}" alt="{e(alt)}" {attrs}></picture>')
 
 
@@ -127,8 +129,9 @@ def bg(name, maxw=None):
 
 def preload(name, sizes):
     m = MAN[name]
-    srcset = ", ".join(f"{v['src']} {v['w']}w" for v in m["webp"])
-    return f'<link rel="preload" as="image" type="image/webp" imagesrcset="{srcset}" imagesizes="{sizes}" fetchpriority="high">'
+    kind = "avif" if m.get("avif") else "webp"
+    srcset = ", ".join(f"{v['src']} {v['w']}w" for v in m[kind])
+    return f'<link rel="preload" as="image" type="image/{kind}" imagesrcset="{srcset}" imagesizes="{sizes}" fetchpriority="high">'
 
 
 def price_num(p):
@@ -188,8 +191,7 @@ out = (tpl.replace("<!--MENU_TOMATE-->", block(TOMATE))
           .replace("<!--MENU_DESSERTS-->", block(DESSERTS))
           .replace("{{N_TOMATE}}", str(len(TOMATE)))
           .replace("{{N_CREME}}", str(len(CREME)))
-          .replace("{{JSONLD}}", jsonld())
-          .replace("assets/js/pizza3d.js", "assets/js/pizza3d.js?v=" + __import__("hashlib").sha1((ROOT / "assets/js/pizza3d.js").read_bytes()).hexdigest()[:10]))
+          .replace("{{JSONLD}}", jsonld()))
 out = fill(out)
 assert "<!--MENU" not in out and "{{" not in out, re.findall(r"\{\{[^}]*\}\}", out)[:3]
 (ROOT / "index.html").write_text(out, encoding="utf-8")

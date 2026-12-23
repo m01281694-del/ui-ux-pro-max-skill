@@ -148,5 +148,56 @@
   "jpg": "assets/img/pizza-hero.jpg",
   "jpg_w": 355,
   "jpg_h": 370
+ },
+ "pizza-vegetarienne": {
+  "w": 1080,
+  "h": 1081,
+  "webp": [
+   {
+    "w": 540,
+    "h": 540,
+    "src": "assets/img/pizza-vegetarienne-540.webp"
+   },
+   {
+    "w": 720,
+    "h": 721,
+    "src": "assets/img/pizza-vegetarienne-720.webp"
+   },
+   {
+    "w": 960,
+    "h": 961,
+    "src": "assets/img/pizza-vegetarienne-960.webp"
+   },
+   {
+    "w": 1080,
+    "h": 1081,
+    "src": "assets/img/pizza-vegetarienne-1080.webp"
+   }
+  ],
+  "jpg": "assets/img/pizza-vegetarienne.jpg",
+  "jpg_w": 1080,
+  "jpg_h": 1081,
+  "avif": [
+   {
+    "w": 540,
+    "h": 540,
+    "src": "assets/img/pizza-vegetarienne-540.avif"
+   },
+   {
+    "w": 720,
+    "h": 721,
+    "src": "assets/img/pizza-vegetarienne-720.avif"
+   },
+   {
+    "w": 960,
+    "h": 961,
+    "src": "assets/img/pizza-vegetarienne-960.avif"
+   },
+   {
+    "w": 1080,
+    "h": 1081,
+    "src": "assets/img/pizza-vegetarienne-1080.avif"
+   }
+  ]
  }
 }
