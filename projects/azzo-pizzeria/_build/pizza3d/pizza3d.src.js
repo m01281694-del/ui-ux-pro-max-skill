@@ -1,12 +1,15 @@
 /*
  * AZZO PIZZERIA — pizza 3D pilotée par le défilement (hero).
  *
- * Rendu temps réel (three.js) d'une pizza photographiée vue de dessus : la photo
- * (visuel d'illustration généré par IA, non contractuel) est plaquée sur un relief
- * calculé à partir de l'image (corniche bombée, olives en volume, fromage gratiné,
- * brillance du fromage et de l'huile). La part que l'on tire suit exactement les
- * vrais traits de coupe de la photo ; ses faces de coupe montrent la mie, la sauce
- * et le fromage, et des fils de fromage s'étirent puis cassent.
+ * Rendu temps réel (three.js) d'une vraie pizza AZZO, « La Végétarienne » (photo publiée par la
+ * pizzeria sur Instagram). La photo, prise de biais dans sa boîte, a été redressée en vue de dessus ;
+ * les parties qu'elle ne montre pas (bord gauche hors cadre, croûte avant cachée par la boîte) ont été
+ * complétées avec des morceaux de cette même photo (voir _build/pizza3d/textures/README.md).
+ * Elle est plaquée sur un relief calculé à partir de l'image (corniche bombée, olives en volume,
+ * fromage gratiné, brillance du fromage et des légumes). La part que l'on tire est prise à l'avant
+ * droit : sa garniture vient telle quelle de la photo, sa croûte (cachée par la boîte sur la photo)
+ * est la croûte droite de la même pizza, tournée. Ses faces de coupe montrent la mie, la sauce et le
+ * fromage, et des fils de fromage s'étirent puis cassent.
  *
  * Données : _build/pizza3d/pizza-data.js (généré par _build/pizza3d/textures/).
  * Performance : 5 maillages pour la pizza, pas d'ombres temps réel (ombres de contact
@@ -17,7 +20,7 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, BufferGeometry, BufferAttribute, Float32BufferAttribute, DoubleSide,
   CylinderGeometry, PlaneGeometry, MeshStandardMaterial, MeshBasicMaterial, SpriteMaterial, Sprite, CanvasTexture, Texture,
-  DirectionalLight, HemisphereLight, PMREMGenerator, Vector2, Vector3, Matrix4, Quaternion,
+  DirectionalLight, HemisphereLight, PMREMGenerator, ShaderChunk, Vector2, Vector3, Matrix4, Quaternion,
   SRGBColorSpace, NeutralToneMapping, RepeatWrapping, AdditiveBlending, MathUtils
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -57,10 +60,11 @@ async function start() {
 
   /* ---------- textures de la photo (AVIF, repli WebP) ---------- */
   const albedoName = small ? 'top-1024' : 'top-2048';
-  const [albedoImg, hgtImg, roughImg] = await Promise.all([
+  const [albedoImg, hgtImg, roughImg, bumpImg] = await Promise.all([
     loadImage(F[albedoName + '.avif']).catch(() => loadImage(F[albedoName + '.webp'])),
     loadImage(F['hgt.png']),
-    loadImage(F['rough.png'])
+    loadImage(F['rough.png']),
+    loadImage(F[small ? 'bump-512.webp' : 'bump-1024.webp'])
   ]);
 
   // relief (lu sur le processeur pour construire le maillage)
@@ -81,7 +85,7 @@ async function start() {
     if (srgb) t.colorSpace = SRGBColorSpace;
     return t;
   };
-  const albedo = tex(albedoImg, true), roughTex = tex(roughImg, false);
+  const albedo = tex(albedoImg, true), roughTex = tex(roughImg, false), bumpTex = tex(bumpImg, false);
 
   /* ---------- géométrie : surface en relief + parois ---------- */
   // repère photo (u, v) -> monde : x à droite, z vers le spectateur, rayon de la pizza ≈ 1
@@ -209,14 +213,14 @@ async function start() {
   gr.addColorStop(0, '#8d5526'); gr.addColorStop(1, 'rgba(176,118,58,0)');
   cc.fillStyle = gr; cc.fillRect(0, Y(.012), 1024, Y(0) - Y(.012));
   const prof = xc => {   // même profil que la corniche du relief (xc : 0 bord -> 1 début de la garniture)
-    const k = [[0, .034], [.06, .07], [.14, .093], [.28, .108], [.42, .112], [.6, .104], [.8, .082], [1, .058], [1.25, .05]];
-    if (xc >= 1.25) return .05;
+    const k = [[0, .012], [.05, .045], [.12, .075], [.25, .096], [.42, .105], [.6, .099], [.8, .082], [1, .064], [1.25, .054], [1.6, .05]];
+    if (xc >= 1.6) return .05;
     let i = 0; while (xc > k[i + 1][0]) i++;
     const t = (xc - k[i][0]) / (k[i + 1][0] - k[i][0]);
     return k[i][1] + (k[i + 1][1] - k[i][1]) * t * t * (3 - 2 * t);
   };
   for (let x = 0; x < 1024; x++) {
-    const s = x / 1024, xc = (1 - s) / .11, top = prof(xc), inCrust = xc < 1.05;
+    const s = x / 1024, xc = (1 - s) / .107, top = prof(xc), inCrust = xc < 1.05;
     // sauce puis fromage fondu au-dessus de la pâte (s'amincissent contre la corniche)
     if (!inCrust) {
       cc.globalAlpha = .92 * smooth(1.05, 1.25, xc);
@@ -292,8 +296,17 @@ async function start() {
 
   /* ---------- matériaux ---------- */
   const maxAniso = 8;
-  albedo.anisotropy = maxAniso; roughTex.anisotropy = 4;
-  const topMat = new MeshStandardMaterial({ map: albedo, roughnessMap: roughTex, roughness: 1, vertexColors: true });
+  albedo.anisotropy = maxAniso; roughTex.anisotropy = 4; bumpTex.anisotropy = 4;
+  // relief fin (olives, poivrons, fromage) : carte de relief lue pixel par pixel. La formule de three.js
+  // normalise la pente pour qu'elle ne dépende pas de l'échelle ; ici on garde la pente réelle (hauteur en
+  // unités du monde), sinon le relief se renforcerait quand la pizza rapetisse à l'écran.
+  const realBump = sh => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <bumpmap_pars_fragment>', ShaderChunk.bumpmap_pars_fragment
+      .replace('normalize( dFdx( surf_pos.xyz ) )', 'dFdx( surf_pos.xyz )').replace('normalize( dFdy( surf_pos.xyz ) )', 'dFdy( surf_pos.xyz )'));
+  };
+  const topMat = new MeshStandardMaterial({ map: albedo, roughnessMap: roughTex, roughness: 1, vertexColors: true, bumpMap: bumpTex, bumpScale: D.HB });
+  topMat.onBeforeCompile = realBump;
+  topMat.customProgramCacheKey = () => 'azzo-bump';
   const cutMat = new MeshStandardMaterial({ map: cutTex, roughness: .82 });
   const underMat = new MeshStandardMaterial({ map: undTex, roughness: .9 });
   // fromage étiré : crème brillant, légèrement translucide (émissif chaud)
@@ -303,11 +316,12 @@ async function start() {
   const droopU = { value: 0 }, bendJ = { value: new Vector2() }, bendD = { value: new Vector2() }, bendL = { value: 1 };
   const bend = m => {
     m.onBeforeCompile = sh => {
+      if (m.bumpMap) realBump(sh);
       Object.assign(sh.uniforms, { uDroop: droopU, uJ: bendJ, uD: bendD, uL: bendL });
       sh.vertexShader = 'uniform float uDroop; uniform vec2 uJ, uD; uniform float uL;\n' + sh.vertexShader.replace('#include <begin_vertex>',
         '#include <begin_vertex>\n  float tt = 1. - clamp(dot(transformed.xz - uJ, uD) / uL, 0., 1.);\n  transformed.y -= uDroop * tt * tt;');
     };
-    m.customProgramCacheKey = () => 'azzo-bend';
+    m.customProgramCacheKey = () => m.bumpMap ? 'azzo-bend-bump' : 'azzo-bend';
     return m;
   };
   const slateMat = new MeshStandardMaterial({ map: slateTex, roughness: .72 });
@@ -442,7 +456,7 @@ async function start() {
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
   pmrem.dispose();
-  scene.environmentIntensity = .55;
+  scene.environmentIntensity = .4;
   await pause();
   renderer.initTexture(albedo);   // envoi de la photo à la carte graphique, dans sa propre tâche
   await pause();
@@ -451,10 +465,10 @@ async function start() {
   camera.position.set(0, 2.9, 5.6);
   camera.lookAt(0, 0, 0);
 
-  const key = new DirectionalLight(0xfff0dc, 1.75); key.position.set(-2.6, 6, 3); scene.add(key);
-  const rim = new DirectionalLight(0xffb070, 1.6); rim.position.set(3.5, 2.2, -4); scene.add(rim);
-  const fill = new DirectionalLight(0xb8c8ff, .25); fill.position.set(4, 1.5, 4); scene.add(fill);
-  scene.add(new HemisphereLight(0xfff1de, 0x1a110a, .45));
+  const key = new DirectionalLight(0xfff0dc, 1.26); key.position.set(-2.6, 6, 3); scene.add(key);
+  const rim = new DirectionalLight(0xffb070, 1.2); rim.position.set(3.5, 2.2, -4); scene.add(rim);
+  const fill = new DirectionalLight(0xb8c8ff, .18); fill.position.set(4, 1.5, 4); scene.add(fill);
+  scene.add(new HemisphereLight(0xfff1de, 0x1a110a, .32));
 
   const root = new Group(), tilt = new Group(), spin = new Group();
   root.add(tilt); tilt.add(spin); spin.add(pizza);
@@ -602,12 +616,14 @@ async function start() {
 
     root.position.set(px * halfW, py * halfH - (1 - intro) * .5, 0);
     root.scale.setScalar(scl * (mobile ? Math.min(1, halfW / 1.3) : Math.min(1.2, halfH / 1.6)) * mix(.86, 1, intro));
+    topMat.bumpScale = sliceTopMat.bumpScale = D.HB * root.scale.x;
     tilt.rotation.x = tl + (1 - intro) * .45;
     tilt.rotation.z = mobile ? 0 : -.06;
     const lift = liftRaw;
 
-    // rotation libre (lente + liée au défilement), puis alignement de la part vers la caméra
-    const free = -1.1 + clock * .05 + Pg * 1.5 - (1 - intro) * .9;
+    // rotation : léger balancement + rotation liée au défilement, toujours autour du point de vue de la
+    // photo (l'arrière de la pizza, moins net sur la photo, reste à l'arrière), puis part vers la caméra
+    const free = -1.1 + Math.sin(clock * .16) * .22 + Pg * 1.2 + (1 - intro) * .9;
     const align = smooth(.4, .54, Pg) * (1 - smooth(.72, .86, Pg));
     const goal = faceCam + (mobile ? -.5 : -.62);
     const diff = Math.atan2(Math.sin(goal - free), Math.cos(goal - free));
