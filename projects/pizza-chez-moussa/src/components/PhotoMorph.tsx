@@ -32,6 +32,7 @@ const load = (src: string) =>
 /** Photo de la carte. Change d'image avec une transition « fondante » en WebGL, ou un simple fondu sans WebGL. */
 export function PhotoMorph({ name, alt, className = '' }: { name: string; alt: string; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const photo = useRef<HTMLImageElement>(null)
   const [shown, setShown] = useState(name)
   const engine = useRef<{ go: (n: string) => void } | null>(null)
 
@@ -72,17 +73,28 @@ export function PhotoMorph({ name, alt, className = '' }: { name: string; alt: s
           const first = !cur
           cur = im
           st.t = first ? 1 : 0
-          draw()
-          el.style.opacity = '1'
-          if (!first) tween = gsap.to(st, { t: 1, duration: 1.15, ease: 'power2.inOut', onUpdate: draw })
           setShown(n)
+          if (first) return
+          draw()
+          el.style.visibility = 'visible'
+          // Le canvas ne sert que pendant la transition : au repos, c'est la vraie image qui s'affiche.
+          tween = gsap.to(st, {
+            t: 1,
+            duration: 1.15,
+            ease: 'power2.inOut',
+            onUpdate: draw,
+            onComplete: () => {
+              const rest = () => my === token && (el.style.visibility = 'hidden')
+              void photo.current!.decode().then(rest, rest)
+            },
+          })
         } catch {
           setShown(n)
         }
       },
     }
     const lost = () => {
-      el.style.opacity = '0'
+      el.style.visibility = 'hidden'
       engine.current = null
     }
     el.addEventListener('webglcontextlost', lost)
@@ -113,8 +125,8 @@ export function PhotoMorph({ name, alt, className = '' }: { name: string; alt: s
 
   return (
     <div className={`relative overflow-hidden ${className}`}>
-      <img src={`/img/menu/${shown}.webp`} srcSet={`/img/menu/${shown}-s.webp 520w, /img/menu/${shown}.webp 1000w`} sizes="(min-width:1024px) 38vw, 92vw" width={1000} height={1250} alt={alt} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
-      <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 size-full opacity-0" />
+      <img ref={photo} src={`/img/menu/${shown}.webp`} srcSet={`/img/menu/${shown}-s.webp 520w, /img/menu/${shown}.webp 1000w`} sizes="(min-width:1024px) 38vw, 92vw" width={1000} height={1250} alt={alt} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+      <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 invisible size-full" />
     </div>
   )
 }

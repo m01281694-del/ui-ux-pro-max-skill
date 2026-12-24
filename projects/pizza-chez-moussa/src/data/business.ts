@@ -12,12 +12,8 @@ export const business = {
   mapsEmbedUrl:
     'https://www.google.com/maps?q=Pizza+chez+Moussa%2C+129+avenue+de+Saint-Antoine%2C+13015+Marseille&hl=fr&z=16&output=embed',
   rating: { value: '4,8', count: 173 },
-  /**
-   * HORAIRES À CONFIRMER PAR LE RESTAURANT AVANT PUBLICATION.
-   * L'ancien site affiche « tous les jours de 10h30 à 02h00 ». Une fois confirmés, remplacer null
-   * par le texte voulu, par exemple : 'Tous les jours, de 10h30 à 2h'.
-   */
-  hours: null as string | null,
+  /** Horaires de la fiche Google (décembre 2026). Mettre text à null pour afficher « Appelez-nous ». */
+  hours: { text: 'Tous les jours, de 12h à minuit.' as string | null, opens: '12:00', closes: '00:00' },
   socials: [
     { label: 'Instagram', url: 'https://www.instagram.com/pizzachezmoussa' },
     { label: 'TikTok', url: 'https://www.tiktok.com/@pizzachezmoussa' },

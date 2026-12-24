@@ -24,7 +24,7 @@ export function LocationSection() {
           <dl className="mt-10 grid max-w-xl gap-x-10 gap-y-6 sm:grid-cols-2" data-reveal>
             <div>
               <dt className="font-semibold text-dore">Horaires</dt>
-              <dd className="mt-1">{business.hours ?? 'Appelez-nous pour connaître les horaires du jour.'}</dd>
+              <dd className="mt-1">{business.hours.text ?? 'Appelez-nous pour connaître les horaires du jour.'} {business.hours.text && 'Les jours fériés, appelez avant de venir.'}</dd>
             </div>
             <div>
               <dt className="font-semibold text-dore">Service</dt>

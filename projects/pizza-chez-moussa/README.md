@@ -22,9 +22,9 @@ npm run preview   # tester le build
 
 ## À confirmer par le restaurant
 
-- **Horaires** : `business.hours` vaut `null`, le site invite à appeler. L'ancien site indique tous les jours de 10h30 à 2h.
-- **Compositions** : reprises de pizzachezmoussa.com.
-- **Photos** : seules l'enseigne et le comptoir sont de vraies photos du restaurant. Les autres sont des photos d'illustration.
+- **Horaires** : repris de la fiche Google (tous les jours, 12h à minuit). L'ancien site indique 10h30 à 2h.
+- **Compositions** : reprises de pizzachezmoussa.com. Celle de la Crémière est masquée : l'affiche Google mentionne du jambon, l'ancien site non.
+- **Photos** : l'enseigne, le comptoir et la pizza au chèvre de la galerie sont de vraies photos du restaurant. Les autres sont des photos d'illustration.
 
 ## Animations
 

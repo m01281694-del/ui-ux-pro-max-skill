@@ -20,6 +20,14 @@ const ld = {
   priceRange: '€',
   currenciesAccepted: 'EUR',
   address: { '@type': 'PostalAddress', streetAddress: business.street, postalCode: business.postalCode, addressLocality: business.city, addressCountry: 'FR' },
+  ...(business.hours.text && {
+    openingHoursSpecification: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      opens: business.hours.opens,
+      closes: business.hours.closes,
+    },
+  }),
   hasMap: business.mapsUrl,
   sameAs: business.socials.map((s) => s.url),
   hasMenu: {

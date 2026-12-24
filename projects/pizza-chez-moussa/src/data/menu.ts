@@ -60,7 +60,8 @@ export const menu: MenuCategory[] = [
       {
         title: 'Base crème fraîche',
         items: [
-          i('Crémière', 10, 'Crème fraîche, emmental, mozzarella'),
+          // Composition à confirmer : l'ancien site ne mentionne pas de jambon, l'affiche Google si.
+          i('Crémière', 10),
           i('Saumon', 12, 'Crème fraîche, emmental, mozzarella, oignon rouge, saumon'),
           i('Chèvre miel', 12, 'Crème fraîche, emmental, chèvre, miel'),
           i('Thon', 12, 'Crème fraîche, emmental, oignon rouge, thon'),
