@@ -1,0 +1,57 @@
+import { useRef } from 'react'
+import { gallery } from '../data/gallery'
+import { gsap, useGSAP } from '../lib/motion'
+
+/** Bande horizontale : défile avec la page sur ordinateur, au doigt sur mobile et tablette. */
+export function GallerySection() {
+  const root = useRef<HTMLElement>(null)
+  const track = useRef<HTMLUListElement>(null)
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+        const el = track.current!
+        const dist = () => el.scrollWidth - window.innerWidth
+        const move = gsap.to(el, {
+          x: () => -dist(),
+          ease: 'none',
+          scrollTrigger: { trigger: root.current, start: 'top top', end: () => `+=${dist()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1 },
+        })
+        gsap.utils.toArray<HTMLElement>('.gal-img:not(.entier)', el).forEach((im) =>
+          gsap.fromTo(im, { xPercent: -7 }, { xPercent: 7, ease: 'none', scrollTrigger: { trigger: im.parentElement, containerAnimation: move, start: 'left right', end: 'right left', scrub: true } }),
+        )
+      })
+      return () => mm.revert()
+    },
+    { scope: root },
+  )
+
+  return (
+    <section ref={root} id="galerie" aria-labelledby="galerie-title" className="flex flex-col overflow-hidden bg-charbon py-24 lg:h-svh lg:min-h-[40rem] lg:pt-24 lg:pb-10">
+      <ul ref={track} tabIndex={0} aria-label="Photos" className="tabs flex snap-x scroll-px-5 gap-5 overflow-x-auto px-5 lg:h-full lg:w-max lg:snap-none lg:gap-10 lg:overflow-visible lg:px-16 motion-reduce:lg:w-auto motion-reduce:lg:overflow-x-auto">
+        <li className="flex flex-none snap-start flex-col justify-center max-lg:w-[78vw] max-lg:max-w-sm lg:pr-10">
+          <h2 id="galerie-title" className="h-section">
+            Côté
+            <br />
+            braise
+          </h2>
+          <p className="mt-6 max-w-[30ch] text-lg text-creme/85">Le comptoir, l’enseigne, le feu. Et l’envie de s’attabler.</p>
+        </li>
+        {gallery.map((g) => (
+          <li key={g.src} className="flex-none snap-center lg:h-full">
+            <figure className="flex h-full flex-col max-lg:justify-end lg:[padding-top:var(--y)]" style={{ '--y': `calc(${g.y} * (100svh - 12rem))` } as object}>
+              <div className={`gal-frame overflow-hidden ${g.w > g.h * 2 ? 'max-lg:w-[86vw]' : g.w > g.h ? 'max-lg:w-[84vw]' : 'max-lg:w-[70vw]'} max-lg:max-w-xl lg:h-[calc(var(--s)*(100svh-12rem))]`} style={{ aspectRatio: `${g.w * (g.authentic ? 1 : 0.9)} / ${g.h}`, '--s': g.size } as object}>
+                <img src={`/img/photo/${g.src}.webp`} srcSet={`/img/photo/${g.src}-s.webp ${g.src === 'enseigne' ? 760 : g.src === 'comptoir' ? 520 : g.w > g.h ? 800 : 600}w, /img/photo/${g.src}.webp ${g.w}w`} sizes="(min-width:1024px) 60vw, 84vw" width={g.w} height={g.h} alt={g.alt} loading="lazy" decoding="async" className={`gal-img size-full object-cover ${g.authentic ? 'entier' : 'lg:scale-[1.16] motion-reduce:lg:scale-100'}`} />
+              </div>
+              <figcaption className="mt-3 flex flex-wrap items-baseline justify-between gap-x-6">
+                <span className="display text-[1.35rem]">{g.caption}</span>
+                <span className={`text-[0.9rem] ${g.authentic ? 'font-semibold text-dore' : 'text-creme/75'}`}>{g.authentic ? 'Photo du restaurant' : 'Photo d’illustration'}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

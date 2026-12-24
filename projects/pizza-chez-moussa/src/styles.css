@@ -1,0 +1,167 @@
+@import 'tailwindcss';
+@import '@fontsource/rozha-one/latin-400.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';
+
+@theme {
+  --color-charbon: #0e0a09;
+  --color-suie: #1a0f0e;
+  --color-bordeaux: #3a0a12;
+  --color-grenat: #4e0d18;
+  --color-cerise: #8e1220;
+  --color-creme: #f3e7d3;
+  --color-pate: #e6d4b8;
+  --color-dore: #e3ae4a;
+  --font-display: 'Rozha One', 'Bodoni 72', Didot, serif;
+  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --ease-four: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@property --glow {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #8a5a1c;
+}
+
+@layer base {
+  html {
+    background: var(--color-charbon);
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+  html.lenis { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped, html.is-locked { overflow: hidden; }
+  body {
+    background: var(--color-charbon);
+    color: var(--color-creme);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 0.92; text-wrap: balance; }
+  ::selection { background: var(--color-dore); color: var(--color-charbon); }
+  :focus-visible { outline: 2px solid var(--color-dore); outline-offset: 4px; }
+  .on-light :focus-visible { outline-color: var(--color-cerise); }
+  button { cursor: pointer; }
+  [id] { scroll-margin-top: 4.5rem; }
+  #accueil, #savoir-faire, #signatures { scroll-margin-top: 0; }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
+}
+@utility display { font-family: var(--font-display); line-height: 0.92; }
+@utility num { font-variant-numeric: lining-nums tabular-nums; }
+
+@layer components {
+  .h-section { font-size: clamp(3.25rem, 9.5vw, 9.5rem); }
+
+  /* Boutons : le fil doré se tend au survol. */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.7rem;
+    min-height: 3.5rem; padding: 0.9rem 1.7rem; border-radius: 0.25rem;
+    font-weight: 650; line-height: 1.15; white-space: nowrap;
+    transition: background-color 0.35s, color 0.35s, border-color 0.35s;
+  }
+  @media (max-width: 374px) { .btn { white-space: normal; padding-inline: 1rem; } }
+  .btn svg { flex: none; transition: transform 0.45s var(--ease-four); }
+  .btn:hover svg { transform: translateX(3px) rotate(-6deg); }
+  .btn:active { transform: translateY(1px); }
+  .btn-dore { background: var(--color-dore); color: #1d0a06; }
+  .btn-dore:hover { background: var(--color-creme); }
+  .btn-ligne { border: 1px solid rgb(243 231 211 / 0.45); color: var(--color-creme); background: rgb(14 10 9 / 0.35); }
+  .btn-ligne:hover { border-color: var(--color-dore); color: var(--color-dore); }
+  .btn-cerise { background: var(--color-cerise); color: var(--color-creme); }
+  .btn-cerise:hover { background: var(--color-bordeaux); }
+
+  .fil-link { position: relative; padding-block: 0.4rem; }
+  .fil-link::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--color-dore);
+    transform: scaleX(0); transform-origin: right; transition: transform 0.55s var(--ease-four);
+  }
+  .fil-link:hover::after, .fil-link[aria-current='true']::after { transform: scaleX(1); transform-origin: left; }
+  .fil-link.always::after { transform: scaleX(1); }
+  .fil-link.always:hover::after { transform: scaleX(0.35); transform-origin: left; }
+
+  /* ---- Hero ---- */
+  .hero { height: 210svh; }
+  .hero-title { font-size: min(13.4vw, 9svh); line-height: 0.9; letter-spacing: -0.012em; }
+  @media (min-width: 1024px) { .hero-title { font-size: min(8.1vw, 14svh); } }
+  .hero-poster { position: absolute; width: 112vw; max-width: none; left: -6vw; top: -15svh; }
+  @media (min-width: 1024px) {
+    .hero-poster {
+      width: 64vw; left: auto; right: 0; top: 50%; transform: translateY(-52%);
+      mask-image: linear-gradient(90deg, transparent, #000 26%);
+    }
+  }
+  .scroll-cue { width: 1.5px; height: 3rem; overflow: hidden; background: rgb(243 231 211 / 0.22); }
+  .scroll-cue::after { content: ''; display: block; height: 100%; background: var(--color-dore); animation: cue 2.4s var(--ease-four) infinite; }
+  @keyframes cue { 0% { transform: translateY(-100%); } 55%, 100% { transform: translateY(100%); } }
+
+  /* ---- Savoir-faire ---- */
+  .story { height: 340svh; }
+
+  /* ---- Carte ---- */
+  .tabs { scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    position: relative; flex: none; min-height: 3rem; padding: 0.55rem 1.1rem; border-radius: 0.25rem;
+    font-weight: 620; color: var(--color-bordeaux); transition: color 0.3s, background-color 0.3s;
+  }
+  .tab:hover { background: rgb(142 18 32 / 0.09); }
+  .tab[aria-selected='true'] { background: var(--color-cerise); color: var(--color-creme); }
+
+  .card { position: relative; isolation: isolate; overflow: hidden; border-top: 1.5px solid rgb(58 10 18 / 0.2); transition: color 0.3s; }
+  .card::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--color-bordeaux);
+    transform: translateY(101%); transition: transform 0.5s var(--ease-four);
+  }
+  @media (hover: hover) {
+    .card:hover { color: var(--color-creme); }
+    .card:hover::before { transform: none; }
+    .card:hover .card-price { color: var(--color-dore); }
+    .card:hover .card-desc { color: rgb(243 231 211 / 0.8); }
+  }
+  .card-price { color: var(--color-cerise); transition: color 0.3s; }
+  .card-desc { color: rgb(58 10 18 / 0.82); transition: color 0.3s; }
+
+  /* ---- Formules ---- */
+  .ticket {
+    --r: 0.8rem;
+    background: var(--color-creme); color: var(--color-bordeaux);
+    mask: radial-gradient(circle var(--r) at 0 50%, transparent 98%, #000) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle var(--r) at 100% 50%, transparent 98%, #000) 100% 0 / 51% 100% no-repeat;
+  }
+
+  /* ---- Moussa ---- */
+  .moussa { height: 260svh; }
+  .honey { isolation: isolate; }
+  .honey-word { background: #16060a; color: #fff; mix-blend-mode: multiply; }
+  .moussa-word { font-size: min(45vw, 21svh); line-height: 0.78; }
+  @media (min-width: 768px) { .moussa-word { font-size: min(23.5vw, 48svh); line-height: 0.8; } }
+
+  .stage {
+    transition: --glow 1s linear;
+    background: radial-gradient(60rem 46rem at 68% 46%, color-mix(in oklab, var(--glow) 62%, transparent), transparent 72%), #1c0609;
+  }
+
+  .drag { cursor: grab; }
+  .drag:active { cursor: grabbing; }
+}
+
+/* États de départ des animations : uniquement si JavaScript tourne et que le mouvement est accepté. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] { opacity: 0; }
+  .js .hero-ui { visibility: hidden; }
+  .js .hero-poster { opacity: 0; }
+  .js .story-late { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero, .moussa { height: auto; }
+  .story { height: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
