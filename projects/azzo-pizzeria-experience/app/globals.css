@@ -1,0 +1,493 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* ---------- base ---------- */
+@layer base {
+  html {
+    background: var(--color-night);
+    color: var(--color-cream);
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-padding-top: 5rem;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-x: clip;
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: var(--color-mozza);
+    color: var(--color-night);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-mozza);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  img,
+  video,
+  canvas {
+    display: block;
+    max-width: 100%;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* ---------- typographie ---------- */
+@utility font-display {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+}
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(244 235 221 / 0.45);
+}
+
+/* ---------- surfaces ---------- */
+@utility grain {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+}
+
+/* curseur personnalisé : on garde le pointeur système sur les champs de saisie */
+html.has-cursor,
+html.has-cursor a,
+html.has-cursor button,
+html.has-cursor [role="button"] {
+  cursor: none;
+}
+html.has-cursor input,
+html.has-cursor textarea,
+html.has-cursor select {
+  cursor: auto;
+}
+
+/* masque de texte « FILANT » : la vidéo n'apparaît qu'à travers les lettres */
+.knockout {
+  mix-blend-mode: multiply;
+}
+
+/* défilement horizontal natif (repli mobile) */
+.snap-x-mandatory {
+  scroll-snap-type: x mandatory;
+}
+
+/* barre tricolore du logo AZZO */
+.tricolor {
+  background: linear-gradient(90deg, #0f8a4c 0 33.3%, #f4ebdd 33.3% 66.6%, #d6342a 66.6%);
+}
+
+/* boutons */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  transition:
+    background-color 0.25s var(--ease-soft),
+    color 0.25s var(--ease-soft),
+    border-color 0.25s var(--ease-soft),
+    transform 0.25s var(--ease-soft);
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--color-tomato);
+  color: var(--color-ivory);
+}
+.btn-primary:hover {
+  background: #e43f33;
+}
+.btn-light {
+  background: var(--color-cream);
+  color: var(--color-night);
+}
+.btn-light:hover {
+  background: var(--color-ivory);
+}
+.btn-ghost {
+  border: 1px solid rgb(244 235 221 / 0.35);
+  color: var(--color-cream);
+}
+.btn-ghost:hover {
+  border-color: var(--color-cream);
+  background: rgb(244 235 221 / 0.06);
+}
+.btn-dark {
+  background: var(--color-night);
+  color: var(--color-cream);
+}
+.btn-dark:hover {
+  background: var(--color-coal);
+}
+
+/* champs de formulaire */
+.field {
+  width: 100%;
+  min-height: 3rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgb(244 235 221 / 0.2);
+  background: rgb(244 235 221 / 0.04);
+  padding: 0.7rem 1rem;
+  color: var(--color-cream);
+  font-size: 1rem;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.field::placeholder {
+  color: rgb(244 235 221 / 0.4);
+}
+.field:focus {
+  outline: none;
+  border-color: var(--color-mozza);
+  background: rgb(244 235 221 / 0.07);
+}
+.field[aria-invalid="true"] {
+  border-color: var(--color-tomato-soft);
+}
+
+/* marquee */
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee-track {
+  animation: marquee 38s linear infinite;
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scaleY(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+.scroll-cue {
+  transform-origin: top;
+  animation: pulse-soft 2.2s var(--ease-soft) infinite;
+}
+
+/* ---------- mouvement réduit : états finaux, aucune animation continue ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* ---------- composants ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.62rem;
+  border-radius: 999px;
+  background: rgb(10 8 6 / 0.66);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--color-cream);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* curseur : anneau selon le mode */
+.cursor-ring {
+  border: 1px solid rgb(244 235 221 / 0.55);
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
+}
+.cursor-ring[data-mode="link"] {
+  background: rgb(244 235 221 / 0.1);
+  border-color: rgb(244 235 221 / 0.85);
+}
+.cursor-ring[data-mode="label"] {
+  background: var(--color-tomato);
+  border-color: transparent;
+  box-shadow: 0 0 40px rgb(214 52 42 / 0.45);
+}
+.cursor-ring[data-mode="text"] {
+  background: var(--color-mozza);
+  border-color: transparent;
+}
+
+/* étiquettes de l'anatomie (positionnées par la scène 3D) */
+.anatomy-label {
+  will-change: transform, opacity;
+}
+.anatomy-label[data-visible="false"] {
+  pointer-events: none;
+}
+.anatomy-dot {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--color-mozza);
+  box-shadow:
+    0 0 0 4px rgb(243 199 102 / 0.25),
+    0 0 24px rgb(243 199 102 / 0.8);
+}
+.anatomy-dot::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: inherit;
+  border: 1px solid rgb(243 199 102 / 0.6);
+  animation: hotspot 2.2s var(--ease-soft) infinite;
+}
+@keyframes hotspot {
+  from {
+    transform: scale(0.5);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+.anatomy-pill {
+  position: absolute;
+  top: -1.4rem;
+  left: 1.4rem;
+  display: block;
+  white-space: nowrap;
+  text-align: left;
+  padding: 0.55rem 0.9rem 0.6rem;
+  border-radius: 1rem;
+  background: rgb(10 8 6 / 0.62);
+  border: 1px solid rgb(244 235 221 / 0.16);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition:
+    transform 0.45s var(--ease-out-expo),
+    border-color 0.3s,
+    background-color 0.3s;
+}
+.anatomy-label[data-side="left"] .anatomy-pill {
+  left: auto;
+  right: 1.4rem;
+  text-align: right;
+}
+.anatomy-label[data-hover="1"] .anatomy-pill,
+.anatomy-label:hover .anatomy-pill,
+.anatomy-label:focus-visible .anatomy-pill {
+  border-color: var(--color-mozza);
+  background: rgb(10 8 6 / 0.85);
+  transform: scale(1.06);
+}
+div > .anatomy-pill {
+  position: absolute;
+}
+
+/* lignes découpées par SplitText : un peu d'air pour les jambages */
+.split-line {
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+/* carton d'ouverture : jamais bloquant, même sans JavaScript */
+.intro {
+  animation: intro-out 0.01s 3.6s forwards;
+}
+.intro.intro-js {
+  animation: none;
+}
+html[data-intro="skip"] .intro {
+  display: none;
+}
+@keyframes intro-out {
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+/* ---------- pages légales ---------- */
+.todo {
+  display: inline;
+  padding: 0.05em 0.4em;
+  border-radius: 0.35em;
+  background: rgb(243 199 102 / 0.14);
+  color: var(--color-mozza);
+  font-weight: 700;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.legal h2 {
+  margin-top: 3.2rem;
+  margin-bottom: 1rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  line-height: 1.05;
+}
+.legal p,
+.legal li {
+  color: rgb(244 235 221 / 0.78);
+  line-height: 1.7;
+}
+.legal p + p {
+  margin-top: 1rem;
+}
+.legal ul {
+  display: grid;
+  gap: 0.9rem;
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+.legal li::marker {
+  color: var(--color-tomato);
+}
+.legal strong {
+  color: var(--color-cream);
+}
+.legal a {
+  color: var(--color-cream);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-color: rgb(243 199 102 / 0.6);
+}
+.legal a:hover {
+  text-decoration-color: var(--color-mozza);
+}
+.legal dl {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  border-top: 1px solid var(--color-line);
+}
+.legal dt,
+.legal dd {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.legal dt {
+  padding-right: 1.5rem;
+  color: var(--color-faint);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .legal dl {
+    grid-template-columns: 1fr;
+  }
+  .legal dt {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+}
+
+/* barre de catégories : juste sous l'en-tête, ou tout en haut quand il se cache */
+.menu-tabs {
+  top: 4.5rem;
+  transition: top 0.5s var(--ease-out-expo);
+}
+html[data-header="hidden"] .menu-tabs {
+  top: 0;
+}
+@media (max-width: 639px) {
+  .anatomy-pill {
+    top: -1.15rem;
+    left: 1.1rem;
+    width: max-content;
+    max-width: 46vw;
+    padding: 0.4rem 0.65rem 0.45rem;
+    white-space: normal;
+    border-radius: 0.8rem;
+  }
+  .anatomy-label[data-side="left"] .anatomy-pill {
+    right: 1.1rem;
+  }
+}
+
+/* rangées défilantes (onglets, filtres) : le bord droit s'estompe pour signaler la suite */
+.scroll-fade {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  padding-right: 2.5rem;
+}
+
+/* grand chiffre décoratif des offres */
+.offer-num::before {
+  content: attr(data-num);
+}
+
+/* braises du hero : elles arrivent en douceur une fois la page posée */
+.ember-in {
+  animation: ember-in 2s var(--ease-soft) both;
+}
+@keyframes ember-in {
+  from {
+    opacity: 0;
+  }
+}
