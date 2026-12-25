@@ -62,7 +62,7 @@ function ChapterMedia({ photos, horizontal }: { photos: Photo[]; horizontal: boo
         {photos.map((p, i) => (
           <figure key={p.src} className={`relative overflow-hidden rounded-2xl ${i === 1 ? 'translate-y-6' : ''}`} style={{ maxWidth: p.w }}>
             <Image src={p.src} alt={p.alt} width={p.w} height={p.h} sizes={`${p.w}px`} className="h-auto w-full" />
-            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-night/80 to-transparent p-3 text-[0.65rem] font-bold uppercase tracking-[0.2em]">
+            <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-night/80 to-transparent p-3 text-[0.7rem] font-bold uppercase tracking-[0.2em]">
               {p.caption}
             </figcaption>
           </figure>
@@ -93,15 +93,28 @@ export function Story() {
     () => {
       if (!horizontal || !track.current) return
       const distance = () => track.current!.scrollWidth - window.innerWidth
+      // a little less scroll than track: the chapters glide by without dragging on
+      const length = () => distance() * 0.82
+      // one chapter at a time: every panel is one screen wide, the one in the middle is lit, its neighbours dim
+      const panels = gsap.utils.toArray<HTMLElement>('[data-chapter]', track.current)
+      const light = () => {
+        const x = Number(gsap.getProperty(track.current, 'x')) || 0
+        const w = window.innerWidth
+        panels.forEach((el, i) => {
+          const d = Math.abs(i + x / w)
+          el.style.opacity = (1 - Math.min(1, Math.max(0, (d - 0.18) / 0.5)) * 0.85).toFixed(3)
+        })
+      }
       const scroll = gsap.to(track.current, {
         x: () => -distance(),
         ease: 'none',
+        onUpdate: light,
         scrollTrigger: {
           trigger: section.current,
           start: 'top top',
-          end: () => `+=${distance()}`,
+          end: () => `+=${length()}`,
           pin: true,
-          scrub: 0.8,
+          scrub: 1.2,
           invalidateOnRefresh: true,
           anticipatePin: 1,
         },
@@ -123,14 +136,17 @@ export function Story() {
           yPercent: 40,
           autoAlpha: 0,
           ease: 'power2.out',
-          scrollTrigger: { trigger: el, containerAnimation: scroll, start: 'left 85%', end: 'left 45%', scrub: true },
+          scrollTrigger: { trigger: el, containerAnimation: scroll, start: 'left 92%', end: 'left 40%', scrub: true },
         })
       })
       gsap.to('[data-story-progress]', {
         scaleX: 1,
         ease: 'none',
-        scrollTrigger: { trigger: section.current, start: 'top top', end: () => `+=${distance()}`, scrub: true },
+        scrollTrigger: { trigger: section.current, start: 'top top', end: () => `+=${length()}`, scrub: true },
       })
+      light()
+      // back to the stacked layout (narrow window): no panel stays dimmed
+      return () => panels.forEach((el) => el.style.removeProperty('opacity'))
     },
     { scope: section, dependencies: [horizontal], revertOnUpdate: true },
   )
@@ -139,28 +155,29 @@ export function Story() {
     <section ref={section} id="histoire" aria-labelledby="histoire-titre" className="relative overflow-hidden bg-ink">
       <div
         ref={track}
-        className={horizontal ? 'flex h-[100svh] w-max items-center gap-[6vw] pl-[6vw] pr-[10vw]' : 'grid gap-24 px-5 py-28 sm:px-8 sm:py-36'}
+        className={horizontal ? 'flex h-[100svh] w-max items-center' : 'grid gap-32 px-5 py-32 sm:px-8 sm:py-44'}
       >
-        <div className={horizontal ? 'w-[38vw] shrink-0' : 'max-w-3xl'}>
+        <div data-chapter className={horizontal ? 'flex h-full w-screen shrink-0 flex-col justify-center px-[8vw] will-change-[opacity]' : 'max-w-3xl'}>
           <p className="eyebrow flex items-center gap-3 text-mozza">
             <span className="h-px w-8 bg-mozza" /> Histoire
           </p>
           <SplitReveal as="h2" id="histoire-titre" className="font-display mt-5 text-[clamp(2.8rem,6vw,6.6rem)] leading-[0.9]">
             De la pâte <em className="text-mozza">à la dégustation.</em>
           </SplitReveal>
-          <p className="mt-6 max-w-md text-muted">
-            Cinq étapes, du plan de travail à votre table. {horizontal ? 'Continuez de défiler : l’histoire glisse de côté.' : ''}
+          <p className="mt-6 max-w-md text-lg text-muted">
+            Cinq étapes, du plan de travail à votre table. {horizontal ? 'Continuez de défiler : une étape par écran.' : ''}
           </p>
         </div>
 
         {CHAPTERS.map((c) => (
           <article
             key={c.n}
-            className={horizontal ? 'grid w-[72vw] shrink-0 grid-cols-[1fr_1.15fr] items-center gap-[4vw]' : 'grid gap-8 lg:grid-cols-2 lg:items-center'}
+            data-chapter
+            className={horizontal ? 'grid h-full w-screen shrink-0 grid-cols-[1fr_1.1fr] items-center gap-[6vw] px-[8vw] will-change-[opacity]' : 'grid gap-10 lg:grid-cols-2 lg:items-center'}
             aria-labelledby={`chap-${c.n}`}
           >
             <div data-chapter-title>
-              <p className="font-display text-[clamp(5rem,11vw,10rem)] leading-none text-outline">{c.n}</p>
+              <p className="font-display text-[clamp(3.6rem,9vw,8.5rem)] leading-none text-outline">{c.n}</p>
               <h3 id={`chap-${c.n}`} className="font-display mt-2 text-[clamp(2.2rem,4vw,3.8rem)] leading-[0.95]">
                 {c.title}, <em className="text-mozza">{c.accent}</em>
               </h3>

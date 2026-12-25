@@ -43,8 +43,8 @@ export function SplitReveal({
           const targets = by === 'chars' ? self.chars : by === 'words' ? self.words : self.lines
           return gsap.from(targets, {
             yPercent: 115,
-            rotate: by === 'lines' ? 2.5 : 0,
-            duration: by === 'chars' ? 1.1 : 1.15,
+            rotate: by === 'lines' ? 1.5 : 0,
+            duration: by === 'chars' ? 1.2 : 1.4,
             ease: 'expo.out',
             stagger: stagger ?? (by === 'chars' ? 0.035 : by === 'words' ? 0.05 : 0.11),
             delay,

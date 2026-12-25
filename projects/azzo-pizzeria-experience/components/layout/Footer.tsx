@@ -20,6 +20,7 @@ export function Footer() {
         <div>
           <Wordmark />
           <p className="mt-5 max-w-sm text-muted">{SITE.tagline}</p>
+          <p className="mt-3 max-w-sm text-sm text-faint">{SITE.about}</p>
           <p className="mt-4 text-sm text-faint">
             {SITE.address.street}, {SITE.address.postalCode} {SITE.address.city}
             <br />
@@ -62,7 +63,7 @@ export function Footer() {
         <div className="text-xs leading-relaxed text-faint">
           <p className="font-semibold text-muted">Images</p>
           <p className="mt-2">
-            Film et certains visuels générés par IA d’après notre Végétarienne : visuels non contractuels. Photos signalées « réelles » : AZZO PIZZERIA.
+            Film et certains visuels générés par IA d’après notre Végétarienne : visuels non contractuels. Photos signalées « réelles » : AZZO PIZZERIA.
           </p>
           <p className="mt-2">
             Photos d’illustration (licence Unsplash) : {Object.values(STORY_PHOTOS).map((p) => p.credit?.replace(' / Unsplash', '')).join(', ')}. {SPRITE_CREDITS.join(' · ')}.

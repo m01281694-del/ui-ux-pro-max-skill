@@ -4,8 +4,12 @@ Site vitrine cinématique et interactif d’AZZO PIZZERIA (Les Pennes-Mirabeau) 
 film d’ouverture, pizza qui se décompose ingrédient par ingrédient, fromage qui file au défilement,
 histoire en défilement horizontal, carte interactive avec panier, galerie et accès.
 
-Le site d’origine (statique) reste dans `../azzo-pizzeria`. Celui-ci est une version séparée,
-non indexée par les moteurs de recherche tant qu’elle n’est pas l’adresse officielle.
+Ce site a remplacé l’ancien site statique à l’adresse azzo-pizzeria.vercel.app (projet Vercel
+`azzo-pizzeria`) ; le code de l’ancien reste dans `../azzo-pizzeria`. Ses anciennes adresses
+(`/index.html`, `/mentions-legales.html`, `/confidentialite.html`, images de partage, icônes) sont
+redirigées dans `next.config.ts`, et ses ancres (`#contact`, `#pizzas`, `#pizza-du-mois`…) mènent à
+la bonne section. Comme l’ancien, il n’est pas indexé par les moteurs de recherche tant que ce
+n’est pas demandé.
 
 ## Démarrer
 
@@ -23,6 +27,10 @@ npm run build && npm start
 
 Next.js 16 (App Router, Turbopack) · React 19 · TypeScript · Tailwind CSS 4 · GSAP 3
 (ScrollTrigger, SplitText) · Lenis · Motion · Three.js + React Three Fiber + Drei · Zod · Lucide.
+
+Polices : Bodoni Moda (titres) et Manrope (texte). Le signe € est toujours dessiné avec Manrope
+(`app/fonts/manrope-euro.woff2`, 1 Ko, U+20AC seulement) : dans Bodoni Moda ses barres sont des
+filets et « 9 € » se lisait « 9 C ».
 
 ## Où modifier les informations réelles
 
@@ -98,6 +106,9 @@ configuré : le site ne prétend jamais qu’une commande est partie.
 - Clavier : lien d’évitement, focus visible, dialogues (panier, personnalisation, galerie) avec
   piège du focus, Échap et retour du focus.
 - Contrastes vérifiés (axe-core : 0 violation sur l’accueil, les dialogues et les pages légales).
+- Fluidité : aucun flou d’arrière-plan ni mode de fusion recalculé à chaque image au-dessus du film,
+  de la scène 3D ou des cartes ; résolution de la scène 3D réglée selon l’appareil (de 1 à 1,75) ;
+  braises 3D sur ordinateur seulement ; défilement et scènes amortis (Lenis, GSAP).
 
 ## SEO et indexation
 
@@ -121,8 +132,9 @@ public/         film (AV1 / HEVC / H.264, carré et large), images, détourages,
 
 ## Vérifications faites
 
-TypeScript, ESLint et build sans erreur ; 71 tests de comportement (intro, navigation, carte, filtres,
+TypeScript, ESLint et build sans erreur ; 80 tests de comportement (intro, navigation, carte, filtres,
 recherche, personnalisation, panier, récapitulatif, confidentialité, galerie, carte Google après
-consentement, piège du focus au clavier, mouvement réduit, sans WebGL, pages légales, 404, API, robots) ; 5 tailles d’écran sans
-erreur ni débordement horizontal ; axe-core sans violation ; Lighthouse ordinateur : performance 91,
-accessibilité 100, bonnes pratiques 100.
+consentement, piège du focus au clavier, mouvement réduit, sans WebGL, pages légales, 404, API, robots,
+anciennes adresses et ancres du premier site) ; 5 tailles d’écran sans erreur ni débordement horizontal ;
+axe-core sans violation ; Lighthouse en ligne : ordinateur performance 93, mobile 73, accessibilité et
+bonnes pratiques 100.

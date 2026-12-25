@@ -10,15 +10,19 @@ export const SITE = {
   tagline: 'Des pizzas généreuses et croustillantes, à savourer tous les soirs.',
   everyPizza: 'Toutes nos pizzas sont composées d’olives dénoyautées et d’origan.',
   supplement: 'Supplément ingrédient : 1 €.',
-  pricesNote: 'Prix en euros TTC. Allergènes : renseignez-vous auprès de l’équipe au moment de votre commande.',
+  pricesNote: 'Prix en euros TTC. Allergènes : renseignez-vous auprès de l’équipe au moment de votre commande.',
   alcoholNotice:
     "L'abus d'alcool est dangereux pour la santé, à consommer avec modération. Vente d'alcool interdite aux mineurs.",
   address: {
     street: '159 avenue François-Mitterrand',
     postalCode: '13170',
     city: 'Les Pennes-Mirabeau',
+    department: 'Bouches-du-Rhône',
+    region: "Provence-Alpes-Côte d'Azur",
     country: 'FR',
   },
+  /** Présentation reprise du site précédent (pied de page, fiche Google). */
+  about: 'Pizzeria à emporter et en livraison aux Pennes-Mirabeau (13170), Bouches-du-Rhône. Pizzas sauce tomate et crème fraîche, tous les soirs de 17h à 23h.',
   phones: [
     { display: '04 58 28 73 42', tel: '+33458287342' },
     { display: '06 51 42 25 91', tel: '+33651422591' },
@@ -37,7 +41,7 @@ export const MAPS = {
   /** Carte intégrée : chargée uniquement après un clic de l'utilisateur. */
   embed: `https://www.google.com/maps?q=${mapQuery}&output=embed`,
   consent:
-    'La carte est fournie par Google Maps : en l’affichant, vous acceptez le chargement de contenus Google, susceptibles de déposer des cookies.',
+    'La carte est fournie par Google Maps : en l’affichant, vous acceptez le chargement de contenus Google, susceptibles de déposer des cookies.',
 } as const
 
 /** Offres communiquées par l'établissement (texte exact, aucune remise automatique). */

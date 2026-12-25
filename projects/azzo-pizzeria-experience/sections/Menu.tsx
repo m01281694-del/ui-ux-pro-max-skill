@@ -46,7 +46,7 @@ export function Menu() {
   const reset = () => menuStore.set((s) => ({ ...s, ingredient: null, query: '' }))
 
   return (
-    <section id="carte" aria-labelledby="carte-titre" className="relative bg-night py-28 sm:py-36">
+    <section id="carte" aria-labelledby="carte-titre" className="relative bg-night py-32 sm:py-44">
       <div className="mx-auto max-w-[1600px] px-5 sm:px-8">
         <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
@@ -63,7 +63,7 @@ export function Menu() {
         </div>
 
         {/* catégories */}
-        <div className="menu-tabs sticky z-30 -mx-5 mt-14 border-y border-line bg-night/88 px-5 py-3 backdrop-blur-xl sm:-mx-8 sm:px-8">
+        <div className="menu-tabs sticky z-30 -mx-5 mt-14 border-y border-line bg-night/95 px-5 py-3 sm:-mx-8 sm:px-8">
           <div role="tablist" aria-label="Catégories" className="scroll-fade flex gap-1 overflow-x-auto [scrollbar-width:none]">
             <LayoutGroup id="tabs">
               {CATEGORIES.map((c) => {
@@ -161,7 +161,7 @@ export function Menu() {
               )}
             </div>
           ) : (
-            <motion.ul layout={!reduce} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <motion.ul layout={!reduce} className="grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
               <AnimatePresence initial={false} mode="popLayout">
                 {items.map((item) => (
                   <motion.li
@@ -208,7 +208,7 @@ function ItemCard({ item, onCustomize }: { item: MenuItem; onCustomize: () => vo
 
   return (
     <article
-      className={`group relative flex h-full flex-col overflow-hidden rounded-[1.6rem] border p-6 transition-[border-color,background-color,transform] duration-500 hover:-translate-y-1 ${
+      className={`group relative flex h-full flex-col overflow-hidden rounded-[1.6rem] border p-6 transition-[border-color,background-color,transform] duration-500 hover:-translate-y-1 sm:p-7 ${
         item.special
           ? 'border-mozza/40 bg-[radial-gradient(120%_100%_at_100%_0%,rgb(243_199_102/0.16),transparent_60%)]'
           : 'border-line bg-cream/[0.025] hover:border-cream/25 hover:bg-cream/[0.045]'

@@ -129,7 +129,7 @@ export default function EmberField({ active, dense = true }: { active: boolean; 
   return (
     <Canvas
       className="!absolute inset-0"
-      dpr={[1, 1.75]}
+      dpr={[1, 1.25]}
       gl={{ antialias: false, alpha: true, powerPreference: 'high-performance' }}
       camera={{ position: [0, 0, 8], fov: 45 }}
       frameloop={active ? 'always' : 'never'}
@@ -137,7 +137,7 @@ export default function EmberField({ active, dense = true }: { active: boolean; 
       eventPrefix="client"
       aria-hidden="true"
     >
-      <Particles count={dense ? 1400 : 520} paused={!active} />
+      <Particles count={dense ? 900 : 420} paused={!active} />
     </Canvas>
   )
 }

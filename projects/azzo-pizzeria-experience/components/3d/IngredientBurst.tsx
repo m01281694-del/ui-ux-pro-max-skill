@@ -1,8 +1,8 @@
 'use client'
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Environment, Lightformer, useTexture } from '@react-three/drei'
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, type MutableRefObject } from 'react'
+import { Environment, Lightformer, PerformanceMonitor, useTexture } from '@react-three/drei'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
 import * as THREE from 'three'
 import { GROUPS, LAYER_Z, PHASE, PIECES, PIZZA_ELLIPSE, type GroupId, type PieceDef } from '@/data/anatomy'
 import { SPRITES, type SpriteName } from '@/data/sprites'
@@ -403,7 +403,7 @@ function Scene({ progressRef, labelsRef, dragRef, hoveredRef, onHover, compact }
     time.current += dt
     const t = time.current
     // ease the scroll value so trackpad steps never jump
-    smoothP.current += (progressRef.current - smoothP.current) * Math.min(1, dt * 9)
+    smoothP.current += (progressRef.current - smoothP.current) * Math.min(1, dt * 5)
     const p = smoothP.current
     smoothPointer.current.lerp(pointer, Math.min(1, dt * 3))
     dragYaw.current += (dragRef.current - dragYaw.current) * Math.min(1, dt * 6)
@@ -587,10 +587,13 @@ function Scene({ progressRef, labelsRef, dragRef, hoveredRef, onHover, compact }
 }
 
 export default function IngredientBurst({ bridge, active, compact }: { bridge: BurstBridge; active: boolean; compact: boolean }) {
+  // sharpness follows the device: up to 1.75 (desktop) / 1.5 (phone) while frames hold, down to 1 when they drop
+  const top = compact ? 1.5 : 1.75
+  const [dpr, setDpr] = useState(compact ? 1.25 : 1.5)
   return (
     <Canvas
       className="!absolute inset-0"
-      dpr={compact ? [1, 1.5] : [1, 1.75]}
+      dpr={[1, dpr]}
       flat
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       camera={{ position: [0, 0, CAM_Z], fov: FOV, near: 0.1, far: 60 }}
@@ -599,6 +602,7 @@ export default function IngredientBurst({ bridge, active, compact }: { bridge: B
       eventPrefix="client"
       aria-hidden="true"
     >
+      <PerformanceMonitor flipflops={3} onIncline={() => setDpr(top)} onDecline={() => setDpr(1)} onFallback={() => setDpr(1)} />
       <Suspense fallback={null}>
         <Scene {...bridge} compact={compact} />
       </Suspense>

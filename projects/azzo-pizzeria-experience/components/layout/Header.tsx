@@ -56,7 +56,7 @@ export function Header() {
       <header
         className={`fixed inset-x-0 top-0 z-[90] transition-[transform,background-color,border-color] duration-500 ease-[var(--ease-out-expo)] ${
           hidden ? '-translate-y-full' : 'translate-y-0'
-        } ${solid ? 'border-b border-line bg-night/72 backdrop-blur-xl' : 'border-b border-transparent bg-transparent'}`}
+        } ${solid ? 'border-b border-line bg-night/92' : 'border-b border-transparent bg-transparent'}`}
       >
         <div className="mx-auto flex h-[4.5rem] max-w-[1600px] items-center gap-6 px-5 sm:px-8">
           <a href="#top" className="shrink-0" aria-label="AZZO PIZZERIA, retour en haut">

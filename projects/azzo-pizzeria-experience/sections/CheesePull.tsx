@@ -11,10 +11,15 @@ import { useInView } from '@/hooks/useInView'
 import { useConstrainedNetwork } from '@/hooks/useNetwork'
 import { useReducedMotion } from '@/hooks/useMediaQuery'
 import { SplitReveal } from '@/components/animations/SplitReveal'
+import { CHEAPEST_PIZZA, PIZZAS } from '@/data/menu'
+import { formatPrice } from '@/lib/format'
 
 const START = FILM.shots[1]!.start + 0.03
 const END = FILM.shots[1]!.end - 0.05
 const WORD = 'FILANT'
+// the captions state facts of the menu, counted from the data
+const TOMATO = PIZZAS.filter((p) => p.category === 'tomate').length
+const CREAM = PIZZAS.filter((p) => p.category === 'creme').length
 
 export function CheesePull() {
   const reduce = useReducedMotion()
@@ -28,8 +33,6 @@ function CheeseScrub() {
   const video = useRef<HTMLVideoElement>(null)
   const word = useRef<HTMLSpanElement>(null)
   const pivot = useRef<HTMLSpanElement>(null)
-  const time = useRef<HTMLSpanElement>(null)
-  const bar = useRef<HTMLSpanElement>(null)
   const nearby = useInView(section, '1400px 0px')
   const visible = useInView(section, '0px')
   const { source } = useFilmSource(nearby)
@@ -66,7 +69,7 @@ function CheeseScrub() {
       })
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: section.current, start: 'top top', end: 'bottom bottom', scrub: 0.35 },
+        scrollTrigger: { trigger: section.current, start: 'top top', end: 'bottom bottom', scrub: 0.8 },
       })
       tl.fromTo(word.current, { scale: 1 }, { scale: 42, duration: 0.22, ease: 'power2.in' }, 0)
         .to('[data-knockout]', { opacity: 0, duration: 0.03 }, 0.19)
@@ -76,6 +79,7 @@ function CheeseScrub() {
         .fromTo('[data-c-cap="2"]', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.05 }, 0.5)
         .to('[data-c-cap="2"]', { autoAlpha: 0, y: -40, duration: 0.05 }, 0.7)
         .fromTo('[data-c-cap="3"]', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.05 }, 0.74)
+        .fromTo('[data-c-scrim]', { opacity: 0 }, { opacity: 1, duration: 0.06 }, 0.7)
         .fromTo('[data-c-ui]', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.2)
         .to('[data-c-film]', { scale: 1.08, duration: 0.8 }, 0.2)
     },
@@ -88,18 +92,15 @@ function CheeseScrub() {
     if (!v || !visible) return
     let raf = 0
     let cur = target.current
-    const loop = () => {
-      cur += (target.current - cur) * 0.22
+    let last = performance.now()
+    const loop = (now: number) => {
+      // time-based easing: the film glides to the scroll position at the same pace on every screen
+      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000))
+      last = now
+      cur += (target.current - cur) * (1 - Math.exp(-dt * 7))
       const t = frameTime(cur)
       if (!v.seeking && v.readyState >= 1 && Math.abs(v.currentTime - t) > 0.5 / FILM.fps) {
         v.currentTime = t
-      }
-      const f = (cur - START) / (END - START)
-      if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, Math.max(0, f)).toFixed(4)})`
-      if (time.current) {
-        const s = Math.floor(cur)
-        const fr = Math.floor((cur - s) * 24)
-        time.current.textContent = `00:00:${String(s).padStart(2, '0')}:${String(fr).padStart(2, '0')}`
       }
       raf = requestAnimationFrame(loop)
     }
@@ -141,6 +142,7 @@ function CheeseScrub() {
           )}
         </div>
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgb(10_8_6/0.7)_100%)]" />
+        <div data-c-scrim className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-night/95 via-night/75 to-transparent opacity-0" />
 
         {/* knockout: the film shows only through the letters, then the « I » swallows the screen */}
         <div data-knockout className="knockout absolute inset-0 grid place-items-center overflow-hidden bg-night">
@@ -163,30 +165,24 @@ function CheeseScrub() {
         </div>
 
         <div className="pointer-events-none absolute inset-0 z-10 mx-auto max-w-[1600px] px-5 sm:px-8">
-          <p data-c-cap="1" className="font-display invisible absolute left-5 top-[22%] max-w-md text-[clamp(2.4rem,5.5vw,5rem)] leading-[0.95] sm:left-8">
-            Tout juste <em className="text-mozza">sortie.</em>
+          <p data-c-cap="1" className="font-display invisible absolute left-5 top-[22%] max-w-md text-[clamp(2.4rem,5.5vw,5rem)] leading-[0.95] [text-shadow:0_2px_30px_rgb(10_8_6/0.75)] sm:left-8">
+            {TOMATO} pizzas <em className="text-mozza">base tomate.</em>
           </p>
-          <p data-c-cap="2" className="font-display invisible absolute right-5 top-[30%] max-w-md text-right text-[clamp(2.4rem,5.5vw,5rem)] leading-[0.95] sm:right-8">
-            Le fromage <em className="text-mozza">file.</em>
+          <p data-c-cap="2" className="font-display invisible absolute right-5 top-[30%] max-w-md text-right text-[clamp(2.4rem,5.5vw,5rem)] leading-[0.95] [text-shadow:0_2px_30px_rgb(10_8_6/0.75)] sm:right-8">
+            {CREAM} pizzas <em className="text-mozza">base crème.</em>
           </p>
-          <p data-c-cap="3" className="font-display invisible absolute bottom-[22%] left-1/2 w-full -translate-x-1/2 px-5 text-center text-[clamp(2.4rem,6vw,5.6rem)] leading-[0.95]">
-            Une part… <em className="text-tomato-soft">puis une autre.</em>
-          </p>
+          <div data-c-cap="3" className="invisible absolute bottom-[20%] left-1/2 flex w-full -translate-x-1/2 flex-col items-center gap-7 px-5 text-center">
+            <p className="font-display text-[clamp(2.4rem,6vw,5.6rem)] leading-[0.95]">
+              Dès {formatPrice(CHEAPEST_PIZZA)} <em className="text-tomato-soft">la pizza.</em>
+            </p>
+            <a href="#carte" className="btn btn-light pointer-events-auto h-14 px-7 text-base">
+              Voir la carte
+            </a>
+          </div>
         </div>
 
-        <div data-c-ui className="pointer-events-none invisible absolute inset-x-0 bottom-0 z-10 mx-auto flex max-w-[1600px] items-end justify-between gap-6 px-5 pb-6 sm:px-8 sm:pb-8">
-          <p className="max-w-[16rem] text-[0.68rem] leading-snug text-cream/60">{FILM.disclosure}</p>
-          <div className="w-48 shrink-0 sm:w-64">
-            <div className="flex justify-between gap-3 whitespace-nowrap text-[0.62rem] font-bold uppercase tracking-[0.16em] text-cream/70 sm:text-[0.65rem] sm:tracking-[0.2em]">
-              <span>Plan 2</span>
-              <span ref={time} className="tabular-nums">
-                00:00:04:09
-              </span>
-            </div>
-            <span className="mt-2 block h-[3px] overflow-hidden rounded-full bg-cream/20">
-              <span ref={bar} className="block h-full origin-left scale-x-0 bg-mozza" />
-            </span>
-          </div>
+        <div data-c-ui className="pointer-events-none invisible absolute inset-x-0 bottom-0 z-10 mx-auto max-w-[1600px] px-5 pb-6 sm:px-8 sm:pb-8">
+          <p className="max-w-[18rem] text-[0.75rem] leading-snug text-cream/70">{FILM.disclosure}</p>
         </div>
       </div>
     </section>
@@ -201,8 +197,16 @@ function CheeseStatic() {
           <span className="h-px w-8 bg-mozza" /> Le film
         </p>
         <SplitReveal as="h2" id="fromage-titre" className="font-display mt-4 text-[clamp(2.4rem,6vw,5.4rem)] leading-[0.95]">
-          Le fromage qui file. <em className="text-mozza">Une part… puis une autre.</em>
+          Le fromage qui file. <em className="text-mozza">Dès {formatPrice(CHEAPEST_PIZZA)} la pizza.</em>
         </SplitReveal>
+        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <p className="text-lg text-muted">
+            {TOMATO} pizzas base tomate, {CREAM} pizzas base crème.
+          </p>
+          <a href="#carte" className="btn btn-light h-12 px-6">
+            Voir la carte
+          </a>
+        </div>
         <figure className="relative mt-10 aspect-[16/9] overflow-hidden rounded-[2rem]">
           <Image src={AI.still!.src} alt={AI.still!.alt} fill sizes="(min-width: 1600px) 1540px, 100vw" className="object-cover" />
           <figcaption className="absolute bottom-3 left-4 text-[0.7rem] text-cream/70">{FILM.disclosure}</figcaption>

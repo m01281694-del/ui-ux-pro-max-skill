@@ -1,9 +1,9 @@
 import type { NextConfig } from 'next'
 
 /**
- * Version « expérience » d'AZZO PIZZERIA.
- * Tant que ce site n'est pas l'adresse officielle, il reste hors des moteurs de recherche
- * (NEXT_PUBLIC_SITE_INDEXABLE=true pour l'ouvrir à l'indexation).
+ * Site AZZO PIZZERIA (remplace le site statique précédent).
+ * Comme le précédent, il reste hors des moteurs de recherche tant qu'il n'a pas son nom de domaine
+ * officiel (NEXT_PUBLIC_SITE_INDEXABLE=true pour l'ouvrir à l'indexation).
  */
 const indexable = process.env.NEXT_PUBLIC_SITE_INDEXABLE === 'true'
 
@@ -26,6 +26,18 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ['lucide-react'],
+  },
+  // addresses of the previous static site keep working
+  async redirects() {
+    return [
+      { source: '/index.html', destination: '/', permanent: true },
+      { source: '/mentions-legales.html', destination: '/mentions-legales', permanent: true },
+      { source: '/confidentialite.html', destination: '/confidentialite', permanent: true },
+      { source: '/site.webmanifest', destination: '/manifest.webmanifest', permanent: true },
+      { source: '/assets/og-image.jpg', destination: '/img/og-devanture.jpg', permanent: true },
+      { source: '/assets/apple-touch-icon.png', destination: '/apple-icon.jpg', permanent: true },
+      { source: '/assets/icon-512.png', destination: '/icon.jpg', permanent: true },
+    ]
   },
   async headers() {
     return [

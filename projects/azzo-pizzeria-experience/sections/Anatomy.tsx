@@ -33,8 +33,13 @@ const HINTS = Object.fromEntries(
   }),
 ) as Record<GroupId, string>
 
+/** « Cinq ingrédients… », counted from the menu's own composition of the Végétarienne. */
+const WORDS = ['Zéro', 'Un', 'Deux', 'Trois', 'Quatre', 'Cinq', 'Six', 'Sept', 'Huit', 'Neuf', 'Dix']
+const VEGE_COUNT = (VEGETARIENNE.description ?? '').replace(/\.$/, '').split(',').filter((x) => x.trim()).length
+const VEGE_BASE = VEGETARIENNE.category === 'creme' ? 'crème fraîche' : 'tomate'
+
 const DISCLOSURE =
-  'Fond, lamelles de poivron et oignons : visuels générés par IA d’après notre Végétarienne · autres ingrédients : photos d’illustration détourées · visuels non contractuels'
+  'Fond, lamelles de poivron et oignons : visuels générés par IA d’après notre Végétarienne · autres ingrédients : photos d’illustration détourées · visuels non contractuels'
 
 function goToMenu(id: GroupId) {
   const g = GROUPS.find((x) => x.id === id)
@@ -76,7 +81,7 @@ function AnatomyImmersive() {
 
   useGSAP(
     () => {
-      const st = { trigger: section.current, start: 'top top', end: 'bottom bottom', scrub: 0.5 }
+      const st = { trigger: section.current, start: 'top top', end: 'bottom bottom', scrub: 1 }
       ScrollTrigger.create({
         trigger: section.current,
         start: 'top top',
@@ -172,7 +177,7 @@ function AnatomyImmersive() {
               <span className="anatomy-dot" />
               <span className="anatomy-pill">
                 <span className="block text-[0.8rem] font-bold leading-tight text-cream sm:text-[0.95rem]">{g.label}</span>
-                <span className="block text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-mozza sm:text-[0.68rem]">{HINTS[g.id]}</span>
+                <span className="hidden text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-mozza sm:block">{HINTS[g.id]}</span>
               </span>
             </button>
           ))}
@@ -182,28 +187,28 @@ function AnatomyImmersive() {
         <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-[1600px] flex-col px-5 pb-10 pt-28 sm:px-8">
           <div data-a-intro className="max-w-3xl">
             <p className="eyebrow flex items-center gap-3 text-mozza">
-              <span className="h-px w-8 bg-mozza" /> Anatomie
+              <span className="h-px w-8 bg-mozza" /> Base {VEGE_BASE} · {formatPrice(VEGETARIENNE.price)}
             </p>
             <h2 id="anatomie-titre" className="font-display mt-4 text-[clamp(2.8rem,7.4vw,7rem)] leading-[0.9]">
               La Végétarienne,
               <br />
               <em className="text-mozza">ingrédient par ingrédient.</em>
             </h2>
-            <p className="mt-5 max-w-md text-cream/80">Faites défiler : la pizza se décompose sous vos yeux.</p>
+            <p className="mt-5 max-w-md text-cream/80">Faites défiler : la pizza se décompose sous vos yeux.</p>
           </div>
 
-          <div className="relative mt-auto h-28 max-w-xl">
-            <p data-a-cap="1" className="font-display invisible absolute bottom-0 text-[clamp(1.45rem,3.6vw,3.2rem)] leading-[1.02]">
-              Tout ce qu’il y a <em className="text-tomato-soft">dedans.</em>
+          <div className="relative mt-auto h-32 max-w-lg">
+            <p data-a-cap="1" className="font-display invisible absolute bottom-0 rounded-2xl bg-night/80 px-5 py-4 text-[clamp(1.4rem,2.9vw,2.7rem)] leading-[1.04] sm:px-6">
+              {WORDS[VEGE_COUNT] ?? VEGE_COUNT} ingrédients <em className="text-tomato-soft">sur une base {VEGE_BASE}.</em>
             </p>
-            <p data-a-cap="2" className="font-display invisible absolute bottom-0 text-[clamp(1.45rem,3.6vw,3.2rem)] leading-[1.02]">
-              {desktop ? 'Survolez, glissez, cliquez :' : 'Touchez une étiquette :'} <em className="text-mozza">chaque ingrédient mène à la carte.</em>
+            <p data-a-cap="2" className="font-display invisible absolute bottom-0 rounded-2xl bg-night/80 px-5 py-4 text-[clamp(1.4rem,2.9vw,2.7rem)] leading-[1.04] sm:px-6">
+              {desktop ? 'Cliquez sur un ingrédient\u00a0:' : 'Touchez un ingrédient\u00a0:'} <em className="text-mozza">la carte montre les pizzas qui en ont.</em>
             </p>
-            <p data-a-cap="3" className="font-display invisible absolute bottom-0 text-[clamp(1.45rem,3.6vw,3.2rem)] leading-[1.02]">
-              Et tout retombe <em className="text-tomato-soft">à sa place.</em>
+            <p data-a-cap="3" className="font-display invisible absolute bottom-0 rounded-2xl bg-night/80 px-5 py-4 text-[clamp(1.4rem,2.9vw,2.7rem)] leading-[1.04] sm:px-6">
+              {formatPrice(VEGETARIENNE.price)}, <em className="text-tomato-soft">à emporter ou en livraison.</em>
             </p>
           </div>
-          <p className="mt-4 max-w-2xl text-[0.68rem] leading-snug text-cream/65">{DISCLOSURE}</p>
+          <p className="mt-4 max-w-2xl text-[0.72rem] leading-snug text-cream/70">{DISCLOSURE}</p>
         </div>
 
         {/* final card */}
@@ -309,11 +314,11 @@ function AnatomyStatic({ animate }: { animate: boolean }) {
 function FinalCard() {
   const item = VEGETARIENNE
   return (
-    <article className="pointer-events-auto w-full max-w-[34rem] rounded-[1.75rem] border border-cream/12 bg-ink/85 p-4 shadow-[0_30px_80px_rgb(0_0_0/0.6)] backdrop-blur-xl sm:p-5">
+    <article className="pointer-events-auto w-full max-w-[34rem] rounded-[1.75rem] border border-cream/12 bg-ink/95 p-4 shadow-[0_30px_80px_rgb(0_0_0/0.6)] sm:p-5">
       <div className="flex gap-4 sm:gap-5">
         <div className="relative size-28 shrink-0 overflow-hidden rounded-2xl sm:size-36">
           <Image src={REAL.vegetarienne!.src} alt={REAL.vegetarienne!.alt} fill sizes="144px" className="object-cover" />
-          <span className="absolute bottom-1.5 left-1.5 rounded-full bg-night/70 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wider text-cream backdrop-blur">
+          <span className="absolute bottom-1.5 left-1.5 rounded-full bg-night/80 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wider text-cream">
             Photo réelle
           </span>
         </div>

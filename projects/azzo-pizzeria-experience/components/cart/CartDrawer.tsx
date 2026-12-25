@@ -330,7 +330,7 @@ export function CartDrawer() {
               {step === 'infos' && (
                 <form id="infos-form" noValidate onSubmit={submitInfos} className="grid gap-4">
                   <p className="text-sm text-muted">
-                    Ces informations restent sur votre appareil : elles servent seulement à préparer le récapitulatif à lire au téléphone.
+                    Ces informations restent sur votre appareil : elles servent seulement à préparer le récapitulatif à lire au téléphone.
                   </p>
                   <Field label="Nom" error={errors.name} errId={`${titleId}-name-err`}>
                     <input className="field" autoComplete="name" required {...field('name')} />
@@ -411,14 +411,14 @@ export function CartDrawer() {
                   <div className="flex gap-3 rounded-2xl border border-line p-4 text-sm text-muted">
                     <Info className="mt-0.5 size-4 shrink-0 text-mozza" aria-hidden="true" />
                     <p>
-                      La commande se passe par téléphone : appelez la pizzeria et lisez ce récapitulatif. Elle vous confirme la commande, le
+                      La commande se passe par téléphone : appelez la pizzeria et lisez ce récapitulatif. Elle vous confirme la commande, le
                       délai et le montant. Aucun paiement en ligne.
                     </p>
                   </div>
                   {sendState === 'sent' && <p role="status" className="text-sm text-mozza">Commande transmise à la pizzeria.</p>}
                   {sendState === 'unavailable' && (
                     <p role="status" className="text-sm text-tomato-soft">
-                      La commande en ligne n’est pas disponible : appelez-nous pour la passer.
+                      La commande en ligne n’est pas disponible : appelez-nous pour la passer.
                     </p>
                   )}
                 </div>
@@ -430,7 +430,7 @@ export function CartDrawer() {
               {!ORDERING_ENABLED && step !== 'recap' && count > 0 && (
                 <p className="mb-3 flex items-start gap-2 text-xs text-faint">
                   <Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-                  Commande en ligne pas encore activée : préparez votre panier ici, puis passez-la par téléphone.
+                  Commande en ligne pas encore activée : préparez votre panier ici, puis passez-la par téléphone.
                 </p>
               )}
               {step === 'panier' && count > 0 && (

@@ -13,7 +13,7 @@ export function Visit() {
   const [map, setMap] = useState(false)
   const front = REAL.devanture!
   return (
-    <section id="infos" aria-labelledby="infos-titre" className="relative overflow-hidden bg-ink py-28 sm:py-36">
+    <section id="infos" aria-labelledby="infos-titre" className="relative overflow-hidden bg-ink py-32 sm:py-44">
       <div className="mx-auto max-w-[1600px] px-5 sm:px-8">
         <p className="eyebrow flex items-center gap-3 text-mozza">
           <span className="h-px w-8 bg-mozza" /> Nous trouver
@@ -23,7 +23,7 @@ export function Visit() {
           Mirabeau, <em className="text-mozza">17h–23h.</em>
         </SplitReveal>
 
-        <div className="mt-16 grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <div className="mt-20 grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <div className="grid content-start gap-8">
             <address className="not-italic">
               <p className="flex items-start gap-3 text-xl">

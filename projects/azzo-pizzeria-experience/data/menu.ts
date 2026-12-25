@@ -171,21 +171,8 @@ export const INGREDIENTS: string[] = Array.from(
   new Set(PIZZAS.flatMap((p) => p.ingredients.map((i) => i.replace(/^./, (c) => c.toUpperCase())))),
 ).sort((a, b) => a.localeCompare(b, 'fr'))
 
-/** Filtres rapides : ingrédients les plus demandés, présents dans les compositions de la carte. */
-export const QUICK_FILTERS = [
-  'Mozza',
-  'Fromage de chèvre',
-  'Roquefort',
-  'Champignons',
-  'Poivrons marinés',
-  'Oignons caramélisés',
-  'Jambon cru',
-  'Poulet',
-  'Viande hachée',
-  'Merguez fraîche',
-  'Saumon fumé',
-  'Anchois',
-] as const
+/** Filtres rapides : six ingrédients présents dans les compositions de la carte (la recherche couvre tous les autres). */
+export const QUICK_FILTERS = ['Champignons', 'Fromage de chèvre', 'Jambon cru', 'Poulet', 'Viande hachée', 'Saumon fumé'] as const
 
 export const norm = (s: string) =>
   s

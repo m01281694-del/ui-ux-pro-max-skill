@@ -4,24 +4,14 @@ import Image from 'next/image'
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { AI, REAL, type Photo } from '@/data/media'
+import { REAL, type Photo } from '@/data/media'
 import { lockScroll } from '@/components/providers/SmoothScroll'
 import { SplitReveal } from '@/components/animations/SplitReveal'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { trapTab } from '@/lib/focus'
 
-const PHOTOS: Photo[] = [
-  REAL.vegetarienne!,
-  REAL.gratinee!,
-  REAL.fourCuisson!,
-  AI.still!,
-  REAL.blanche!,
-  REAL.fourSortie!,
-  REAL.champignons!,
-  REAL.boite!,
-  AI.poster!,
-  REAL.devanture!,
-]
+/** Six real photos, none of them already shown further up or down the page as a large image. */
+const PHOTOS: Photo[] = [REAL.vegetarienne!, REAL.gratinee!, REAL.blanche!, REAL.champignons!, REAL.boite!, REAL.fourCuisson!]
 
 const KIND: Record<Photo['kind'], string> = { real: 'Photo réelle', illustration: 'Illustration', ai: 'Image IA' }
 
@@ -44,7 +34,7 @@ export function Gallery() {
   )
 
   return (
-    <section ref={ref} id="galerie" aria-labelledby="galerie-titre" className="relative bg-night py-28 sm:py-36">
+    <section ref={ref} id="galerie" aria-labelledby="galerie-titre" className="relative bg-night py-32 sm:py-44">
       <div className="mx-auto max-w-[1600px] px-5 sm:px-8">
         <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
@@ -55,12 +45,12 @@ export function Gallery() {
               Du four <em className="text-mozza">à votre table.</em>
             </SplitReveal>
           </div>
-          <p className="max-w-sm text-muted">Nos photos, prises chez AZZO, présentées à leur taille d’origine. Les images du film sont signalées.</p>
+          <p className="max-w-sm text-muted">Nos photos, prises chez AZZO, présentées à leur taille d’origine.</p>
         </div>
 
-        <ul className="mt-14 columns-2 gap-3 sm:gap-4 md:columns-3 xl:columns-4">
+        <ul className="mt-16 columns-2 gap-4 sm:gap-6 md:columns-3">
           {PHOTOS.map((p, i) => (
-            <li key={p.src} className="mb-3 break-inside-avoid sm:mb-4">
+            <li key={p.src} className="mb-4 break-inside-avoid sm:mb-6">
               <button
                 type="button"
                 data-tile
@@ -74,7 +64,7 @@ export function Gallery() {
                   alt={p.alt}
                   width={p.w}
                   height={p.h}
-                  sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
+                  sizes="(min-width: 768px) 33vw, 50vw"
                   className="mx-auto h-auto w-full transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
                   style={{ maxWidth: p.kind === 'real' ? p.w : undefined }}
                 />

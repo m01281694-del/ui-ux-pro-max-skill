@@ -16,10 +16,10 @@ export function Offers() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
       gsap.utils.toArray<HTMLElement>('[data-offer]').forEach((el, i) => {
         gsap.from(el, {
-          y: 90,
-          rotate: i ? 2 : -2,
+          y: 70,
+          rotate: i ? 1 : -1,
           autoAlpha: 0,
-          duration: 1.2,
+          duration: 1.5,
           ease: 'expo.out',
           scrollTrigger: { trigger: el, start: 'top 85%', once: true },
         })
@@ -31,7 +31,7 @@ export function Offers() {
   )
 
   return (
-    <section ref={ref} id="offres" aria-labelledby="offres-titre" className="relative overflow-hidden bg-ink py-28 sm:py-36">
+    <section ref={ref} id="offres" aria-labelledby="offres-titre" className="relative overflow-hidden bg-ink py-32 sm:py-44">
       <div className="mx-auto max-w-[1600px] px-5 sm:px-8">
         <p className="eyebrow flex items-center gap-3 text-mozza">
           <span className="h-px w-8 bg-mozza" /> Nos offres
@@ -41,7 +41,7 @@ export function Offers() {
         </SplitReveal>
         <p className="mt-5 max-w-md text-muted">Parce que les bonnes pizzas se partagent. Mentionnez l’offre lors de votre commande.</p>
 
-        <div className="mt-16 grid gap-6 lg:grid-cols-2">
+        <div className="mt-20 grid gap-8 lg:grid-cols-2">
           {OFFERS.map((o, i) => {
             const photo = PHOTOS[i]!
             return (

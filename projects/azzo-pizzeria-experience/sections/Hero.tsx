@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { ArrowDown, Pause, Phone, Play } from 'lucide-react'
+import { ArrowDown, Bike, Clock, Pause, Phone, Play, Store } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FILM } from '@/data/film'
 import { SITE } from '@/data/site'
@@ -18,12 +18,6 @@ import { Magnetic } from '@/components/ui/Magnetic'
 
 const EmberField = dynamic(() => import('@/components/3d/EmberField'), { ssr: false })
 
-const SHOTS = [
-  { title: 'Le goût de l’Italie', sub: 'Plan 1 · La pizza' },
-  { title: 'à chaque bouchée.', sub: 'Plan 2 · Le fromage file' },
-  { title: 'Généreuses & croustillantes.', sub: 'Plan 3 · Bord doré' },
-]
-
 const sq = FILM.posters.square
 const wd = FILM.posters.wideSet
 const srcset = (name: string, sizes: readonly number[], ext: string) => sizes.map((w) => `/img/${name}-${w}.${ext} ${w}w`).join(', ')
@@ -31,8 +25,6 @@ const srcset = (name: string, sizes: readonly number[], ext: string) => sizes.ma
 export function Hero() {
   const section = useRef<HTMLElement>(null)
   const video = useRef<HTMLVideoElement>(null)
-  const bars = useRef<(HTMLSpanElement | null)[]>([])
-  const timecode = useRef<HTMLSpanElement>(null)
   const reduce = useReducedMotion()
   const desktop = useIsDesktop()
   const webgl = useWebGL()
@@ -46,7 +38,6 @@ export function Hero() {
   // null until the browser is known (server render / hydration)
   const allowAuto: boolean | null = optIn ? true : constrained === null ? null : !reduce && !constrained
   const { source } = useFilmSource(allowAuto !== false)
-  const [shot, setShot] = useState(0)
   const [userPaused, setUserPaused] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [ready, setReady] = useState(false)
@@ -63,47 +54,10 @@ export function Hero() {
     } else v.pause()
   }, [inView, userPaused, allowAuto, source, ready])
 
-  // shot tracking → captions + progress bars (no React work per frame)
-  useEffect(() => {
-    const v = video.current
-    if (!v) return
-    let raf = 0
-    let current = -1
-    const loop = () => {
-      const t = v.currentTime
-      const idx = t < FILM.shots[1]!.start ? 0 : t < FILM.shots[2]!.start ? 1 : 2
-      if (idx !== current) {
-        current = idx
-        setShot(idx)
-      }
-      FILM.shots.forEach((s, i) => {
-        const el = bars.current[i]
-        if (!el) return
-        const f = i < idx ? 1 : i > idx ? 0 : (t - s.start) / (s.end - s.start)
-        el.style.transform = `scaleX(${Math.min(1, Math.max(0, f)).toFixed(4)})`
-      })
-      if (timecode.current) {
-        const frames = Math.floor((t % 1) * 24)
-        timecode.current.textContent = `00:00:${String(Math.floor(t)).padStart(2, '0')}:${String(frames).padStart(2, '0')}`
-      }
-      raf = requestAnimationFrame(loop)
-    }
-    if (playing) raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
-  }, [playing])
-
   const onError = useCallback(() => {
     if (source) markBad(source.src)
     setReady(false)
   }, [source])
-
-  const jump = (i: number) => {
-    const v = video.current
-    if (!v) return
-    v.currentTime = FILM.shots[i]!.start + 0.02
-    if (userPaused) setUserPaused(false)
-    if (allowAuto === false) setOptIn(true)
-  }
 
   // entrance once the title card is gone
   useGSAP(
@@ -113,7 +67,7 @@ export function Hero() {
       const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
       tl.from('[data-hero-media]', { scale: 1.18, duration: 2.6, ease: 'power3.out' }, 0)
         .from('[data-letter]', { yPercent: 105, duration: 1.5, stagger: 0.07 }, 0.15)
-        .from('[data-hero-fade]', { y: 26, autoAlpha: 0, duration: 1.1, stagger: 0.08 }, 0.55)
+        .from('[data-hero-fade]', { y: 30, autoAlpha: 0, duration: 1.4, stagger: 0.1 }, 0.55)
     },
     { scope: section, dependencies: [introDone] },
   )
@@ -122,7 +76,7 @@ export function Hero() {
   useGSAP(
     () => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-      const tl = gsap.timeline({ scrollTrigger: { trigger: section.current, start: 'top top', end: 'bottom top', scrub: 0.4 } })
+      const tl = gsap.timeline({ scrollTrigger: { trigger: section.current, start: 'top top', end: 'bottom top', scrub: 1 } })
       tl.to('[data-hero-zoom]', { scale: 1.14, ease: 'none' }, 0)
         .to('[data-hero-shade]', { opacity: 0.85, ease: 'none' }, 0)
         .to('[data-hero-title]', { yPercent: -34, ease: 'none' }, 0)
@@ -172,43 +126,45 @@ export function Hero() {
       </div>
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-night/70 via-transparent to-night/90" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgb(10_8_6/0.75)_100%)]" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-night/90 via-night/55 to-transparent sm:hidden" />
       <div data-hero-shade className="pointer-events-none absolute inset-0 bg-night opacity-0" />
-      {webgl && !reduce && settled && (
-        <div className="ember-in pointer-events-none absolute inset-0 mix-blend-screen">
-          <EmberField active={inView} dense={desktop} />
+      {desktop && webgl && !reduce && settled && (
+        <div className="ember-in pointer-events-none absolute inset-0">
+          <EmberField active={inView} />
         </div>
       )}
 
       <div className="relative z-10 mx-auto flex h-full max-w-[1600px] flex-col px-5 pb-6 pt-24 sm:px-8 sm:pb-8">
-        <div data-hero-ui className="mt-auto grid items-end gap-8 lg:mb-6 lg:grid-cols-[1fr_auto]">
+        <div data-hero-ui className="mt-auto grid items-end gap-8 lg:mb-8 lg:grid-cols-[1fr_auto]">
           <div className="max-w-2xl">
-            <p data-hero-fade className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-1 text-cream/80">
+            <p data-hero-fade className="eyebrow flex items-center gap-3 text-cream/85">
               <span className="tricolor inline-block h-[3px] w-8 rounded-full" />
-              Pizzeria · Les Pennes-Mirabeau
+              <span>
+                <span className="hidden sm:inline">Pizzeria · </span>Les Pennes-Mirabeau
+              </span>
             </p>
-            <p data-hero-fade className="relative mt-4 h-[2.2em] overflow-hidden font-display text-[clamp(2.2rem,5.4vw,4.8rem)] italic leading-[1.05]">
-              {SHOTS.map((s, i) => (
-                <span
-                  key={s.title}
-                  className="absolute inset-x-0 bottom-0 block transition-[transform,opacity] duration-[900ms] ease-[var(--ease-out-expo)]"
-                  style={{ transform: `translateY(${(i - shot) * 110}%)`, opacity: i === shot ? 1 : 0 }}
-                  aria-hidden={i !== shot}
-                >
-                  {s.title}
-                </span>
-              ))}
+            <p data-hero-fade className="font-display mt-5 text-[clamp(2.3rem,5.6vw,5rem)] leading-[1] text-cream">
+              Pizzas à emporter <em className="text-mozza">et en livraison.</em>
             </p>
-            <p data-hero-fade className="mt-3 max-w-md text-base text-cream/80 sm:text-lg">
-              {SITE.tagline} Ouvert {SITE.hours.days}, {SITE.hours.label}.
-            </p>
-            <div data-hero-fade className="mt-7 flex flex-wrap items-center gap-3">
+            <ul data-hero-fade className="mt-6 flex flex-wrap gap-x-6 gap-y-2.5 text-[0.95rem] font-semibold text-cream/90 sm:text-base">
+              <li className="inline-flex items-center gap-2">
+                <Clock className="size-4 text-mozza" aria-hidden="true" /> {SITE.hours.days} · {SITE.hours.label}
+              </li>
+              <li className="inline-flex items-center gap-2">
+                <Bike className="size-4 text-mozza" aria-hidden="true" /> Livraison dès {SITE.delivery.minimum} €
+              </li>
+              <li className="inline-flex items-center gap-2">
+                <Store className="size-4 text-mozza" aria-hidden="true" /> À emporter
+              </li>
+            </ul>
+            <div data-hero-fade className="mt-8 flex flex-wrap items-center gap-3">
               <Magnetic>
                 <a href="#carte" className="btn btn-primary h-14 px-7 text-base shadow-[0_0_40px_rgb(214_52_42/0.35)]" data-cursor="La carte">
-                  <span data-magnetic-inner>Commander</span>
+                  <span data-magnetic-inner>Voir la carte</span>
                 </a>
               </Magnetic>
               <Magnetic>
-                <a href={`tel:${SITE.phones[0].tel}`} className="btn btn-ghost h-14 px-6 text-base backdrop-blur-sm">
+                <a href={`tel:${SITE.phones[0].tel}`} className="btn btn-ghost h-14 bg-night/45 px-6 text-base">
                   <span data-magnetic-inner className="inline-flex items-center gap-2">
                     <Phone className="size-4 text-mozza" aria-hidden="true" /> {SITE.phones[0].display}
                   </span>
@@ -217,48 +173,22 @@ export function Hero() {
             </div>
           </div>
 
-          {/* film controls: three shots, like a reel */}
-          <div data-hero-fade className="w-full max-w-sm justify-self-start lg:justify-self-end">
-            <div className="flex items-center justify-between text-[0.7rem] font-bold uppercase tracking-[0.2em] text-cream/70">
-              <span>{SHOTS[shot]?.sub}</span>
-              <span ref={timecode} className="tabular-nums text-cream/65">
-                00:00:00:00
-              </span>
-            </div>
-            <div className="mt-3 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  if (allowAuto === false) {
-                    setOptIn(true)
-                    setUserPaused(false)
-                  } else setUserPaused((p) => !p)
-                }}
-                className="grid size-10 shrink-0 place-items-center rounded-full border border-cream/30 bg-night/30 backdrop-blur transition-colors hover:bg-cream/10"
-                aria-label={playing ? 'Mettre le film en pause' : 'Lire le film'}
-              >
-                {playing ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
-              </button>
-              {FILM.shots.map((s, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => jump(i)}
-                  className="group flex h-10 flex-1 items-center"
-                  aria-label={`Aller au ${SHOTS[i]?.sub.toLowerCase()}`}
-                >
-                  <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-cream/20 transition-[height] group-hover:h-[5px]">
-                    <span
-                      ref={(el) => {
-                        bars.current[i] = el
-                      }}
-                      className="absolute inset-0 origin-left scale-x-0 bg-mozza"
-                    />
-                  </span>
-                </button>
-              ))}
-            </div>
-            <p className="mt-2 text-[0.68rem] text-cream/65">{FILM.disclosure}</p>
+          {/* the film: one pause control and the AI notice, nothing else on screen */}
+          <div data-hero-fade className="flex max-w-sm items-center gap-3 justify-self-start rounded-full bg-night/60 py-1.5 pl-1.5 pr-5 lg:justify-self-end">
+            <button
+              type="button"
+              onClick={() => {
+                if (allowAuto === false) {
+                  setOptIn(true)
+                  setUserPaused(false)
+                } else setUserPaused((p) => !p)
+              }}
+              className="grid size-11 shrink-0 place-items-center rounded-full border border-cream/30 bg-night/45 transition-colors hover:bg-cream/10"
+              aria-label={playing ? 'Mettre le film en pause' : 'Lire le film'}
+            >
+              {playing ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
+            </button>
+            <p className="text-[0.75rem] leading-snug text-cream/70">{FILM.disclosure}</p>
           </div>
         </div>
 
