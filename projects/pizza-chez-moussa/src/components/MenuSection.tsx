@@ -38,8 +38,10 @@ export function MenuSection() {
         { y: 34, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out', stagger: { each: 0.035, amount: 0.45 }, clearProps: 'transform,opacity' },
       )
-    ScrollTrigger.refresh()
+    // Les repères des sections suivantes sont recalculés après la transition, jamais pendant.
+    const later = window.setTimeout(() => ScrollTrigger.refresh(true), 750)
     return () => {
+      window.clearTimeout(later)
       tw?.progress(1)
     }
   }, [current])
@@ -68,12 +70,14 @@ export function MenuSection() {
 
         <div id="carte-liste" className="menu-body mt-8 scroll-mt-16 lg:mt-14">
           <div className="sticky top-16 z-20 -mx-5 border-b border-bordeaux/15 bg-creme lg:mx-0">
-            <div ref={tabs} role="tablist" aria-label="Catégories de la carte" onKeyDown={onKey} className="tabs relative flex gap-1.5 overflow-x-auto px-5 py-3 lg:px-0">
+            <div ref={tabs} className="tabs relative flex gap-1.5 overflow-x-auto px-5 py-3 lg:px-0">
+              <div role="tablist" aria-label="Catégories de la carte" onKeyDown={onKey} className="flex flex-none gap-1.5">
               {menu.map((c) => (
                 <button key={c.id} id={`tab-${c.id}`} role="tab" type="button" aria-selected={c.id === current} aria-controls={`panel-${c.id}`} tabIndex={c.id === current ? 0 : -1} onClick={() => select(c.id)} className="tab">
                   {c.label}
                 </button>
               ))}
+              </div>
               <a href="#formules" onClick={onAnchor('formules')} className="tab flex items-center gap-2 lg:ml-auto">
                 Formules <ArrowRight size={17} aria-hidden="true" />
               </a>

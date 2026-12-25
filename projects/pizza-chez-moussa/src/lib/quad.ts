@@ -7,7 +7,11 @@ export class Quad {
   private buf: WebGLBuffer | null
   private loc = new Map<string, WebGLUniformLocation | null>()
   private tex: (WebGLTexture | null)[] = []
+  private dims: string[] = []
+  private box = { w: 0, h: 0 }
+  private ro: ResizeObserver
 
+  /** Renvoie null sans WebGL, ou quand il est émulé par le processeur (trop lent pour animer). */
   static create(canvas: HTMLCanvasElement, frag: string): Quad | null {
     try {
       return new Quad(canvas, frag)
@@ -17,8 +21,14 @@ export class Quad {
   }
 
   private constructor(readonly canvas: HTMLCanvasElement, frag: string) {
-    const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' })
+    const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true })
     if (!gl || gl.isContextLost()) throw new Error('webgl')
+    // Certains navigateurs acceptent un WebGL émulé par le processeur : on le reconnaît à son nom.
+    const info = gl.getExtension('WEBGL_debug_renderer_info')
+    if (info && /swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))) {
+      gl.getExtension('WEBGL_lose_context')?.loseContext()
+      throw new Error('webgl logiciel')
+    }
     this.gl = gl
     const highp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT)?.precision
     const mk = (type: number, src: string) => {
@@ -40,6 +50,10 @@ export class Quad {
     const a = gl.getAttribLocation(this.prog, 'p')
     gl.enableVertexAttribArray(a)
     gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0)
+    // Taille mise en cache : aucune lecture de mise en page pendant l'animation.
+    this.box = { w: canvas.clientWidth, h: canvas.clientHeight }
+    this.ro = new ResizeObserver(([e]) => (this.box = { w: e!.contentRect.width, h: e!.contentRect.height }))
+    this.ro.observe(canvas)
   }
 
   set(name: string, ...v: number[]) {
@@ -63,19 +77,33 @@ export class Quad {
       gl.uniform1i(gl.getUniformLocation(this.prog, name), unit)
     }
     gl.bindTexture(gl.TEXTURE_2D, this.tex[unit]!)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src)
+    const size = 'width' in src ? `${src.width}x${src.height}` : ''
+    if (size && this.dims[unit] === size) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGB, gl.UNSIGNED_BYTE, src)
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src)
+    this.dims[unit] = size
+  }
+
+  /** Échange les textures 0 et 1 sans les renvoyer à la carte graphique. */
+  swap() {
+    const { gl, tex, dims } = this
+    ;[tex[0], tex[1]] = [tex[1]!, tex[0]!]
+    ;[dims[0], dims[1]] = [dims[1]!, dims[0]!]
+    for (const u of [0, 1]) {
+      gl.activeTexture(gl.TEXTURE0 + u)
+      gl.bindTexture(gl.TEXTURE_2D, tex[u]!)
+    }
   }
 
   resize(dprMax = 1.75) {
     const dpr = Math.min(window.devicePixelRatio || 1, dprMax)
-    const w = Math.round(this.canvas.clientWidth * dpr)
-    const h = Math.round(this.canvas.clientHeight * dpr)
+    const w = Math.round(this.box.w * dpr)
+    const h = Math.round(this.box.h * dpr)
     if (this.canvas.width !== w || this.canvas.height !== h) {
       this.canvas.width = w
       this.canvas.height = h
       this.gl.viewport(0, 0, w, h)
     }
-    return { w, h, dpr }
+    return { w, h, dpr, cw: this.box.w, ch: this.box.h }
   }
 
   draw() {
@@ -83,6 +111,7 @@ export class Quad {
   }
 
   destroy() {
+    this.ro.disconnect()
     this.tex.forEach((t) => this.gl.deleteTexture(t))
     this.gl.deleteBuffer(this.buf)
     this.gl.deleteProgram(this.prog)

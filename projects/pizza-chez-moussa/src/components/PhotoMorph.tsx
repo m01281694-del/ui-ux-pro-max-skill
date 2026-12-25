@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap, onVisible, prefersReduced } from '../lib/motion'
+import { widths } from '../data/images'
 import { Quad } from '../lib/quad'
+import { Photo, webp } from './Photo'
 
 const FRAG = `
 uniform vec2 uRes; uniform sampler2D uA,uB; uniform float uT,uArA,uTime;
@@ -20,27 +22,28 @@ void main(){
  gl_FragColor=vec4(mix(ca,cb,t)+vec3(.32,.13,.02)*edge*.5,1.);
 }`
 
-const load = (src: string) =>
-  new Promise<HTMLImageElement>((ok, ko) => {
-    const im = new Image()
-    im.decoding = 'async'
-    im.onload = () => ok(im)
-    im.onerror = ko
-    im.src = src
-  })
+/** Décodage hors du fil principal : l'envoi à la carte graphique ne bloque pas l'interface. */
+const load = async (src: string) => {
+  const r = await fetch(src)
+  if (!r.ok) throw new Error(src)
+  return createImageBitmap(await r.blob())
+}
+
+const fit = 'absolute inset-0 size-full object-cover'
 
 /** Photo de la carte. Change d'image avec une transition « fondante » en WebGL, ou un simple fondu sans WebGL. */
 export function PhotoMorph({ name, alt, className = '' }: { name: string; alt: string; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const photo = useRef<HTMLImageElement>(null)
-  const [shown, setShown] = useState(name)
-  const engine = useRef<{ go: (n: string) => void } | null>(null)
+  /** Tant qu'aucune transition n'a eu lieu, le navigateur choisit la taille ; ensuite, url est le fichier déjà chargé. */
+  const [{ shown, url }, setShown] = useState<{ shown: string; url?: string }>({ shown: name })
+  const engine = useRef<{ go: (n: string, prime?: boolean) => void } | null>(null)
 
   useEffect(() => {
     if (prefersReduced()) return
     const el = canvas.current!
     let quad: Quad | null = null
-    let cur: HTMLImageElement | null = null
+    let cur: ImageBitmap | null = null
     let token = 0
     let tween: gsap.core.Tween | undefined
     const st = { t: 1 }
@@ -51,18 +54,24 @@ export function PhotoMorph({ name, alt, className = '' }: { name: string; alt: s
       quad.set('uT', st.t)
       quad.draw()
     }
-    const src = (n: string) => `/img/menu/${n}${el.clientWidth * Math.min(devicePixelRatio, 1.5) < 560 ? '-s' : ''}.webp`
+    const src = (n: string) => {
+      const need = el.clientWidth * Math.min(devicePixelRatio, 1.8)
+      if (!photo.current!.currentSrc.endsWith('.avif')) return `/img/menu/${n}${need < 560 ? '-s' : ''}.webp`
+      const ws = widths[`menu/${n}`]!
+      return `/img/menu/${n}-${ws.find((w) => w >= need) ?? ws.at(-1)}.avif`
+    }
     engine.current = {
-      async go(n) {
+      async go(n, prime) {
         const my = ++token
         try {
-          const im = await load(src(n))
-          if (my !== token) return
+          const file = src(n)
+          const im = await load(file)
+          if (my !== token) return im.close()
           if (!quad) {
             quad = Quad.create(el, FRAG)
             if (!quad) {
               engine.current = null
-              setShown(n)
+              if (!prime) setShown({ shown: n, url: file })
               return
             }
             quad.set('uArA', 0.8)
@@ -71,16 +80,17 @@ export function PhotoMorph({ name, alt, className = '' }: { name: string; alt: s
           quad.texture(0, 'uA', cur ?? im)
           quad.texture(1, 'uB', im)
           const first = !cur
+          cur?.close()
           cur = im
           st.t = first ? 1 : 0
-          setShown(n)
-          if (first) return
+          if (prime) return
+          setShown({ shown: n, url: file })
           draw()
           el.style.visibility = 'visible'
           // Le canvas ne sert que pendant la transition : au repos, c'est la vraie image qui s'affiche.
           tween = gsap.to(st, {
             t: 1,
-            duration: 1.15,
+            duration: 1,
             ease: 'power2.inOut',
             onUpdate: draw,
             onComplete: () => {
@@ -89,7 +99,7 @@ export function PhotoMorph({ name, alt, className = '' }: { name: string; alt: s
             },
           })
         } catch {
-          setShown(n)
+          setShown({ shown: n })
         }
       },
     }
@@ -101,13 +111,14 @@ export function PhotoMorph({ name, alt, className = '' }: { name: string; alt: s
     const ro = new ResizeObserver(() => draw())
     ro.observe(el)
     // N'initialise le WebGL qu'à l'approche de la carte.
-    const off = onVisible(el, (v) => v && !cur && engine.current?.go(latest.current), '60% 0px')
+    const off = onVisible(el, (v) => v && !cur && engine.current?.go(latest.current, true), '60% 0px')
     return () => {
       token++
       off()
       ro.disconnect()
       tween?.kill()
       el.removeEventListener('webglcontextlost', lost)
+      cur?.close()
       quad?.destroy()
       engine.current = null
     }
@@ -119,13 +130,17 @@ export function PhotoMorph({ name, alt, className = '' }: { name: string; alt: s
     latest.current = name
     if (!changed) return
     // Petit délai : évite d'enchaîner les transitions quand on balaie la liste.
-    const id = window.setTimeout(() => (engine.current ? engine.current.go(name) : setShown(name)), 90)
+    const id = window.setTimeout(() => (engine.current ? engine.current.go(name) : setShown({ shown: name })), 60)
     return () => window.clearTimeout(id)
   }, [name])
 
   return (
     <div className={`relative overflow-hidden ${className}`}>
-      <img ref={photo} src={`/img/menu/${shown}.webp`} srcSet={`/img/menu/${shown}-s.webp 520w, /img/menu/${shown}.webp 1000w`} sizes="(min-width:1024px) 38vw, 92vw" width={1000} height={1250} alt={alt} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+      {url ? (
+        <img ref={photo} src={url} width={1000} height={1250} alt={alt} decoding="async" className={fit} />
+      ) : (
+        <Photo ref={photo} name={`menu/${shown}`} fallback={webp(`menu/${shown}`, 520, 1000)} sizes="(min-width:1024px) 32vw, (max-width:767px) 64vw, 92vw" width={1000} height={1250} alt={alt} className={fit} />
+      )}
       <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 invisible size-full" />
     </div>
   )

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Menu, Phone, X } from 'lucide-react'
 import { business, nav } from '../data/business'
-import { gsap, lockScroll, prefersReduced, scrollToId } from '../lib/motion'
+import { gsap, lockScroll, prefersReduced, scrollToId, ScrollTrigger } from '../lib/motion'
 
 export const onAnchor = (id: string) => (e: MouseEvent) => {
   e.preventDefault()
@@ -12,20 +12,14 @@ export const onAnchor = (id: string) => (e: MouseEvent) => {
 function useActiveSection() {
   const [active, setActive] = useState('accueil')
   useEffect(() => {
-    // La section active est la dernière dont le haut a dépassé le milieu de l'écran.
-    const f = () => {
-      const mid = window.innerHeight * 0.45
-      let best = 'accueil'
-      let top = -Infinity
-      for (const n of nav) {
-        const t = document.getElementById(n.id)?.getBoundingClientRect().top ?? Infinity
-        if (t <= mid && t > top) [best, top] = [n.id, t]
-      }
-      setActive(best)
-    }
-    f()
-    window.addEventListener('scroll', f, { passive: true })
-    return () => window.removeEventListener('scroll', f)
+    // Seuils mis en cache par ScrollTrigger : rien n'est mesuré pendant le défilement.
+    const marks = nav.slice(1).map((n) => ({ id: n.id, el: document.getElementById(n.id)! }))
+    // L'ordre du menu n'est pas celui de la page.
+    marks.sort((a, b) => (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+    const ts = marks.map((m, i) =>
+      ScrollTrigger.create({ trigger: m.el, start: 'top 45%', end: 'max', onEnter: () => setActive(m.id), onLeaveBack: () => setActive(marks[i - 1]?.id ?? 'accueil') }),
+    )
+    return () => ts.forEach((t) => t.kill())
   }, [])
   return active
 }
@@ -38,10 +32,8 @@ export function Header() {
   const toggle = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    const f = () => setSolid(window.scrollY > window.innerHeight * 0.6)
-    f()
-    window.addEventListener('scroll', f, { passive: true })
-    return () => window.removeEventListener('scroll', f)
+    const t = ScrollTrigger.create({ start: () => window.innerHeight * 0.6, end: 'max', onEnter: () => setSolid(true), onLeaveBack: () => setSolid(false) })
+    return () => t.kill()
   }, [])
 
   useEffect(() => {
@@ -50,11 +42,11 @@ export function Header() {
     const el = panel.current!
     const tl = gsap.timeline()
     if (!prefersReduced())
-      tl.fromTo(el, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.6, ease: 'power3.inOut' }).fromTo(
+      tl.fromTo(el, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 0.4, ease: 'power3.inOut' }).fromTo(
         el.querySelectorAll('[data-item]'),
         { yPercent: 60, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 0.6, stagger: 0.05, ease: 'power3.out' },
-        0.25,
+        { yPercent: 0, opacity: 1, duration: 0.45, stagger: 0.035, ease: 'power3.out' },
+        0.12,
       )
     const button = toggle.current
     const key = (e: KeyboardEvent) => {
@@ -88,9 +80,9 @@ export function Header() {
   }
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
+    <header className="fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]">
       <div className={`absolute inset-0 border-b transition-[opacity,border-color] duration-500 ${solid && !open ? 'border-dore/25 opacity-100' : 'border-transparent opacity-0'} bg-charbon`} />
-      <div className={`wrap relative flex items-center justify-between transition-[height] duration-500 ${solid ? 'h-16' : 'h-20 lg:h-24'}`}>
+      <div className={`wrap relative flex items-center justify-between transition-[height] duration-500 ${solid ? 'h-16' : 'h-20 lg:h-24 short:h-16'}`}>
         <a href="#accueil" onClick={open ? go('accueil') : onAnchor('accueil')} className="display flex min-h-11 items-center text-[1.45rem] whitespace-nowrap lg:text-[1.65rem]">
           Chez Moussa
         </a>
@@ -121,7 +113,7 @@ export function Header() {
         </button>
       </div>
       <div id="menu-mobile" ref={panel} hidden={!open} className="fixed inset-0 -z-10 h-dvh overflow-y-auto bg-grenat lg:hidden">
-        <nav aria-label="Menu mobile" className="flex min-h-full flex-col justify-between gap-8 px-5 pt-24 pb-8">
+        <nav aria-label="Menu mobile" className="flex min-h-full flex-col justify-between gap-8 px-5 pt-24 pb-[max(2rem,env(safe-area-inset-bottom))]">
           <ul>
             {nav.map((n) => (
               <li key={n.id} data-item>

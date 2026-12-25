@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { MapPin, Navigation, Phone } from 'lucide-react'
 import { business } from '../data/business'
+import { Photo, webp } from './Photo'
 
 export function LocationSection() {
   const [map, setMap] = useState(false)
@@ -42,7 +43,7 @@ export function LocationSection() {
           </div>
         </div>
         <div className="flex flex-col bg-charbon lg:col-span-6">
-          <img src="/img/photo/enseigne.webp" srcSet="/img/photo/enseigne-s.webp 760w, /img/photo/enseigne.webp 1533w" sizes="(min-width:1024px) 46vw, 92vw" width={1533} height={457} alt="L’enseigne lumineuse de Pizza chez Moussa, la nuit" loading="lazy" decoding="async" className="h-auto w-full" />
+          <Photo name="photo/enseigne" fallback={webp('photo/enseigne', 760, 1533)} sizes="(min-width:1024px) 46vw, 92vw" width={1533} height={457} alt="L’enseigne lumineuse de Pizza chez Moussa, la nuit" className="h-auto w-full" />
           <div className="relative min-h-[22rem] flex-1 overflow-hidden">
             {map ? (
               <iframe src={business.mapsEmbedUrl} title="Carte Google : Pizza chez Moussa, 129 avenue de Saint-Antoine, Marseille" className="absolute inset-0 size-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />

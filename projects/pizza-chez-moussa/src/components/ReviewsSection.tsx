@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { business } from '../data/business'
-import { gsap, onVisible, prefersReduced } from '../lib/motion'
+import { fixedStep, gsap, onVisible, prefersReduced } from '../lib/motion'
 
 /** Un fil par avis Google : 173 fils verticaux que le curseur fait vibrer comme une harpe. */
 function Harp({ count }: { count: number }) {
@@ -10,6 +10,7 @@ function Harp({ count }: { count: number }) {
     const c = ref.current!
     const ctx = c.getContext('2d')
     if (!ctx) return
+    const hover = window.matchMedia('(hover: hover)').matches
     const still = prefersReduced()
     const y = new Float32Array(count)
     const v = new Float32Array(count)
@@ -21,30 +22,49 @@ function Harp({ count }: { count: number }) {
     const draw = () => {
       ctx.clearRect(0, 0, w, h)
       ctx.lineWidth = 1.25
-      for (let i = 0; i < count; i++) {
-        const x = ((i + 0.5) / count) * w
-        ctx.strokeStyle = i % 9 === 4 ? 'rgba(142,18,32,.62)' : 'rgba(176,112,28,.42)'
+      // Un seul tracé par couleur au lieu de 173.
+      for (const red of [false, true]) {
+        ctx.strokeStyle = red ? 'rgba(142,18,32,.62)' : 'rgba(176,112,28,.42)'
         ctx.beginPath()
-        ctx.moveTo(x, 0)
-        ctx.quadraticCurveTo(x + y[i]! * 2, at[i]! * h, x, h)
+        for (let i = 0; i < count; i++) {
+          if ((i % 9 === 4) !== red) continue
+          const x = ((i + 0.5) / count) * w
+          ctx.moveTo(x, 0)
+          if (Math.abs(y[i]!) < 0.05) ctx.lineTo(x, h)
+          else ctx.quadraticCurveTo(x + y[i]! * 2, at[i]! * h, x, h)
+        }
         ctx.stroke()
       }
     }
-    const tick = () => {
+    const step = () => {
       let e = 0
       for (let i = 0; i < count; i++) {
         v[i] = (v[i]! - y[i]! * 0.16) * 0.945
         y[i] = y[i]! + v[i]!
         e += Math.abs(v[i]!) + Math.abs(y[i]!)
       }
-      if (e > 0.5) calm = 0
-      else if (++calm > 4) return
+      calm = e > 0.5 ? 0 : calm + 1
+    }
+    const run = fixedStep(step)
+    let running = false
+    const tick = (t: number, dt: number) => {
+      if (!run(t, dt)) return
       draw()
+      if (calm > 4) stop()
+    }
+    const stop = () => {
+      running = false
+      gsap.ticker.remove(tick)
     }
     const pluck = (i: number, f: number, p: number) => {
       if (i < 0 || i >= count) return
       v[i] = gsap.utils.clamp(-9, 9, v[i]! + f)
       at[i] = p
+      calm = 0
+      if (!running) {
+        running = true
+        gsap.ticker.add(tick)
+      }
     }
     const move = (e: PointerEvent) => {
       const r = c.getBoundingClientRect()
@@ -57,7 +77,7 @@ function Harp({ count }: { count: number }) {
       last = i
     }
     const size = () => {
-      const d = Math.min(devicePixelRatio || 1, 2)
+      const d = Math.min(devicePixelRatio || 1, 1.5)
       w = c.clientWidth
       h = c.clientHeight
       c.width = w * d
@@ -71,12 +91,11 @@ function Harp({ count }: { count: number }) {
     if (still) return () => ro.disconnect()
     let sweep: gsap.core.Tween | undefined
     const off = onVisible(c, (vis) => {
-      gsap.ticker.remove(tick)
+      stop()
       window.removeEventListener('pointermove', move)
       sweep?.kill()
       if (!vis) return
-      gsap.ticker.add(tick)
-      window.addEventListener('pointermove', move, { passive: true })
+      if (hover) window.addEventListener('pointermove', move, { passive: true })
       const o = { i: 0 }
       let done = -1
       sweep = gsap.to(o, { i: count - 1, duration: 1.8, delay: 0.2, ease: 'power1.inOut', onUpdate: () => { while (done < o.i) pluck(++done, 5, 0.5) } })

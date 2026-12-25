@@ -16,11 +16,8 @@
   --ease-four: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@property --glow {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #8a5a1c;
-}
+/* Téléphones tenus en paysage et fenêtres très basses. */
+@custom-variant short (@media (max-height: 33.9rem));
 
 @layer base {
   html {
@@ -28,6 +25,8 @@
     color-scheme: dark;
     -webkit-text-size-adjust: 100%;
   }
+  /* Très grands écrans : toute la composition grandit avec la largeur. */
+  @media (min-width: 1921px) { html { font-size: min(0.8334vw, 1.5rem); } }
   html.lenis { height: auto; }
   .lenis.lenis-smooth { scroll-behavior: auto !important; }
   .lenis.lenis-stopped, html.is-locked { overflow: hidden; }
@@ -52,7 +51,9 @@
   width: 100%;
   max-width: 96rem;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 4rem);
+  --pad: clamp(1.25rem, 4vw, 4rem);
+  padding-left: max(var(--pad), env(safe-area-inset-left));
+  padding-right: max(var(--pad), env(safe-area-inset-right));
 }
 @utility display { font-family: var(--font-display); line-height: 0.92; }
 @utility num { font-variant-numeric: lining-nums tabular-nums; }
@@ -88,9 +89,15 @@
   .fil-link.always:hover::after { transform: scaleX(0.35); transform-origin: left; }
 
   /* ---- Hero ---- */
-  .hero { height: 210svh; }
+  .hero { height: 180svh; }
+  @media (min-width: 768px) { .hero { height: 210svh; } }
   .hero-title { font-size: min(13.4vw, 9svh); line-height: 0.9; letter-spacing: -0.012em; }
   @media (min-width: 1024px) { .hero-title { font-size: min(8.1vw, 14svh); } }
+  /* Masque d'une lettre : la marge laisse passer accents et jambages. */
+  .hero-mask { display: inline-block; overflow: clip; overflow-clip-margin: 0.02em; padding-block: 0.16em 0.06em; margin-block: -0.16em -0.06em; vertical-align: top; }
+  .hero-char { display: inline-block; }
+  @keyframes lettre { from { transform: translateY(125%) rotate(9deg); } }
+  @keyframes monte { from { transform: translateY(26px); opacity: 0; } }
   .hero-poster { position: absolute; width: 112vw; max-width: none; left: -6vw; top: -15svh; }
   @media (min-width: 1024px) {
     .hero-poster {
@@ -98,12 +105,23 @@
       mask-image: linear-gradient(90deg, transparent, #000 26%);
     }
   }
+  @media (orientation: landscape) and (max-height: 33.9rem) {
+    .hero-title { font-size: min(8.1vw, 11.5svh); }
+    .hero-poster { width: 64vw; left: auto; right: 0; top: 50%; transform: translateY(-52%); mask-image: linear-gradient(90deg, transparent, #000 26%); }
+  }
+  .hero-lite {
+    position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; will-change: transform; opacity: 0;
+    mask-image: linear-gradient(180deg, #000 93%, transparent);
+  }
+  @media (min-width: 1024px), (orientation: landscape) and (max-height: 33.9rem) { .hero-lite { mask-image: linear-gradient(90deg, transparent 3%, #000 40%); } }
   .scroll-cue { width: 1.5px; height: 3rem; overflow: hidden; background: rgb(243 231 211 / 0.22); }
   .scroll-cue::after { content: ''; display: block; height: 100%; background: var(--color-dore); animation: cue 2.4s var(--ease-four) infinite; }
   @keyframes cue { 0% { transform: translateY(-100%); } 55%, 100% { transform: translateY(100%); } }
 
   /* ---- Savoir-faire ---- */
-  .story { height: 340svh; }
+  .story { height: 280svh; }
+  .story-fire, .story-pizza video { will-change: transform; }
+  @media (min-width: 768px) { .story { height: 340svh; } }
 
   /* ---- Carte ---- */
   .tabs { scrollbar-width: none; }
@@ -138,16 +156,28 @@
   }
 
   /* ---- Moussa ---- */
-  .moussa { height: 260svh; }
-  .honey { isolation: isolate; }
+  .moussa { height: 225svh; background: #16060a; }
+  @media (min-width: 768px) { .moussa { height: 260svh; } }
+  /* Le mélange mot + vidéo est limité à la zone du mot, pas à tout l'écran. */
+  .honey { isolation: isolate; height: 76svh; }
   .honey-word { background: #16060a; color: #fff; mix-blend-mode: multiply; }
+  .mot-1 { display: none; }
+  @media (min-width: 768px), (orientation: landscape) and (max-height: 33.9rem) { .mot-1 { display: inline; } .mot-2 { display: none; } }
   .moussa-word { font-size: min(45vw, 21svh); line-height: 0.78; }
   @media (min-width: 768px) { .moussa-word { font-size: min(23.5vw, 48svh); line-height: 0.8; } }
+  @media (orientation: landscape) and (max-height: 33.9rem) { .moussa-word { font-size: min(17vw, 36svh); } }
 
   .stage {
-    transition: --glow 1s linear;
-    background: radial-gradient(60rem 46rem at 68% 46%, color-mix(in oklab, var(--glow) 62%, transparent), transparent 72%), #1c0609;
+    background: #1c0609;
   }
+  /* Deux halos superposés : seul leur opacité change, sans repeindre le dégradé. */
+  .stage-glow {
+    position: absolute; inset: 0; pointer-events: none; transition: opacity 1s linear;
+    background: radial-gradient(60rem 46rem at 68% 46%, color-mix(in oklab, var(--glow) 62%, transparent), transparent 72%);
+  }
+  .spin { animation: spin 150s linear infinite paused; }
+  .is-on .spin { animation-play-state: running; }
+  @keyframes spin { to { rotate: 360deg; } }
 
   .drag { cursor: grab; }
   .drag:active { cursor: grabbing; }
@@ -156,8 +186,18 @@
 /* États de départ des animations : uniquement si JavaScript tourne et que le mouvement est accepté. */
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal] { opacity: 0; }
-  .js .hero-ui { visibility: hidden; }
-  .js .hero-poster { opacity: 0; }
+  /* L'affiche occupe exactement le cadrage de départ du canvas, en pénombre, puis lui laisse la place. */
+  .js .hero-poster { opacity: 0.55; width: 136.64vw; height: auto; left: -18.32vw; top: calc(-15svh - 48.58vw); transform: none; }
+  @media (min-width: 1024px), (orientation: landscape) and (max-height: 33.9rem) {
+    .js .hero-poster {
+      --fw: max(78.08vw, 85.92svh);
+      width: var(--fw); left: auto; right: -2vw; top: calc(50svh - var(--fw) * 1.3511);
+      mask-image: linear-gradient(90deg, transparent 4%, #000 40%);
+    }
+  }
+  .hero-canvas { opacity: 0; transition: opacity 0.5s linear; }
+  .hero-char { animation: lettre 1.15s cubic-bezier(0.16, 1, 0.3, 1) calc(0.15s + var(--i) * 0.028s) backwards; }
+  .hero-late { animation: monte 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(0.8s + var(--i) * 0.12s) backwards; }
   .js .story-late { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -52,12 +52,20 @@ const ld = {
 }
 const head = [
   ...fonts.map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`),
-  '<link rel="preload" href="/hero/d/01.webp" as="fetch" crossorigin media="(min-width: 700px) and (min-height: 700px)" />',
+  // Première image du hero, dans la bonne définition : c'est elle qui fait le LCP.
+  '<link rel="preload" href="/hero/d/01.webp" as="image" fetchpriority="high" media="(min-width: 700px) and (min-height: 700px)" />',
+  '<link rel="preload" href="/hero/m/01.webp" as="image" fetchpriority="high" media="not all and (min-width: 700px) and (min-height: 700px)" />',
   `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
 ].join('\n    ')
 
 const file = new URL('index.html', dist)
 let html = await readFile(file, 'utf8')
+// Feuille de style intégrée à la page : une requête bloquante de moins avant le premier affichage.
+const css = assets.find((f) => f.endsWith('.css'))
+const link = html.match(/<link rel="stylesheet"[^>]*>/)?.[0]
+if (!css || !link) throw new Error('Feuille de style introuvable')
+const styles = await readFile(new URL(`assets/${css}`, dist), 'utf8')
+html = html.replace(link, () => `<style>${styles}</style>`)
 for (const mark of ['<!--head-->', '<!--app-->']) if (!html.includes(mark)) throw new Error(`${mark} absent`)
 html = html.replace('<!--head-->', () => head).replace('<!--app-->', () => render()).replaceAll('%SITE_URL%', SITE_URL)
 await writeFile(file, html)

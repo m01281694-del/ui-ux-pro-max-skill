@@ -14,6 +14,8 @@ export class FrameSequence {
     private url: (i: number) => string,
     private onFirst: () => void,
     private keep = 5,
+    /** 1 = toutes les images ; 4 = une sur quatre (réseau lent ou économie de données). */
+    private step = 1,
   ) {
     this.blobs = new Array(count)
     void this.load()
@@ -22,13 +24,16 @@ export class FrameSequence {
   private async load() {
     // Du plus grossier au plus fin : l'animation est jouable très tôt.
     const order = [0]
-    for (const step of [8, 4, 2, 1]) for (let i = 0; i < this.count; i += step) if (!order.includes(i)) order.push(i)
+    for (const step of [8, 4, 2, 1].filter((s) => s >= this.step)) for (let i = 0; i < this.count; i += step) if (!order.includes(i)) order.push(i)
     let next = 0
+    // L'affiche, le texte et le code passent d'abord ; le reste de la séquence suit.
+    const settled = document.readyState === 'complete' ? Promise.resolve() : new Promise((r) => window.addEventListener('load', r, { once: true }))
     const worker = async () => {
       while (next < order.length && !this.dead) {
         const i = order[next++]!
         try {
-          const r = await fetch(this.url(i), { signal: this.abort.signal })
+          if (i > 0) await settled
+          const r = await fetch(this.url(i), { signal: this.abort.signal, priority: i ? 'low' : 'high' })
           if (!r.ok) continue
           this.blobs[i] = await r.blob()
           if (i === 0) {

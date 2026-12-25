@@ -1,7 +1,7 @@
 /**
  * Galerie. authentic: true = vraie photo du restaurant.
  * Les autres sont des photos d'illustration sous licence libre (Unsplash / Pexels), signalées comme telles.
- * Pour les remplacer : déposer <nom>.webp et <nom>-s.webp dans public/img/photo/.
+ * Pour les remplacer : déposer <nom>.webp et <nom>-s.webp dans public/img/photo/, puis lancer scripts/images.mjs.
  */
 export interface GalleryItem {
   src: string

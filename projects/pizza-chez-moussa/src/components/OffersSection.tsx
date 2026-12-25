@@ -3,6 +3,7 @@ import { Phone } from 'lucide-react'
 import { business } from '../data/business'
 import { formatPrice, formulas, promos } from '../data/menu'
 import { gsap, prefersReduced, useGSAP } from '../lib/motion'
+import { Photo } from './Photo'
 
 const stack = ['hawaienne', 'tahitienne', 'vegetarienne']
 
@@ -41,7 +42,7 @@ export function OffersSection() {
           </h2>
           <div aria-hidden="true" className="offer-stack relative mx-auto h-[56vw] max-h-[24rem] w-full lg:h-[24vw]">
             {stack.map((s, i) => (
-              <img key={s} src={`/img/sig/${s}-s.webp`} alt="" width={760} height={740} loading="lazy" decoding="async" className={`offer-${i} absolute inset-0 m-auto h-full w-auto object-contain ${i === 1 ? 'z-10' : ''}`} />
+              <Photo key={s} name={`sig/${s}`} fallback={`/img/sig/${s}-s.webp 760w`} sizes="(min-width:1024px) 25vw, 58vw" alt="" width={760} height={740} className={`offer-${i} absolute inset-0 m-auto h-full w-auto object-contain ${i === 1 ? 'z-10' : ''}`} />
             ))}
           </div>
         </div>

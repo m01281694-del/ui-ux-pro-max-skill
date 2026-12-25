@@ -1,3 +1,4 @@
+import { Photo } from './Photo'
 import { formatPrice, SHOW_COMPOSITIONS, type MenuItem } from '../data/menu'
 
 export function PizzaCard({ item, onPreview }: { item: MenuItem; onPreview: (photo?: string) => void }) {
@@ -8,7 +9,7 @@ export function PizzaCard({ item, onPreview }: { item: MenuItem; onPreview: (pho
       <div className="flex h-full gap-4 px-1 py-4 lg:px-4 lg:py-5">
         {thumb && (
           <div className="flex size-20 flex-none items-center justify-center lg:hidden">
-            <img src={`/img/sig/${thumb}-s.webp`} alt="" width={160} height={160} loading="lazy" decoding="async" className="max-h-full max-w-full object-contain" />
+            <Photo name={`sig/${thumb}`} fallback={`/img/sig/${thumb}-s.webp 760w`} sizes="80px" alt="" width={160} height={160} className="max-h-full max-w-full object-contain" />
           </div>
         )}
         <div className="min-w-0 flex-1">

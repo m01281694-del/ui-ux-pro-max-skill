@@ -31,3 +31,11 @@ npm run preview   # tester le build
 - Hero : 71 images (36 sur mobile) dans `public/hero/`, affichées par `lib/frames.ts` et un shader (`lib/quad.ts`).
 - Sans WebGL : images fixes et fondus. Avec « réduire les animations » : page statique complète.
 - Le domaine utilisé pour le SEO vient de la variable `SITE_URL` au moment du build.
+
+## Performance
+
+- **Hero** : l'affiche et le titre s'affichent sans attendre le JavaScript. Le rendu WebGL baisse sa définition si l'appareil ralentit, puis passe à un rendu allégé (même séquence, sans shader). Ce rendu est aussi utilisé quand le WebGL est émulé par le processeur.
+- **Défilement** : Lenis n'est chargé que pour une souris. Sur écran tactile, le défilement est natif.
+- **Photos** : AVIF en plusieurs tailles, WebP en secours. Après un changement de photo : `npm i --no-save sharp && node scripts/images.mjs`.
+- **Vidéos** : les fichiers `-m` sont les versions pour téléphone. Rien n'est téléchargé en mode économie de données.
+- **Style** : `short:` cible les écrans très bas (téléphone en paysage).

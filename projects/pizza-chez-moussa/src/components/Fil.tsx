@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { gsap, onVisible, prefersReduced } from '../lib/motion'
+import { fixedStep, gsap, onVisible, prefersReduced } from '../lib/motion'
 
 /**
  * « Le fil » : la signature graphique du site. Un fil de mozzarella tendu entre deux sections,
@@ -14,6 +14,7 @@ export function Fil({ className = '', color = 'var(--color-dore)' }: { className
     const p = path.current!
     if (prefersReduced()) return
     const H = 160
+    const hover = window.matchMedia('(hover: hover)').matches
     let w = 0
     let x = 0.5
     let y = 0
@@ -21,10 +22,14 @@ export function Fil({ className = '', color = 'var(--color-dore)' }: { className
     let running = false
     let lastY: number | null = null
     const draw = () => p.setAttribute('d', `M0 ${H / 2} Q ${x * w} ${H / 2 + y * 2} ${w} ${H / 2}`)
-    const tick = () => {
+    const step = () => {
       v += -y * 0.13
       v *= 0.93
       y += v
+    }
+    const run = fixedStep(step)
+    const tick = (t: number, dt: number) => {
+      if (!run(t, dt)) return
       if (Math.abs(y) < 0.05 && Math.abs(v) < 0.05) {
         y = v = 0
         gsap.ticker.remove(tick)
@@ -56,7 +61,7 @@ export function Fil({ className = '', color = 'var(--color-dore)' }: { className
     ro.observe(el)
     const off = onVisible(el, (vis) => {
       if (vis) {
-        window.addEventListener('pointermove', move, { passive: true })
+        if (hover) window.addEventListener('pointermove', move, { passive: true })
         pluck(0.35 + Math.random() * 0.3, 9)
       } else window.removeEventListener('pointermove', move)
     })
