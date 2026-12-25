@@ -1,6 +1,6 @@
 # Pizza chez Moussa
 
-Site une page. Vite, React, TypeScript, Tailwind CSS 4, GSAP (ScrollTrigger, SplitText), Lenis, WebGL sans librairie.
+Site une page. Vite, React, TypeScript, Tailwind CSS 4, GSAP (ScrollTrigger), Lenis, WebGL sans librairie.
 
 ```bash
 npm install
