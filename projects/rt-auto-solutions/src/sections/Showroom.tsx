@@ -182,7 +182,7 @@ export function Showroom() {
             </article>
           </div>
           <div className="hero__hud">
-            <div className="hero__steps">{[...Array(ETAPES).keys()].map((i) => <button key={i} type="button" className={`hero__step ${etape === i ? 'is-active' : ''}`} aria-label={`Étape ${i + 1} sur ${ETAPES}`} aria-current={etape === i ? 'step' : undefined} onClick={() => va(i)}>0{i + 1}</button>)}</div>
+            <div className="hero__steps">{[...Array(ETAPES).keys()].map((i) => <button key={i} type="button" className={`hero__step ${etape === i ? 'is-active' : ''}`} aria-label={`0${i + 1}, étape sur ${ETAPES}`} aria-current={etape === i ? 'step' : undefined} onClick={() => va(i)}>0{i + 1}</button>)}</div>
             <div className="hero__bar"><span className="hero__bar-fill" /></div>
           </div>
         </div>
