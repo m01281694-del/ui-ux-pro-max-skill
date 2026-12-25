@@ -1,0 +1,347 @@
+//@version=6
+indicator("NEXUS GOLD V2 - Copilote", shorttitle="NEXUS GOLD", overlay=true, max_labels_count=500, max_boxes_count=500, max_lines_count=100)
+
+// ============================================================================
+// NEXUS GOLD V2
+// Dit quoi faire (acheter / vendre / tenir / sortir / attendre), avec entrée,
+// stop, objectifs et taille de position, puis MESURE ses propres résultats.
+//
+// - Signaux validés à la clôture de la bougie : ils ne se redessinent pas.
+// - Le score est un accord entre indicateurs, PAS une probabilité de gain.
+// - Outil d'aide à la décision, pas un conseil financier.
+// ============================================================================
+
+// ---------------------------------------------------------------- 1. RÉGLAGES
+gS = "🎯 SIGNAUX"
+minScore  = input.int(75, "Score minimum pour un signal", minval=50, maxval=100, step=5, group=gS)
+minAdx    = input.float(18, "ADX minimum (évite les marchés plats)", minval=0, group=gS)
+maxStretch = input.float(2.5, "Distance max à l'EMA lente (en ATR)", minval=0.5, step=0.5, group=gS, tooltip="Évite d'acheter trop haut ou de vendre trop bas, quand le mouvement est déjà parti.")
+cooldown  = input.int(3, "Pause après une sortie (bougies)", minval=0, group=gS)
+useVol    = input.bool(false, "Exiger un volume supérieur à la moyenne", group=gS)
+
+gT = "📈 TENDANCE"
+lenFast = input.int(9, "EMA rapide", minval=1, group=gT)
+lenSlow = input.int(21, "EMA lente", minval=1, group=gT)
+lenMain = input.int(200, "EMA principale", minval=1, group=gT)
+stLen   = input.int(10, "Supertrend : période ATR", minval=1, group=gT)
+stFact  = input.float(3.0, "Supertrend : facteur", minval=0.1, step=0.1, group=gT)
+
+gR = "🛡️ RISQUE"
+slAtr   = input.float(1.5, "Stop loss (en ATR)", minval=0.1, step=0.1, group=gR)
+tp1R    = input.float(1.0, "Objectif 1 (en R)", minval=0.1, step=0.1, group=gR, tooltip="1 R = la distance entre l'entrée et le stop. À l'objectif 1 : on sort la moitié et on remonte le stop à l'entrée.")
+tp2R    = input.float(2.5, "Objectif 2 (en R)", minval=0.2, step=0.1, group=gR)
+capital = input.float(1000, "Capital du compte ($)", minval=1, group=gR)
+riskPct = input.float(1.0, "Risque par trade (%)", minval=0.1, maxval=100, step=0.1, group=gR)
+lotSize = input.float(100, "Onces par lot", minval=0.01, group=gR, tooltip="100 pour XAUUSD chez la plupart des brokers. Vérifie chez le tien.")
+spread  = input.float(0.30, "Coût par trade : spread + commission ($/once)", minval=0, step=0.05, group=gR, tooltip="Déduit de chaque trade dans les statistiques.")
+
+gF = "🔮 ZONE PROBABLE"
+showCone = input.bool(true, "Afficher la zone probable", group=gF)
+coneBars = input.int(20, "Horizon (bougies)", minval=4, maxval=100, group=gF)
+
+gV = "🎨 AFFICHAGE"
+showPanel = input.bool(true, "Panneau", group=gV)
+panelPos  = input.string("Haut droite", "Position", options=["Haut droite", "Haut gauche", "Bas droite", "Bas gauche"], group=gV)
+panelSize = input.string("Normal", "Taille", options=["Petit", "Normal", "Grand"], group=gV)
+showEma   = input.bool(true, "Moyennes mobiles", group=gV)
+showSt    = input.bool(true, "Supertrend", group=gV)
+showBoxes = input.bool(true, "Zones gain / perte des trades", group=gV)
+showBars  = input.bool(true, "Colorer les bougies", group=gV)
+
+// ----------------------------------------------------------------- 2. PALETTE
+cGold  = #E8B84A
+cUp    = #1FC98B
+cDown  = #F0506E
+cWait  = #8A93A6
+cText  = #E9ECF2
+cBg    = #0E1320
+cBg2   = #182033
+
+// ----------------------------------------------------------------- 3. CALCULS
+emaFast = ta.ema(close, lenFast)
+emaSlow = ta.ema(close, lenSlow)
+emaMain = ta.ema(close, lenMain)
+rsi     = ta.rsi(close, 14)
+atr     = ta.atr(14)
+[diPlus, diMinus, adx] = ta.dmi(14, 14)
+[stLine, stDir] = ta.supertrend(stFact, stLen)
+volAvg  = ta.sma(volume, 20)
+
+// Unité de temps supérieure. Valeurs de la DERNIÈRE bougie clôturée : pas de repaint.
+tfSec = timeframe.in_seconds()
+htf = tfSec < 300 ? "15" : tfSec < 900 ? "60" : tfSec < 3600 ? "240" : tfSec < 86400 ? "1D" : tfSec < 604800 ? "1W" : "1M"
+htfClose = request.security(syminfo.tickerid, htf, close[1], lookahead=barmerge.lookahead_on)
+htfEma   = request.security(syminfo.tickerid, htf, ta.ema(close, 50)[1], lookahead=barmerge.lookahead_on)
+
+// ------------------------------------------------------- 4. SCORE (total : 100)
+bull = (close > emaMain ? 20 : 0) + (htfClose > htfEma ? 20 : 0) + (emaFast > emaSlow ? 15 : 0) + (stDir < 0 ? 15 : 0) + (rsi > 52 ? 15 : 0) + (diPlus > diMinus ? 15 : 0)
+bear = (close < emaMain ? 20 : 0) + (htfClose < htfEma ? 20 : 0) + (emaFast < emaSlow ? 15 : 0) + (stDir > 0 ? 15 : 0) + (rsi < 48 ? 15 : 0) + (diMinus > diPlus ? 15 : 0)
+
+ready   = not na(emaMain) and not na(adx) and not na(htfEma) and not na(atr)
+trending = adx >= minAdx
+stretch = (close - emaSlow) / atr
+volOk   = not useVol or volume > volAvg
+
+setupUp   = ready and trending and volOk and bull >= minScore and stretch <= maxStretch
+setupDown = ready and trending and volOk and bear >= minScore and stretch >= -maxStretch
+trigUp    = setupUp and not setupUp[1]
+trigDown  = setupDown and not setupDown[1]
+
+// ------------------------------------------------------- 5. SUIVI DE POSITION
+var int   dir = 0
+var float entry = na
+var float sl = na
+var float tp1 = na
+var float tp2 = na
+var float risk = na
+var bool  half = false
+var int   lastExit = -100000
+var int   entryBar = -100000
+var string lastWhy = ""
+var box   boxWin = na
+var box   boxLoss = na
+
+var int   nTrades = 0
+var int   nWins = 0
+var float sumR = 0.0
+var float sumR2 = 0.0
+var float gainR = 0.0
+var float lossR = 0.0
+var float peakR = 0.0
+var float ddR = 0.0
+
+float closedR = na
+string exitWhy = ""
+bool opened = false
+bool hitHalf = false
+
+if barstate.isconfirmed
+    // a) Gérer la position ouverte. Si stop et objectif sont touchés dans la même
+    //    bougie, on compte le stop : hypothèse prudente.
+    if dir != 0
+        bool hitSl = dir == 1 ? low <= sl : high >= sl
+        bool hit1  = dir == 1 ? high >= tp1 : low <= tp1
+        bool hit2  = dir == 1 ? high >= tp2 : low <= tp2
+        float cost = spread / risk
+        if hitSl
+            float fillPx = dir == 1 ? math.min(open, sl) : math.max(open, sl)
+            float leg = (fillPx - entry) * dir / risk
+            closedR := (half ? 0.5 * tp1R + 0.5 * leg : leg) - cost
+            exitWhy := half ? "STOP À L'ENTRÉE" : "STOP TOUCHÉ"
+        else
+            if hit1 and not half
+                half := true
+                hitHalf := true
+                sl := entry
+            if hit2
+                closedR := 0.5 * tp1R + 0.5 * tp2R - cost
+                exitWhy := "OBJECTIF 2 ATTEINT"
+            else if (dir == 1 and trigDown) or (dir == -1 and trigUp)
+                float leg = (close - entry) * dir / risk
+                closedR := (half ? 0.5 * tp1R + 0.5 * leg : leg) - cost
+                exitWhy := "RETOURNEMENT"
+        if showBoxes
+            box.set_right(boxWin, bar_index)
+            box.set_right(boxLoss, bar_index)
+
+    // b) Clôturer et mettre à jour les statistiques.
+    bool reversed = exitWhy == "RETOURNEMENT"
+    if not na(closedR)
+        nTrades += 1
+        nWins += closedR > 0 ? 1 : 0
+        sumR += closedR
+        sumR2 += closedR * closedR
+        gainR += math.max(closedR, 0)
+        lossR += math.max(-closedR, 0)
+        peakR := math.max(peakR, sumR)
+        ddR := math.max(ddR, peakR - sumR)
+        label.new(bar_index, dir == 1 ? high : low, (closedR > 0 ? "+" : "") + str.tostring(closedR, "0.00") + " R", color=color.new(closedR > 0 ? cUp : cDown, 75), textcolor=closedR > 0 ? cUp : cDown, style=dir == 1 ? label.style_label_down : label.style_label_up, size=size.small, tooltip=exitWhy)
+        dir := 0
+        lastExit := bar_index
+        lastWhy := exitWhy
+
+    // c) Ouvrir une nouvelle position.
+    if dir == 0 and (trigUp or trigDown) and (reversed or bar_index - lastExit >= cooldown)
+        dir := trigUp ? 1 : -1
+        opened := true
+        entryBar := bar_index
+        half := false
+        entry := close
+        risk := atr * slAtr
+        sl := entry - dir * risk
+        tp1 := entry + dir * risk * tp1R
+        tp2 := entry + dir * risk * tp2R
+        label.new(bar_index, dir == 1 ? low : high, dir == 1 ? "ACHAT" : "VENTE", color=dir == 1 ? cUp : cDown, textcolor=cBg, style=dir == 1 ? label.style_label_up : label.style_label_down, size=size.normal, tooltip="Entrée " + str.tostring(entry, format.mintick) + "\nStop " + str.tostring(sl, format.mintick) + "\nObjectif 1 " + str.tostring(tp1, format.mintick) + "\nObjectif 2 " + str.tostring(tp2, format.mintick))
+        if showBoxes
+            boxWin := box.new(bar_index, math.max(entry, tp2), bar_index + 1, math.min(entry, tp2), border_color=color.new(cUp, 70), bgcolor=color.new(cUp, 88))
+            boxLoss := box.new(bar_index, math.max(entry, sl), bar_index + 1, math.min(entry, sl), border_color=color.new(cDown, 70), bgcolor=color.new(cDown, 88))
+
+lots = capital * riskPct / 100 / (risk * lotSize)
+
+// -------------------------------------------------- 6. ZONE PROBABLE (≈ 68 %)
+// Volatilité récente projetée dans le temps. Elle donne une AMPLITUDE, pas un sens.
+sigma   = ta.stdev(math.log(close / close[1]), 100)
+coneW   = sigma * math.sqrt(coneBars)
+coneHi  = close * math.exp(coneW)
+coneLo  = close * math.exp(-coneW)
+
+// Contrôle honnête : combien de fois le prix a-t-il vraiment fini dans la zone ?
+coneOldW = coneW[coneBars]
+coneMove = math.abs(math.log(close / close[coneBars]))
+var int coneIn = 0
+var int coneN = 0
+if barstate.isconfirmed and not na(coneOldW)
+    coneN += 1
+    coneIn += coneMove <= coneOldW ? 1 : 0
+coneHit = coneN > 0 ? 100.0 * coneIn / coneN : na
+
+var array<line> coneLines = array.new<line>()
+var label coneLbl1 = na
+var label coneLbl2 = na
+if barstate.islast and showCone and not na(coneW)
+    while array.size(coneLines) > 0
+        line.delete(array.pop(coneLines))
+    label.delete(coneLbl1)
+    label.delete(coneLbl2)
+    steps = 4
+    for i = 0 to steps - 1
+        x1 = math.round(coneBars * i / steps)
+        x2 = math.round(coneBars * (i + 1) / steps)
+        w1 = sigma * math.sqrt(x1)
+        w2 = sigma * math.sqrt(x2)
+        up = line.new(bar_index + x1, close * math.exp(w1), bar_index + x2, close * math.exp(w2), color=cGold, style=line.style_dotted, width=2)
+        dn = line.new(bar_index + x1, close * math.exp(-w1), bar_index + x2, close * math.exp(-w2), color=cGold, style=line.style_dotted, width=2)
+        linefill.new(up, dn, color.new(cGold, 90))
+        array.push(coneLines, up)
+        array.push(coneLines, dn)
+    coneLbl1 := label.new(bar_index + coneBars, coneHi, str.tostring(coneHi, format.mintick), color=color.new(cGold, 100), textcolor=cGold, style=label.style_label_left, size=size.small)
+    coneLbl2 := label.new(bar_index + coneBars, coneLo, str.tostring(coneLo, format.mintick), color=color.new(cGold, 100), textcolor=cGold, style=label.style_label_left, size=size.small)
+
+// --------------------------------------------------------------- 7. GRAPHIQUE
+pFast = plot(showEma ? emaFast : na, "EMA rapide", color=color.new(cGold, 20), linewidth=1)
+pSlow = plot(showEma ? emaSlow : na, "EMA lente", color=color.new(cGold, 60), linewidth=1)
+fill(pFast, pSlow, color=emaFast > emaSlow ? color.new(cUp, 82) : color.new(cDown, 82), title="Ruban")
+plot(showEma ? emaMain : na, "EMA principale", color=color.new(cWait, 10), linewidth=2)
+plot(showSt and stDir < 0 ? stLine : na, "Supertrend haussier", color=color.new(cUp, 25), linewidth=2, style=plot.style_linebr)
+plot(showSt and stDir > 0 ? stLine : na, "Supertrend baissier", color=color.new(cDown, 25), linewidth=2, style=plot.style_linebr)
+
+inPos = dir != 0
+plot(inPos ? entry : na, "Entrée", color=cText, linewidth=1, style=plot.style_linebr)
+plot(inPos ? sl : na, "Stop", color=cDown, linewidth=2, style=plot.style_linebr)
+plot(inPos ? tp1 : na, "Objectif 1", color=color.new(cUp, 40), linewidth=1, style=plot.style_linebr)
+plot(inPos ? tp2 : na, "Objectif 2", color=cUp, linewidth=2, style=plot.style_linebr)
+barcolor(showBars ? (bull >= minScore ? cUp : bear >= minScore ? cDown : cWait) : na, title="Bougies")
+
+// ------------------------------------------------------- 8. TEXTE : QUOI FAIRE
+px(float v) => na(v) ? "—" : str.tostring(v, format.mintick)
+gauge(float v) =>
+    n = int(math.round(v / 10))
+    string s = ""
+    for i = 1 to 10
+        s += i <= n ? "█" : "░"
+    s + "  " + str.tostring(v, "0")
+
+string action = ""
+string detail = ""
+color  aCol = cWait
+// Le signal naît à la clôture : il reste affiché pendant toute la bougie suivante.
+if inPos and bar_index - entryBar <= 1 and not half
+    action := dir == 1 ? "▲ ACHETER" : "▼ VENDRE"
+    detail := "Entre vers " + px(entry) + "\nPlace le stop à " + px(sl) + " tout de suite"
+    aCol := dir == 1 ? cUp : cDown
+else if inPos
+    action := dir == 1 ? "▲ TENIR L'ACHAT" : "▼ TENIR LA VENTE"
+    detail := half ? "Moitié encaissée, stop à l'entrée\nVise " + px(tp2) : "Ne touche pas au stop\nÀ " + px(tp1) + " : sors la moitié"
+    aCol := dir == 1 ? cUp : cDown
+else if bar_index - lastExit <= 1
+    action := "✕ SORTIR"
+    detail := lastWhy + "\nAttends le prochain signal"
+    aCol := cGold
+else if not ready
+    action := "… CHARGEMENT"
+    detail := "Pas assez d'historique\nsur ce graphique"
+else if not barstate.isconfirmed and (trigUp or trigDown)
+    action := trigUp ? "ACHAT EN FORMATION" : "VENTE EN FORMATION"
+    detail := "N'entre pas encore\nAttends la clôture de la bougie"
+    aCol := cGold
+else
+    action := "■ ATTENDRE"
+    detail := not trending ? "Marché plat (ADX faible)\nNe fais rien" : bull >= minScore and stretch > maxStretch ? "Haussier mais déjà trop haut\nAttends un repli" : bear >= minScore and stretch < -maxStretch ? "Baissier mais déjà trop bas\nAttends un rebond" : bull >= minScore or bear >= minScore ? "Tendance claire, entrée passée\nAttends un nouveau signal" : "Les indicateurs se contredisent\nNe fais rien"
+
+avgR = nTrades > 0 ? sumR / nTrades : na
+pf   = lossR > 0 ? gainR / lossR : na
+// Marge d'erreur à 95 % : un gain moyen plus petit que ça peut être de la chance.
+marginR = nTrades > 1 ? 1.96 * math.sqrt(math.max(sumR2 / nTrades - avgR * avgR, 0) / nTrades) : na
+string verdict = ""
+color  vCol = cWait
+if nTrades < 30
+    verdict := "Trop peu de trades pour juger"
+else if avgR <= 0
+    verdict := "PERDANT ici : ne le suis pas"
+    vCol := cDown
+else if avgR <= marginR
+    verdict := "Pas prouvé : peut être de la chance"
+    vCol := cGold
+else
+    verdict := "Positif sur le passé (sans garantie)"
+    vCol := cUp
+
+// ---------------------------------------------------------------- 9. PANNEAU
+tPos = panelPos == "Haut droite" ? position.top_right : panelPos == "Haut gauche" ? position.top_left : panelPos == "Bas droite" ? position.bottom_right : position.bottom_left
+tSz  = panelSize == "Petit" ? size.tiny : panelSize == "Normal" ? size.small : size.normal
+tBig = panelSize == "Petit" ? size.normal : panelSize == "Normal" ? size.large : size.huge
+var table t = table.new(tPos, 2, 18, bgcolor=cBg, frame_color=cGold, frame_width=1, border_width=0)
+
+row(int r, string k, string v, color c) =>
+    table.cell(t, 0, r, k, text_color=cWait, text_size=tSz, text_halign=text.align_left, bgcolor=cBg)
+    table.cell(t, 1, r, v, text_color=c, text_size=tSz, text_halign=text.align_right, bgcolor=cBg)
+wide(int r, string s, color c, color bg, string sz) =>
+    table.cell(t, 0, r, s, text_color=c, text_size=sz, bgcolor=bg)
+
+if barstate.isfirst and showPanel
+    table.merge_cells(t, 0, 0, 1, 0)
+    table.merge_cells(t, 0, 1, 1, 1)
+    table.merge_cells(t, 0, 2, 1, 2)
+    table.merge_cells(t, 0, 12, 1, 12)
+    table.merge_cells(t, 0, 17, 1, 17)
+
+if barstate.islast and showPanel
+    wide(0, "NEXUS GOLD  ·  " + syminfo.ticker + "  " + timeframe.period, cGold, cBg2, tSz)
+    wide(1, action, cBg, aCol, tBig)
+    wide(2, detail, cText, cBg2, tSz)
+    row(3, "Force acheteurs", gauge(bull), cUp)
+    row(4, "Force vendeurs", gauge(bear), cDown)
+    row(5, "Tendance " + htf, htfClose > htfEma ? "Haussière" : "Baissière", htfClose > htfEma ? cUp : cDown)
+    row(6, "Entrée", inPos ? px(entry) : "—", cText)
+    row(7, "Stop loss", inPos ? px(sl) : "—", cDown)
+    row(8, "Objectif 1 (moitié)", inPos ? px(tp1) : "—", cUp)
+    row(9, "Objectif 2 (reste)", inPos ? px(tp2) : "—", cUp)
+    row(10, "Taille à l'entrée", inPos ? (lots < 0.01 ? "< 0.01 lot : trop risqué" : str.tostring(math.floor(lots * 100) / 100, "0.00") + " lot") : "—", inPos and lots < 0.01 ? cDown : cText)
+    row(11, "Zone " + str.tostring(coneBars) + " bougies", px(coneLo) + " – " + px(coneHi), cGold)
+    wide(12, "SI TU AVAIS SUIVI TOUS LES SIGNAUX ICI", cGold, cBg2, tSz)
+    row(13, "Trades gagnants", nTrades > 0 ? str.tostring(100.0 * nWins / nTrades, "0") + " %  sur " + str.tostring(nTrades) : "—", cText)
+    row(14, "Gain moyen / trade", na(avgR) ? "—" : (avgR > 0 ? "+" : "") + str.tostring(avgR, "0.00") + " R", na(avgR) ? cWait : avgR > 0 ? cUp : cDown)
+    row(15, "Facteur de profit · Pire série", (na(pf) ? "—" : str.tostring(pf, "0.00")) + "  ·  -" + str.tostring(ddR, "0.0") + " R", cText)
+    row(16, "Zone respectée", na(coneHit) ? "—" : str.tostring(coneHit, "0") + " % du temps", cText)
+    wide(17, verdict, vCol, cBg2, tSz)
+
+// ---------------------------------------------------------------- 10. ALERTES
+// Dans TradingView : Créer une alerte > NEXUS GOLD > « Tout appel de la fonction alert() ».
+if opened
+    alert((dir == 1 ? "ACHETER " : "VENDRE ") + syminfo.ticker + " vers " + px(entry) + " | Stop " + px(sl) + " | Objectif 1 " + px(tp1) + " | Objectif 2 " + px(tp2), alert.freq_once_per_bar_close)
+else if not na(closedR)
+    alert("SORTIR " + syminfo.ticker + " : " + exitWhy + " (" + str.tostring(closedR, "0.00") + " R)", alert.freq_once_per_bar_close)
+else if hitHalf
+    alert("OBJECTIF 1 " + syminfo.ticker + " : sors la moitié et mets le stop à " + px(entry), alert.freq_once_per_bar_close)
+
+alertcondition(opened and dir == 1, "Achat", "NEXUS GOLD : ACHETER {{ticker}} vers {{close}}")
+alertcondition(opened and dir == -1, "Vente", "NEXUS GOLD : VENDRE {{ticker}} vers {{close}}")
+alertcondition(not na(closedR), "Sortie", "NEXUS GOLD : SORTIR {{ticker}} vers {{close}}")
+
+// Pour la fenêtre de données uniquement.
+plot(sumR, "Cumul (R)", display=display.data_window)
+plot(nTrades, "Nombre de trades", display=display.data_window)
+plot(nWins, "Trades gagnants", display=display.data_window)
+plot(lossR, "Pertes (R)", display=display.data_window)
+plot(ddR, "Pire série (R)", display=display.data_window)
+plot(coneHit, "Zone respectée (%)", display=display.data_window)
